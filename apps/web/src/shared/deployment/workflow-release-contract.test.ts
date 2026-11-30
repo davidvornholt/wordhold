@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'bun:test';
-import { readWorkflow } from './workflow-test-helpers';
+
+const repositoryRoot = new URL('../../../../../', import.meta.url);
+const readWorkflow = (name: string): Promise<string> =>
+  globalThis.Bun.file(
+    new URL(`.github/workflows/${name}`, repositoryRoot),
+  ).text();
 
 const producer = await readWorkflow('publish-container.yml');
 const rollBack = await readWorkflow('roll-back.yml');
@@ -28,7 +33,9 @@ describe('production release trust boundary', () => {
   const releaseJob = producer.slice(producer.indexOf('  release:'));
 
   it('builds only trusted main pushes and binds the image to the commit', () => {
-    expect(buildJob).toContain("    if: github.event_name == 'push'");
+    expect(producer).toContain(
+      '\non:\n  push:\n    branches:\n      - main\n\npermissions: {}\n',
+    );
     expect(buildJob).not.toContain('    needs:');
     expect(buildJob).toContain('          provenance: false');
     expect(buildJob).toContain(
