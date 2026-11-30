@@ -25,7 +25,7 @@ Run the `Roll back` workflow on `main` to switch prod-1 back to the previously l
 
 To rotate the release SSH key, add the new public key to `services.appRelease.units.wordhold.sshKeys` in personal-infra, replace `ci.app_release.ssh_private_key` in `secrets/ci.yaml`, then remove the old public key after a release succeeds with the new one.
 
-Label a same-repository, non-draft PR `pr-preview` for `https://<number>.pr.wordhold.vornholt.online`. Remove the label to tear it down. If teardown fails, rerun the failed `pr-preview-deploy.yml` workflow through GitHub Actions.
+Label a same-repository, non-draft PR `pr-preview` for `https://<number>.pr.wordhold.vornholt.online`. Remove the label to tear it down. The standards `pr-preview` add-on builds and deploys the preview without waiting for the quality gate. `.github/pr-preview.json` configures it, and `scripts/pr-preview-smoke.sh` checks the image's migrations, sample data and health before it deploys. The deploy workflow's reconcile job removes previews whose teardown failed every six hours.
 
 A preview's database starts empty. After migrating it, the preview host runs `bun run db:seed:preview` from the image root, which runs the `apps/web` script of the same name and fills it with made-up people, courses and practice history dated relative to that moment. Signing in with GitHub account 157214705 opens the sample administrator's courses. The command needs `DATABASE_URL` and the app's `WORDHOLD_OWNER_TIME_ZONE`, and leaves a database that already holds data untouched. Change the sample data in `apps/web/src/features/sample-data/content` when a change needs something new to look at.
 
@@ -33,6 +33,6 @@ A preview's database starts empty. After migrating it, the preview host runs `bu
 
 Rotate the preview age identity without creating a decryption gap. First add the new recipient beside the old recipient in `.sops.yaml`, re-encrypt `secrets/pr-preview.yaml` with `sops updatekeys`, and merge that pull request. Then replace the environment's `SOPS_AGE_KEY`. Finally remove the old recipient and re-encrypt in a second pull request.
 
-Rotate the preview SSH key in three reviewed steps. First add the new public key to the `personal-infra` Wordhold preview controller. Next replace `ci.ssh_private_key` in `secrets/pr-preview.yaml` and its pinned SHA-256 fingerprint in `.github/workflows/pr-preview-deploy.yml`. Remove the old public key from `personal-infra` only after a labeled preview deploys through the new key.
+Rotate the preview SSH key in three reviewed steps. First add the new public key to the `personal-infra` Wordhold preview controller. Next replace `ci.ssh_private_key` in `secrets/pr-preview.yaml` and its pinned SHA-256 fingerprint, `deployKey.fingerprint` in `.github/pr-preview.json`. Remove the old public key from `personal-infra` only after a labeled preview deploys through the new key.
 
-When the server SSH host key changes, verify the new fingerprint through the provider console before changing the pinned `known_hosts` entry in `.github/workflows/pr-preview-deploy.yml`. Never learn a replacement key from the same network connection it is meant to authenticate.
+When the server SSH host key changes, verify the new fingerprint through the provider console before changing the pinned `host.publicKey` in `.github/pr-preview.json`. Never learn a replacement key from the same network connection it is meant to authenticate.
