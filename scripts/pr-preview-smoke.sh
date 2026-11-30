@@ -1,25 +1,42 @@
 #!/usr/bin/env bash
-# The smoke hook of the standards pr-preview add-on, configured in
-# .github/pr-preview.json. It checks the preview image the way the preview host
-# runs it: as an unprivileged UID the image doesn't name, with a read-only root
-# and no capabilities. The host runs migrations and the seed on every redeploy,
-# so both run twice here.
+# Checks the preview image the way prod-2 runs it (personal-infra's
+# infra/modules/pr-previews): as an unprivileged UID the image doesn't name,
+# with a read-only root, no capabilities and prod-2's limits, against a
+# database the app owns without superuser rights. prod-2 migrates and seeds on
+# every redeploy, and the next migration runs against seeded rows, so
+# migrations and the seed run twice, in that order.
 set -euo pipefail
 
-: "${PR_PREVIEW_APP_IMAGE:?}" "${PR_PREVIEW_MIGRATION_IMAGE:?}" "${PR_PREVIEW_DATABASE_URL:?}"
+: "${PR_PREVIEW_APP_IMAGE:?}" "${PR_PREVIEW_MIGRATION_IMAGE:?}" "${PR_PREVIEW_DATABASE_URL:?}" "${PR_PREVIEW_URL:?}"
 
-# The host's first preview UID and GID. The host overrides the image's user,
-# so every file the app reads must be readable by any UID.
+# prod-2's first preview UID and GID. The host overrides the image's user, so
+# every file the app reads must be readable by any UID.
 preview_user=200000:200000
 owner_time_zone=Europe/Berlin
-port=3100
+container_port=3000
+health_seconds=60
+# The scratch database listens on the runner's 127.0.0.1:5432. The app
+# container gets its own network, as on prod-2, and reaches it through the
+# Docker host gateway.
+owner_url=postgresql://wordhold_preview:wordhold_preview@127.0.0.1:5432/wordhold_preview
+app_owner_url=postgresql://wordhold_preview:wordhold_preview@host.docker.internal:5432/wordhold_preview
 hardening=(
   --user="$preview_user"
   --read-only
   '--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=64m'
   --cap-drop=ALL
   --security-opt=no-new-privileges
+  --pids-limit=128
   --env=HOME=/tmp
+)
+# prod-2 runs migrations and the seed with these limits and gives them only the
+# database and the owner's time zone.
+one_shot=(
+  docker run --rm --network=host "${hardening[@]}"
+  --memory=384m --cpus=0.5
+  --env=DATABASE_URL="$owner_url"
+  --env=WORDHOLD_OWNER_TIME_ZONE="$owner_time_zone"
+  "$PR_PREVIEW_MIGRATION_IMAGE"
 )
 
 test "$(docker image inspect "$PR_PREVIEW_APP_IMAGE" --format '{{.Config.User}}')" = 65532:65532
@@ -32,32 +49,43 @@ printf '%s\n' "$repair_output"
 test "$repair_status" -eq 1
 [[ "$repair_output" == *"Usage: bun run practice:repair [--apply] <card UUID> ..."* ]]
 
-# The host gives migrations and the seed only the database and the owner's
-# time zone, so they get nothing more here.
+# prod-2 creates a login role that can't create roles and a database it owns,
+# and its PostgreSQL ends statements and idle transactions after 60 seconds.
+setup=$(cat <<'JS'
+const sql = new Bun.SQL(process.env.ADMIN_URL);
+await sql.unsafe(`CREATE ROLE wordhold_preview LOGIN PASSWORD 'wordhold_preview'
+  NOSUPERUSER NOCREATEDB NOCREATEROLE CONNECTION LIMIT 8`);
+await sql.unsafe(`ALTER ROLE wordhold_preview SET statement_timeout = '60s'`);
+await sql.unsafe(`ALTER ROLE wordhold_preview SET idle_in_transaction_session_timeout = '60s'`);
+await sql.unsafe(`CREATE DATABASE wordhold_preview OWNER wordhold_preview`);
+await sql.close();
+JS
+)
+docker run --rm --network=host "${hardening[@]}" --env=ADMIN_URL="$PR_PREVIEW_DATABASE_URL" \
+  "$PR_PREVIEW_APP_IMAGE" bun -e "$setup"
+
 for _ in 1 2; do
-  docker run --rm --network=host "${hardening[@]}" \
-    --env=DATABASE_URL="$PR_PREVIEW_DATABASE_URL" \
-    --env=WORDHOLD_OWNER_TIME_ZONE="$owner_time_zone" \
-    "$PR_PREVIEW_MIGRATION_IMAGE" \
-    bun run --cwd packages/db db:migrate:production
-done
-for _ in 1 2; do
-  docker run --rm --network=host "${hardening[@]}" \
-    --env=DATABASE_URL="$PR_PREVIEW_DATABASE_URL" \
-    --env=WORDHOLD_OWNER_TIME_ZONE="$owner_time_zone" \
-    "$PR_PREVIEW_MIGRATION_IMAGE" \
-    bun run db:seed:preview
+  timeout --kill-after=15s 300s "${one_shot[@]}" bun run --cwd packages/db db:migrate:production
+  timeout --kill-after=15s 120s "${one_shot[@]}" bun run db:seed:preview
 done
 
 container=pr-preview-smoke
+fail() {
+  echo "::error::$1"
+  docker logs "$container" || true
+  exit 1
+}
 trap 'docker rm --force "$container" >/dev/null 2>&1 || true' EXIT
-# The host mounts a writable data directory and sets the variables below; the
-# credentials are inert placeholders.
-docker run --detach --name="$container" --network=host "${hardening[@]}" \
-  --tmpfs=/var/lib/wordhold:rw,noexec,nosuid,nodev,size=64m \
+# prod-2 mounts a writable data directory and sets these variables, with its
+# own credentials where these are inert placeholders.
+docker run --detach --name="$container" "${hardening[@]}" \
+  --add-host=host.docker.internal:host-gateway \
+  --publish="127.0.0.1::$container_port" \
+  --memory=768m --cpus=0.75 \
+  '--tmpfs=/var/lib/wordhold:rw,noexec,nosuid,nodev,size=64m' \
   --env=NODE_ENV=production \
-  --env=PORT="$port" \
-  --env=DATABASE_URL="$PR_PREVIEW_DATABASE_URL" \
+  --env=PORT="$container_port" \
+  --env=DATABASE_URL="$app_owner_url" \
   --env=WORDHOLD_PUBLIC_URL="$PR_PREVIEW_URL" \
   --env=WORDHOLD_DATA_DIR=/var/lib/wordhold \
   --env=WORDHOLD_OWNER_TIME_ZONE="$owner_time_zone" \
@@ -69,19 +97,24 @@ docker run --detach --name="$container" --network=host "${hardening[@]}" \
   --env=AWS_ACCESS_KEY_ID=preview-disabled \
   --env=AWS_SECRET_ACCESS_KEY=preview-disabled \
   "$PR_PREVIEW_APP_IMAGE" >/dev/null
+# A container that already stopped has no published port.
+address=$(docker port "$container" "$container_port/tcp" 2>/dev/null | head -n 1) || true
+if [[ ! "$address" =~ ^127\.0\.0\.1:[0-9]+$ ]]; then
+  fail "The preview app stopped before it reported a healthy status"
+fi
 
-response=
-for _ in $(seq 1 120); do
-  if response=$(curl --fail --silent --show-error "http://127.0.0.1:$port/api/health" 2>/dev/null); then
+deadline=$((SECONDS + health_seconds))
+while :; do
+  remaining=$((deadline - SECONDS))
+  if [ "$remaining" -le 0 ]; then
+    fail "The preview app didn't report a healthy status within $health_seconds seconds"
+  fi
+  if response=$(curl --fail --silent --show-error --max-time "$((remaining < 5 ? remaining : 5))" \
+    "http://$address/api/health" 2>/dev/null) && [ "$(jq -r .status <<<"$response" 2>/dev/null)" = ok ]; then
     break
   fi
   if [ "$(docker inspect "$container" --format '{{.State.Running}}')" != true ]; then
-    break
+    fail "The preview app stopped before it reported a healthy status"
   fi
-  sleep 0.25
+  sleep 0.5
 done
-if [ "$(jq -r .status <<<"$response" 2>/dev/null)" != ok ]; then
-  echo "::error::The preview app didn't report a healthy status within 30 seconds"
-  docker logs "$container" || true
-  exit 1
-fi
