@@ -1,10 +1,9 @@
 import { type SubmitEvent, useId, useRef, useState } from 'react';
 import { Button } from '../../../shared/ui/button';
 import { ConfirmDialog } from '../../../shared/ui/confirm-dialog';
-import {
-  cardCompactClass,
-  cardListClass,
-} from '../../../shared/ui/surface-styles';
+import { faultClass } from '../../../shared/ui/fault-styles';
+import { focusRing } from '../../../shared/ui/field-styles';
+import { ruledListClass } from '../../../shared/ui/surface-styles';
 import type { BibleSummary } from '../schemas/bible-models';
 
 type BibleLibraryProps = {
@@ -92,16 +91,18 @@ export const BibleLibrary = ({ bibles, upload, remove }: BibleLibraryProps) => {
   };
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
+    <section aria-labelledby={headingId} className="flex flex-col">
+      {/* The heading is focused once a Bible is removed, as the place that
+          row stood in, not as a control, so it shows no focus ring. */}
       <h2
-        className="font-display text-xl focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+        className="font-display text-[1.375rem] outline-none sm:text-2xl"
         id={headingId}
         ref={headingRef}
         tabIndex={-1}
       >
         Bibeln
       </h2>
-      <p className="max-w-prose text-muted-foreground text-sm">
+      <p className="mt-2 max-w-[44em] text-muted-foreground">
         Mit einer Bibel schlägst du Bibelstellen nach, statt sie abzuschreiben:
         Schreib beim Eintragen die Stelle als Titel, zum Beispiel „Joh 3,16“,
         und Wordhold setzt den Text ein. Lade dafür eine Bibel im MySword-Format
@@ -109,15 +110,15 @@ export const BibleLibrary = ({ bibles, upload, remove }: BibleLibraryProps) => {
         alle deine Sammlungen und nur du kannst sie lesen.
       </p>
       {bibles.length === 0 ? null : (
-        <ul className={cardListClass}>
+        <ul className={`mt-6 ${ruledListClass}`}>
           {bibles.map((bible) => (
             <li
-              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+              className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3"
               key={bible.id}
             >
-              <span className="flex flex-col gap-1">
-                <span>{bible.abbreviation}</span>
-                <span className="text-muted-foreground text-sm">
+              <span className="flex flex-col">
+                <span className="font-[650] text-lg">{bible.abbreviation}</span>
+                <span className="text-muted-foreground">
                   {bible.name === bible.abbreviation
                     ? verseCount(bible.verseCount)
                     : `${bible.name} · ${verseCount(bible.verseCount)}`}
@@ -140,29 +141,29 @@ export const BibleLibrary = ({ bibles, upload, remove }: BibleLibraryProps) => {
       )}
       <form
         aria-busy={busy}
-        className={`${cardCompactClass} flex flex-col gap-3`}
+        className="mt-7 flex flex-col items-start gap-4"
         onSubmit={submit}
       >
-        <label className="flex flex-col gap-2 text-sm">
-          <span className="font-medium">Bibel im MySword-Format</span>
+        <label className="flex flex-col gap-1">
+          <span className="eyebrow">Bibel im MySword-Format</span>
+          {/* The browser's own button for choosing a file is set as a link,
+              like every action that is not the screen's key. */}
           <input
-            className="text-base file:mr-3 file:min-h-11 file:border file:border-input file:bg-background file:px-4 file:py-2 file:text-sm"
+            className={`max-w-full text-base file:me-4 file:min-h-11 file:cursor-pointer file:border-0 file:bg-transparent file:p-0 file:font-[650] file:text-foreground file:underline file:decoration-2 file:underline-offset-4 disabled:file:cursor-default ${focusRing}`}
             disabled={busy}
             onChange={(event) => setFile(event.target.files?.[0] ?? null)}
             type="file"
           />
         </label>
-        <div className="flex flex-wrap items-center gap-4">
-          <Button disabled={busy || file === null} type="submit">
-            Hochladen
-          </Button>
-          <output
-            aria-label="Status beim Hochladen und Entfernen von Bibeln"
-            className={status.failed ? 'text-destructive text-sm' : 'text-sm'}
-          >
-            {status.text}
-          </output>
-        </div>
+        <Button disabled={busy || file === null} type="submit">
+          Hochladen
+        </Button>
+        <output
+          aria-label="Status beim Hochladen und Entfernen von Bibeln"
+          className={status.failed ? faultClass : 'empty:hidden'}
+        >
+          {status.text}
+        </output>
       </form>
       <ConfirmDialog
         busy={busy}

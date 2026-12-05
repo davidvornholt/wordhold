@@ -1,4 +1,4 @@
-import type { RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import type { CharacterSet } from '../practice/answer-characters';
 import { CharacterPalette } from './character-palette';
 import {
@@ -7,6 +7,7 @@ import {
   answerPageType,
 } from './field-styles';
 import { submitOnEnter, submitOnEveryEnter } from './submit-on-enter';
+import { WordLine } from './word-line';
 
 export type AnswerFieldElement = HTMLInputElement | HTMLTextAreaElement;
 
@@ -14,9 +15,15 @@ type AnswerFieldProps = {
   // A definition is a sentence or two, so it gets room to wrap. Enter still
   // submits, as in the one-line field; Shift+Enter starts a new line.
   readonly multiline: boolean;
-  // A one-line field that wraps in the word's type, so a long phrase to copy
-  // shows whole on a phone.
+  // A one-line field that wraps in the word's type, for a phrase to copy
+  // that is too long to stand on one line.
   readonly wraps?: boolean;
+  // What stands on a one-line field's line while nothing is typed, in place
+  // of the placeholder: the word to copy. It gives way as typing starts.
+  readonly stands?: ReactNode;
+  // A text the line has to fit besides what is typed, so that its letters
+  // keep their size while that text is written.
+  readonly fits?: string;
   readonly fieldRef: RefObject<AnswerFieldElement | null>;
   // Characters the keyboard lacks, offered from the field's end; null where
   // the keyboard has them all or the field takes no more input.
@@ -69,12 +76,11 @@ const FieldShadow = ({
   </div>
 );
 
-// The one field a practice or learning card answers in: the line on the
-// card the answer is written on. The wrapper stays when the palette goes, so
-// the field keeps its focus.
-export const AnswerField = ({
+type PageFieldProps = Omit<AnswerFieldProps, 'wraps' | 'stands' | 'fits'>;
+
+// A field that wraps and grows with its text, on a thin rule.
+const PageField = ({
   multiline,
-  wraps = false,
   fieldRef,
   characters,
   missed = false,
@@ -82,7 +88,7 @@ export const AnswerField = ({
   judged = false,
   onChange,
   ...field
-}: AnswerFieldProps) => {
+}: PageFieldProps) => {
   // Room for the palette's toggle, so text never runs beneath it.
   const toggleRoom = characters === null ? '' : 'pr-13';
   const type = `${multiline ? answerPageType : answerLineType} ${toggleRoom} col-start-1 row-start-1`;
@@ -101,29 +107,19 @@ export const AnswerField = ({
   };
   return (
     <div className="grid gap-3">
-      {multiline || wraps ? (
-        <>
-          <FieldShadow
-            className={type}
-            placeholder={field.placeholder}
-            value={field.value}
-          />
-          <textarea
-            {...shared}
-            className={`${shared.className} resize-none overflow-hidden`}
-            onChange={(event) => onChange(event.target.value)}
-            onKeyDown={multiline ? submitOnEnter : submitOnEveryEnter}
-            ref={attach}
-            rows={1}
-          />
-        </>
-      ) : (
-        <input
-          {...shared}
-          onChange={(event) => onChange(event.target.value)}
-          ref={attach}
-        />
-      )}
+      <FieldShadow
+        className={type}
+        placeholder={field.placeholder}
+        value={field.value}
+      />
+      <textarea
+        {...shared}
+        className={`${shared.className} resize-none overflow-hidden`}
+        onChange={(event) => onChange(event.target.value)}
+        onKeyDown={multiline ? submitOnEnter : submitOnEveryEnter}
+        ref={attach}
+        rows={1}
+      />
       {pending ? (
         <span
           aria-hidden="true"
@@ -137,9 +133,81 @@ export const AnswerField = ({
           characters={characters}
           disabled={field.disabled}
           fieldRef={fieldRef}
-          multiline={multiline || wraps}
+          placement="page"
         />
       )}
     </div>
   );
 };
+
+// The words "Deine Antwort" on an empty line, small beside the tall cursor,
+// so the line itself stays what the eye lands on.
+const linePlaceholder =
+  'inline-block whitespace-nowrap font-word text-[max(0.3em,1.25rem)] text-muted-foreground leading-[0.66]';
+
+type LineFieldProps = Omit<AnswerFieldProps, 'multiline' | 'wraps'>;
+
+// A word or phrase is typed in the letters it will stand in, on the rule it
+// will stand on. Nothing on the line moves while it is typed. The field's
+// own placeholder stays for assistive technology and is not drawn.
+const LineField = ({
+  fieldRef,
+  characters,
+  pending = false,
+  stands,
+  fits,
+  onChange,
+  missed: _missed,
+  judged: _judged,
+  ...field
+}: LineFieldProps) => (
+  <WordLine
+    below={
+      characters === null ? null : (
+        <CharacterPalette
+          characters={characters}
+          disabled={field.disabled}
+          fieldRef={fieldRef}
+          placement="line"
+        />
+      )
+    }
+    fits={[field.value, fits ?? '']}
+    padded={characters !== null}
+    pending={pending}
+  >
+    <span
+      aria-hidden="true"
+      className={`word-line-stand ${field.value === '' ? '' : 'invisible'}`}
+    >
+      {stands ?? <span className={linePlaceholder}>{field.placeholder}</span>}
+    </span>
+    <input
+      {...field}
+      autoCapitalize="off"
+      autoComplete="off"
+      autoCorrect="off"
+      className={`word-input bg-transparent caret-foreground placeholder:text-transparent focus-visible:outline-none disabled:text-foreground disabled:opacity-100 ${characters === null ? '' : 'pe-13'}`}
+      onChange={(event) => onChange(event.target.value)}
+      ref={(node) => {
+        fieldRef.current = node;
+      }}
+      spellCheck={false}
+    />
+  </WordLine>
+);
+
+// The one field a practice or learning card answers in. A word is typed on
+// a line of standing letters; a definition, a text or a sentence wraps, so
+// it is written in the body face. The wrapper stays when the palette goes,
+// so the field keeps its focus.
+export const AnswerField = ({
+  multiline,
+  wraps = false,
+  ...rest
+}: AnswerFieldProps) =>
+  multiline || wraps ? (
+    <PageField multiline={multiline} {...rest} />
+  ) : (
+    <LineField {...rest} />
+  );

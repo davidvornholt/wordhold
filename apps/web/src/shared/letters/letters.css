@@ -1,0 +1,154 @@
+/*
+ * Standing letters. A word is single letters on a rule; the letter engine
+ * (word.ts, heap.ts, fall.ts) builds, leans and moves them.
+ */
+
+/*
+ * A word. The box of a letter ends at its baseline, so the letters stand
+ * on whatever bottom edge the word is set on. The padding lets the pointer
+ * reach the tall letters, which rise above that box.
+ */
+@utility word {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  margin-block-start: -0.34em;
+  padding-block-start: 0.34em;
+  font-family: var(--font-display);
+  font-weight: 620;
+  font-stretch: var(--word-stretch);
+  font-variation-settings: "opsz" 96;
+  line-height: 0.66;
+  white-space: pre;
+  cursor: default;
+}
+
+/* The element the engine builds the letters in. */
+@utility word-letters {
+  display: inline-flex;
+  align-items: flex-end;
+}
+
+/*
+ * Until the engine has built the letters, the word's text keeps their
+ * room, unseen, so little on the page moves when they drop in.
+ */
+@utility word-ghost {
+  visibility: hidden;
+  letter-spacing: -0.028em;
+}
+
+@utility letter {
+  position: relative;
+  display: inline-block;
+  font-style: normal;
+}
+
+/*
+ * Hollow: missed, or not sure. The outline grows outwards, so a hollow
+ * letter takes that much more room.
+ */
+@utility letter-hollow {
+  --hollow-stroke: max(0.05em, 2.2px);
+
+  padding: 0 calc(var(--hollow-stroke) * 0.7);
+  color: var(--background);
+  -webkit-text-stroke: var(--hollow-stroke) var(--foreground);
+  paint-order: stroke fill;
+}
+
+/* A letter that belongs to no word: in a heap, or fallen. */
+@utility letter-loose {
+  position: absolute;
+  font-family: var(--font-display);
+  font-weight: 620;
+  font-stretch: var(--word-stretch);
+  font-variation-settings: "opsz" 96;
+  line-height: 0.66;
+  transition: opacity var(--motion-base) var(--motion-ease);
+}
+
+/* The letters are measured at this size, off the page. */
+@utility word-probe {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: -9999px;
+  display: inline-block;
+  visibility: hidden;
+  font-family: var(--font-display);
+  font-size: 200px;
+  font-weight: 620;
+  font-stretch: var(--word-stretch);
+  font-variation-settings: "opsz" 96;
+  line-height: 0.66;
+  white-space: pre;
+}
+
+/*
+ * A line of standing words that is as large as its limit allows and
+ * smaller only when it would not fit. --word-em is the width of the words
+ * in em and --word-pad what else takes room on the line.
+ */
+@utility word-fit {
+  font-size: max(
+    var(--word-min, 0px),
+    min(
+      var(--word-max, 6rem),
+      calc((100cqi - var(--word-pad, 0px)) / var(--word-em, 8))
+    )
+  );
+}
+
+/*
+ * The line an answer is typed on and stands on, as wide as its column. The
+ * baseline of the letters is 1em below the top of the line, the rule lies
+ * under it, and the room below is for the descenders. The font size of the
+ * line is the size of its letters.
+ */
+@utility word-line {
+  position: relative;
+  block-size: 1.2em;
+}
+
+/*
+ * What stands on a word line, with its bottom edge on the baseline. It is
+ * a flex box so that no line of text adds its own height under the word.
+ */
+@utility word-line-stand {
+  position: absolute;
+  inset-block-end: 0.2em;
+  inset-inline-start: 0;
+  display: flex;
+  align-items: flex-end;
+}
+
+@utility word-line-rule {
+  position: absolute;
+  inset-block-start: 1em;
+  inset-inline: 0;
+  block-size: var(--rule-shelf);
+  background-color: var(--foreground);
+}
+
+/*
+ * The field of a word line, set like a standing word that was just typed
+ * (the hold "typed"), so the letters that take its place stand where it
+ * stood. A field centers its one line of text, which is 1.2em tall with its
+ * baseline 0.93em below its top; the padding moves that baseline onto the
+ * line's. Checked in Chromium and Firefox.
+ */
+@utility word-input {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 1.2em;
+  padding-block-start: 0.14em;
+  font-family: var(--font-display);
+  font-size: 1em;
+  font-weight: 620;
+  font-stretch: var(--word-stretch);
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.014em;
+  line-height: normal;
+}

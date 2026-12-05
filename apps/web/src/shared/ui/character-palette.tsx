@@ -25,23 +25,36 @@ const insertAtCursor = (field: PaletteField, text: string) => {
 // keyboard. Keyboard users keep focus on the palette instead.
 const keepFieldFocus = (event: MouseEvent) => event.preventDefault();
 
-// Characters to add to an answer field. The toggle sits inside the field's
-// border, so a closed palette takes no room. It stays open or closed across
-// cards once chosen, since a subject that needs it needs it on every card.
+// On a line of standing letters the toggle stands on the rule at the line's
+// end, above the field, which would otherwise cover it. In a field that
+// wraps it keeps to the corner.
+const togglePlace = {
+  line: 'relative col-start-1 row-start-1 mb-[0.2em] flex self-end justify-self-end',
+  page: 'col-start-1 row-start-1 m-px flex self-start justify-self-end',
+} as const;
+
+// On the line the sample is a letter like the ones typed there, standing on
+// the rule; in a field that wraps it is set like the text.
+const toggleType = {
+  line: 'items-end pb-0.5 font-word text-[1.625rem] leading-[0.9] sm:text-[2.25rem]',
+  page: 'font-[650] text-lg',
+} as const;
+
+// Characters to add to an answer field. The toggle sits inside the field,
+// so a closed palette takes no room. It stays open or closed across cards
+// once chosen, since a subject that needs it needs it on every card.
 // Rendered in the field's grid, after the field: the toggle shares the
 // field's cell and the characters take the row beneath.
 export const CharacterPalette = ({
   characters,
   disabled,
   fieldRef,
-  multiline,
+  placement,
 }: {
   readonly characters: CharacterSet;
   readonly disabled: boolean;
   readonly fieldRef: RefObject<PaletteField | null>;
-  // Beside one line the toggle is as tall as the field; a field that wraps
-  // keeps it in the corner.
-  readonly multiline: boolean;
+  readonly placement: keyof typeof togglePlace;
 }) => {
   const paletteId = useId();
   const storageKey = `wordhold-character-palette-${characters.key}`;
@@ -59,20 +72,22 @@ export const CharacterPalette = ({
   };
   return (
     <>
-      <Button
-        aria-controls={paletteId}
-        aria-expanded={open}
-        aria-label={`${characters.sample} Sonderzeichen`}
-        className={`col-start-1 row-start-1 m-px justify-self-end text-base aria-expanded:bg-muted aria-expanded:text-foreground ${multiline ? 'self-start' : 'self-stretch'}`}
-        onClick={toggle}
-        onMouseDown={keepFieldFocus}
-        title="Sonderzeichen"
-        variant="icon"
-      >
-        <span aria-hidden="true">{characters.sample}</span>
-      </Button>
+      <span className={togglePlace[placement]}>
+        <Button
+          aria-controls={paletteId}
+          aria-expanded={open}
+          aria-label={`${characters.sample} Sonderzeichen`}
+          className={`${toggleType[placement]} aria-expanded:bg-foreground aria-expanded:text-background`}
+          onClick={toggle}
+          onMouseDown={keepFieldFocus}
+          title="Sonderzeichen"
+          variant="icon"
+        >
+          <span aria-hidden="true">{characters.sample}</span>
+        </Button>
+      </span>
       <div
-        className="col-start-1 row-start-2 flex flex-col gap-2"
+        className={`col-start-1 row-start-2 flex flex-col gap-2 text-base ${placement === 'line' ? 'mt-3' : ''}`}
         hidden={!open}
         id={paletteId}
       >
@@ -82,7 +97,7 @@ export const CharacterPalette = ({
             {group.characters.map(({ character, name }) => (
               <button
                 aria-label={name}
-                className="min-h-11 min-w-11 border border-input bg-card text-lg focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 disabled:opacity-50"
+                className="border-(length:--rule-thin) min-h-11 min-w-11 border-input font-[650] text-lg hover:bg-foreground hover:text-background focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-offset-3 disabled:opacity-50"
                 disabled={disabled}
                 key={character}
                 onClick={() => insert(character)}

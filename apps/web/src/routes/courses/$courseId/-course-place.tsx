@@ -119,11 +119,17 @@ export const PlacePageLink = ({
   filter,
   selection,
   variant,
+  enter = false,
   children,
-}: PlaceReturnLinkProps & { readonly variant: ActionVariant }) => {
+}: PlaceReturnLinkProps & {
+  readonly variant: ActionVariant;
+  // The screen's key, as on ActionLink.
+  readonly enter?: boolean;
+}) => {
   if (selection === null) {
     return (
       <ActionLink
+        enter={enter}
         params={{ courseId }}
         search={{ filter }}
         to="/courses/$courseId"
@@ -135,6 +141,7 @@ export const PlacePageLink = ({
   }
   return 'bookId' in selection ? (
     <ActionLink
+      enter={enter}
       params={{ courseId, bookId: selection.bookId }}
       search={{ filter }}
       to="/courses/$courseId/books/$bookId"
@@ -144,6 +151,7 @@ export const PlacePageLink = ({
     </ActionLink>
   ) : (
     <ActionLink
+      enter={enter}
       params={{ courseId, unitId: selection.unitId }}
       search={{ filter }}
       to="/courses/$courseId/units/$unitId"
@@ -157,6 +165,8 @@ export const PlacePageLink = ({
 type PlaceLearnLinkProps = PlaceLinkProps & {
   readonly direction: AnswerDirection | undefined;
   readonly variant?: ActionVariant;
+  // The screen's key, as on ActionLink.
+  readonly enter?: boolean;
   readonly className?: string;
   readonly onClick?: () => void;
 };
@@ -186,6 +196,7 @@ export const PlaceLearnLink = ({
   selection,
   direction,
   variant,
+  enter = false,
   className,
   onClick,
   children,
@@ -198,6 +209,7 @@ export const PlaceLearnLink = ({
     <ActionLink
       aria-busy={preparing}
       className={className}
+      enter={enter}
       onClick={onClick}
       search={{ direction }}
       variant={variant}

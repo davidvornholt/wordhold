@@ -1,5 +1,12 @@
 import { type ReactNode, useId, useState } from 'react';
 import { Button } from '../../../shared/ui/button';
+import {
+  actionRowClass,
+  bodyTextClass,
+  pageSummaryClass,
+  sectionHeadingClass,
+  sectionTextClass,
+} from '../../../shared/ui/page-styles';
 import { maximumBookNameLength } from '../../../shared/vocabulary/book-name';
 import type { CourseBook, CourseUnit } from '../schemas/course-units';
 import { bookTaken } from './book-names';
@@ -31,8 +38,8 @@ const BookEditor = ({
   const [renamed, setRenamed] = useState('');
   const unitsHeadingId = useId();
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+    <div className={`flex flex-col gap-9 ${bodyTextClass}`}>
+      <div className={actionRowClass}>
         <NameDialog
           conflict={(name) => bookTaken(books, name, book.id)}
           failedMessage="Das Buch wurde nicht umbenannt. Versuche es noch einmal."
@@ -49,18 +56,13 @@ const BookEditor = ({
           submitLabel="Umbenennen"
           title="Buch umbenennen"
         />
-        <output
-          aria-label="Status beim Umbenennen des Buchs"
-          className="text-sm"
-        >
-          {renamed}
-        </output>
+        <output aria-label="Status beim Umbenennen des Buchs">{renamed}</output>
       </div>
       <section aria-labelledby={unitsHeadingId} className="flex flex-col gap-3">
-        <h2 className="font-display text-xl" id={unitsHeadingId}>
+        <h2 className={sectionHeadingClass} id={unitsHeadingId}>
           Einheiten
         </h2>
-        <p className="text-muted-foreground text-sm">
+        <p className={sectionTextClass}>
           Einheiten sind optional. Lege sie an, wenn das Buch in Lektionen
           gegliedert ist, wie ein Lehrbuch. Ziehe sie in die Reihenfolge des
           Buchs oder verschiebe sie mit den Pfeiltasten. Änderungen werden
@@ -94,13 +96,13 @@ export const EditableBook = ({
   const editorId = useId();
   return (
     <>
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-muted-foreground text-sm">{summary}</p>
+      <div className={actionRowClass}>
+        <p className={pageSummaryClass}>{summary}</p>
         <Button
           aria-controls={editing ? editorId : undefined}
           aria-expanded={editing}
           onClick={() => setEditing((current) => !current)}
-          variant="quiet-muted"
+          variant="quiet"
         >
           {editing ? 'Fertig' : 'Bearbeiten'}
         </Button>

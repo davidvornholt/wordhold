@@ -57,13 +57,18 @@ const JudgedActions = ({
 }) => (
   <ActionBar
     primary={
-      <Button aria-describedby={feedbackId} ref={nextButtonRef} type="submit">
+      <Button
+        aria-describedby={feedbackId}
+        enter={true}
+        ref={nextButtonRef}
+        type="submit"
+      >
         Weiter
       </Button>
     }
     secondary={
       onAccept === null ? null : (
-        <Button onClick={onAccept} variant="text">
+        <Button onClick={onAccept} variant="quiet">
           Als richtig werten
         </Button>
       )
@@ -74,8 +79,6 @@ const JudgedActions = ({
 type SentenceCardProps = {
   readonly prompt: SentencePrompt;
   readonly targetLanguage: LanguageCode;
-  // Sentences still waiting behind this one in the round.
-  readonly deck: number;
   readonly check: CheckSentence;
   // Fires as soon as the answer is judged, before "Weiter" moves on.
   readonly onOutcome: (outcome: SentenceOutcome) => void;
@@ -93,7 +96,6 @@ type SentenceCardProps = {
 export const SentenceCard = ({
   prompt,
   targetLanguage,
-  deck,
   check,
   onOutcome,
   onNext,
@@ -145,7 +147,6 @@ export const SentenceCard = ({
   return (
     <form aria-busy={busy} onSubmit={onSubmit}>
       <WordCard
-        deck={deck}
         actions={
           outcome === null ? (
             <CheckActions
@@ -164,11 +165,8 @@ export const SentenceCard = ({
             />
           )
         }
-        hint={
-          <p className="text-muted-foreground text-sm" id={hintId}>
-            Verwende das Wort für „{prompt.word}“.
-          </p>
-        }
+        body="page"
+        hint={<p id={hintId}>Verwende das Wort für „{prompt.word}“.</p>}
         instruction={`Übersetze auf ${germanLabels[targetLanguage]}${
           repeated ? ' · Noch einmal' : ''
         }`}
@@ -199,7 +197,11 @@ export const SentenceCard = ({
             value={answer}
           />
         )}
-        {outcome === null ? null : (
+        {/* Under the field a row is kept free where the verdict will stand,
+            so a verdict of one line leaves the key in its place. */}
+        {outcome === null ? (
+          <div className="mt-2 min-h-9" />
+        ) : (
           <SentenceFeedback
             id={feedbackId}
             outcome={outcome}

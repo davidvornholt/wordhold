@@ -4,7 +4,6 @@ import type { CourseSubject } from '../../../shared/directions';
 import type { PrepareExamples } from '../../../shared/examples/example-model';
 import { answerCharacters } from '../../../shared/practice/answer-characters';
 import { answerLanguage } from '../../../shared/practice/card-texts';
-import type { RailOutcome } from '../../../shared/session/rail-outcome';
 import type { AnswerFieldElement } from '../../../shared/ui/answer-field';
 import type {
   PracticeSession,
@@ -28,8 +27,6 @@ export type PracticeCardInput = {
   readonly submit: (input: {
     readonly data: SubmitPayloadData;
   }) => Promise<SubmitResult>;
-  // Fires as soon as an answer is judged, before "Weiter" moves on.
-  readonly onJudged: (outcome: RailOutcome) => void;
   readonly onNext: (result: ResolvedSubmitResult) => void;
 };
 
@@ -42,7 +39,6 @@ export const usePracticeCard = ({
   mode,
   prepareExamples,
   submit,
-  onJudged,
   onNext,
 }: PracticeCardInput) => {
   const inputRef = useRef<AnswerFieldElement>(null);
@@ -78,7 +74,6 @@ export const usePracticeCard = ({
     result: submission.result,
     example,
     loadExample,
-    onJudged,
     inputRef,
     nextButtonRef,
     retypeRequired: retype.required,

@@ -11,6 +11,7 @@ import {
 import { countNoun } from '../../../shared/format/count';
 import { Button } from '../../../shared/ui/button';
 import { Dialog } from '../../../shared/ui/dialog';
+import { faultClass } from '../../../shared/ui/fault-styles';
 import type { VocabularyEntry } from '../schemas/course-units';
 import type { CourseEntryActions } from './entry-actions';
 import { DirectionSuffix } from './entry-learning-action';
@@ -115,29 +116,27 @@ const DirectionRow = ({
   return (
     <section
       aria-labelledby={name === null ? undefined : headingId}
-      className="flex flex-col items-start gap-2 border-border border-t pt-4"
+      className="flex flex-col items-start border-border border-t py-3"
     >
       {name === null ? null : (
-        <h3 className="font-medium" id={headingId}>
+        <h3 className="eyebrow" id={headingId}>
           {name}
         </h3>
       )}
-      <p className="text-muted-foreground">
-        {rowStatus(skipped.length, open.length, total, nouns)}
-      </p>
+      <p>{rowStatus(skipped.length, open.length, total, nouns)}</p>
       {undo || open.length > 0 ? (
         <Button
           disabled={busy}
           onClick={undo ? restore : skip}
           ref={buttonRef}
-          variant={undo ? 'quiet' : 'outline'}
+          variant="quiet"
         >
           {label}
           <DirectionSuffix direction={name} />
         </Button>
       ) : null}
       {failed ? (
-        <p className="text-destructive" role="alert">
+        <p className={faultClass} role="alert">
           {learningChangeFailure}
         </p>
       ) : null}
@@ -193,7 +192,7 @@ export const SkipLearningDialog = ({
       closable={busy === 0}
       closeLabel="Fertig"
       description={
-        <p className="text-muted-foreground">
+        <p>
           Übersprungene {nouns.plural} kommen ohne Kennenlernen direkt in die
           nächste Übung
           {asksRelations ? ', ihre Synonyme und Gegenteile mit ihnen' : ''}.
@@ -206,7 +205,7 @@ export const SkipLearningDialog = ({
       returnFocusRef={returnFocusRef}
       title="Kennenlernen überspringen"
     >
-      <div className="flex flex-col gap-4 text-sm">
+      <div className="flex flex-col">
         {learningDirections(enabledDirections).map((direction) => (
           <DirectionRow
             actions={actions}

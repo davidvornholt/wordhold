@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { Button } from '../../../shared/ui/button';
+import { rowListClass, rowNameClass } from '../../../shared/ui/page-styles';
 import { Checkbox } from '../../../shared/ui/selection-controls';
-import { cardListClass } from '../../../shared/ui/surface-styles';
 import {
   type EntryGroup,
   entryGroups,
@@ -33,7 +33,8 @@ const toggled = (
 };
 
 // Whole units are picked with one box; single words are added or left out
-// after opening the unit.
+// after opening the unit. Each unit is a row between hairlines, its words
+// set in under it.
 export const ExamWordPicker = ({
   entries,
   grouped,
@@ -44,7 +45,7 @@ export const ExamWordPicker = ({
     ? entryGroups(entries)
     : [{ key: 'all', label: 'Alle auswählen', entries }];
   return (
-    <div className="flex flex-col gap-4">
+    <div className={`rule-top ${rowListClass}`}>
       {groups.map((group) => (
         <EntryGroupSection
           alwaysOpen={!grouped}
@@ -83,10 +84,10 @@ const EntryGroupSection = ({
   const allSelected = selectedCount === group.entries.length;
   const partiallySelected = selectedCount > 0 && !allSelected;
   return (
-    <section className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-x-4">
+    <section className="flex flex-col py-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-x-6">
         <label
-          className="flex min-h-11 items-center gap-3 font-medium"
+          className="flex min-h-11 items-center gap-3.5 py-1.5"
           htmlFor={selectAllId}
         >
           <Checkbox
@@ -101,9 +102,9 @@ const EntryGroupSection = ({
               )
             }
           />
-          <span>
-            {group.label}{' '}
-            <span className="font-normal text-muted-foreground text-sm">
+          <span className="flex flex-wrap items-baseline gap-x-3">
+            <span className={rowNameClass}>{group.label}</span>
+            <span className="text-muted-foreground tabular-nums">
               {selectedCount} von {group.entries.length}
             </span>
           </span>
@@ -112,8 +113,9 @@ const EntryGroupSection = ({
           <Button
             aria-controls={listId}
             aria-expanded={open}
+            className="ms-8.5"
             onClick={() => setOpened(!opened)}
-            variant="quiet-muted"
+            variant="quiet"
           >
             {open ? 'Einklappen' : 'Einzeln wählen'}
             <span className="sr-only"> ({group.label})</span>
@@ -121,7 +123,7 @@ const EntryGroupSection = ({
         )}
       </div>
       {open ? (
-        <ul className={cardListClass} id={listId}>
+        <ul className="ps-8.5 pb-2" id={listId}>
           {group.entries.map((entry) => (
             <EntryOption
               entry={entry}
@@ -148,16 +150,16 @@ const EntryOption = ({
   const id = useId();
   return (
     <li>
-      <label className="flex min-h-11 items-start gap-3 px-4 py-3" htmlFor={id}>
+      <label className="flex min-h-11 items-start gap-3.5 py-2.5" htmlFor={id}>
         <Checkbox
           checked={selected}
           className="mt-0.5"
           id={id}
           onChange={onToggle}
         />
-        <span className="flex min-w-0 flex-col">
-          <span className="break-words font-medium">{entry.targetText}</span>
-          <span className="line-clamp-2 break-words text-muted-foreground text-sm">
+        <span className="grid min-w-0 flex-1 gap-x-8 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <span className="wrap-break-word font-[650]">{entry.targetText}</span>
+          <span className="wrap-break-word line-clamp-2 text-muted-foreground">
             {entry.nativeText}
           </span>
         </span>

@@ -29,7 +29,7 @@ const NewExamScreen = () => {
           <ActionLink
             params={{ courseId: course.id }}
             to="/courses/$courseId"
-            variant="quiet-muted"
+            variant="quiet"
           >
             Abbrechen
           </ActionLink>

@@ -1,5 +1,6 @@
 import { type ReactNode, type RefObject, useId, useRef } from 'react';
 import { Modal } from '../../../shared/ui/dialog';
+import { sheetClass } from '../../../shared/ui/sheet-styles';
 import { EntryDialogContext, EntryPlaceContext } from './entry-dialog-context';
 
 type EntryDialogProps = {
@@ -15,12 +16,11 @@ type EntryDialogProps = {
   readonly children: ReactNode;
 };
 
-// A stack of blank index cards on a table of the page's own color, like the
-// practice screen, so nothing of the page behind competes with the typing.
-// The top card carries the title and the place, and the entries filed from
-// it lie below. It is held near the top, so the growing list never moves the
-// card. Escape asks the card to close, the same as its "Schließen", so a
-// typed entry is never dropped unasked.
+// A sheet like every dialog, only wider, since a word and its translation
+// are written side by side. Its card carries the title and the place, and
+// the entries filed from it lie below. It is held near the top, so the
+// growing list never moves the card. Escape asks the card to close, the same
+// as its "Schließen", so a typed entry is never dropped unasked.
 export const EntryDialog = ({
   open,
   title,
@@ -34,7 +34,7 @@ export const EntryDialog = ({
   const requestCloseRef = useRef<(() => void) | null>(null);
   return (
     <Modal
-      className="mx-auto mt-4 mb-auto max-w-2xl bg-transparent pb-4 backdrop:bg-background sm:mt-[8dvh] sm:max-h-[calc(92dvh-1rem)]"
+      className={`mx-auto mt-4 mb-auto max-w-3xl px-1 pt-4 pb-6 sm:mt-[8dvh] sm:max-h-[calc(92dvh-1rem)] ${sheetClass}`}
       closable={true}
       describedBy={place === undefined ? undefined : placeId}
       labelledBy={titleId}

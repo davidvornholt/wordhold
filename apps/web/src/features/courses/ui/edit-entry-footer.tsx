@@ -1,4 +1,5 @@
 import { Button } from '../../../shared/ui/button';
+import { faultClass } from '../../../shared/ui/fault-styles';
 import { staleEntryEditMessage } from '../errors/courses-errors';
 
 type EditEntryFooterProps = {
@@ -20,22 +21,22 @@ export const EditEntryFooter = ({
 }: EditEntryFooterProps) => (
   <>
     {error === null ? null : (
-      <p className="text-destructive text-sm" role="alert">
+      <p className={faultClass} role="alert">
         {error}
       </p>
     )}
-    <div className="flex flex-wrap items-center gap-4">
-      <Button disabled={!submittable} type="submit">
+    <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
+      <Button disabled={!submittable} enter={true} type="submit">
         {busy ? 'Wird gespeichert …' : 'Speichern'}
       </Button>
-      <Button disabled={busy} onClick={onCancel} variant="quiet-muted">
+      <Button disabled={busy} onClick={onCancel} variant="quiet">
         Abbrechen
       </Button>
       {error === staleEntryEditMessage ? (
         <Button
           onClick={() => globalThis.location.reload()}
           type="button"
-          variant="quiet-muted"
+          variant="quiet"
         >
           Seite neu laden
         </Button>

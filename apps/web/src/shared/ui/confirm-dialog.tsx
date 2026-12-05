@@ -16,8 +16,8 @@ type ConfirmDialogProps = {
   readonly returnFocusRef?: RefObject<HTMLElement | null>;
 };
 
-// A question over the page, answered with one of two buttons. Focus starts
-// on the confirmation, which names what it does.
+// A question over the page. Its key names what it does and has the focus,
+// so Enter confirms; the way back is a link beside it.
 export const ConfirmDialog = ({
   open,
   title,
@@ -37,13 +37,8 @@ export const ConfirmDialog = ({
     returnFocusRef={returnFocusRef}
     title={title}
   >
-    <div className="flex flex-wrap gap-3">
-      <Button
-        autoFocus={true}
-        disabled={busy}
-        onClick={onConfirm}
-        variant="destructive"
-      >
+    <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
+      <Button autoFocus={true} disabled={busy} enter={true} onClick={onConfirm}>
         {confirmLabel}
       </Button>
       <Button disabled={busy} onClick={onCancel} variant="quiet">

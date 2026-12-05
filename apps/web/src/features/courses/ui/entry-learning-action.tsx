@@ -1,4 +1,5 @@
 import { Button } from '../../../shared/ui/button';
+import { faultClass } from '../../../shared/ui/fault-styles';
 import type { CourseEntryActions } from './entry-actions';
 import {
   learningChangeFailure,
@@ -72,18 +73,12 @@ export const EntryLearningAction = ({
     });
   return (
     <dd className="flex flex-col items-start">
-      <Button
-        className="-my-1.5"
-        disabled={busy}
-        onClick={onClick}
-        ref={buttonRef}
-        variant="quiet"
-      >
+      <Button disabled={busy} onClick={onClick} ref={buttonRef} variant="quiet">
         {busy ? 'Wird gespeichert …' : actionLabels[change]}
         <DirectionSuffix direction={direction} />
       </Button>
       {failed ? (
-        <p className="text-destructive" role="alert">
+        <p className={faultClass} role="alert">
           {learningChangeFailure}
         </p>
       ) : null}

@@ -5,17 +5,21 @@ import { NewSubjectDialog } from '../src/features/courses/ui/new-subject-dialog'
 import {
   busiestCourse,
   type CourseStats,
+  fragileCandidates,
   type PracticeDay,
   todayActionLabel,
   totalReady,
 } from '../src/features/dashboard/schemas/dashboard-models';
-import { CourseGrid } from '../src/features/dashboard/ui/course-grid';
-import { FragileList } from '../src/features/dashboard/ui/fragile-list';
+import { CourseFloor } from '../src/features/dashboard/ui/course-floor';
+import { courseLinkClass } from '../src/features/dashboard/ui/course-name-styles';
+import { FragileStage } from '../src/features/dashboard/ui/fragile-stage';
+import { StartStage } from '../src/features/dashboard/ui/start-stage';
 import { TodayPanel } from '../src/features/dashboard/ui/today-panel';
 import { AudioRecoveryPages } from '../src/features/import/ui/audio-recovery-pages';
 import { PendingImportSessions } from '../src/features/import/ui/pending-import-sessions';
 import { type CourseSubject, courseNouns } from '../src/shared/directions';
 import { actionClass } from '../src/shared/ui/action-styles';
+import { EnterGlyph } from '../src/shared/ui/enter-glyph';
 import { AudioRecoveryPagesFixture } from './audio-recovery-pages-fixture';
 import {
   collection,
@@ -107,30 +111,27 @@ const courseDestinations = {
 } as const satisfies Record<CourseKind, FixtureAction>;
 
 // The fixture mirrors the variants the dashboard route gives each action.
-const fixtureActionClass = (destination: FixtureAction) => {
+const fixtureActionClass = (destination: FixtureAction, key: boolean) => {
   if (
     destination === 'course' ||
     destination === 'subject' ||
     destination === 'collection'
   ) {
-    return 'font-display text-xl underline decoration-border underline-offset-4 hover:decoration-current';
+    return courseLinkClass;
   }
-  return actionClass(
-    destination === 'today' ||
-      destination === 'import' ||
-      destination === 'subject-start'
-      ? 'primary'
-      : 'outline',
-  );
+  return actionClass(key ? 'primary' : 'quiet');
 };
 
-const action = (label: string, destination: FixtureAction) => (
+// `key` marks the one action of the page that Enter presses.
+const action = (label: string, destination: FixtureAction, key = false) => (
   <button
-    className={fixtureActionClass(destination)}
+    className={fixtureActionClass(destination, key)}
+    data-enter-key={key ? '' : undefined}
     onClick={() => navigateToFixture(fixtureDestinations[destination])}
     type="button"
   >
     {label}
+    {key ? <EnterGlyph /> : null}
   </button>
 );
 
@@ -191,22 +192,16 @@ const fixtureCourseList = ({
 type FixtureCoursesProps = {
   readonly courses: ReadonlyArray<FixtureCourse>;
   readonly stats: ReadonlyArray<CourseStats>;
-  readonly empty: boolean;
-  readonly subjects: boolean;
 };
 
-// The course cards with the subject form below them, then the words and
-// terms that failed most often.
-const FixtureCourses = ({
-  courses,
-  stats,
-  empty,
-  subjects,
-}: FixtureCoursesProps) => (
-  <>
-    <CourseGrid
+// The floor of the courses, with the subject form under its stretch.
+const FixtureCourses = ({ courses, stats }: FixtureCoursesProps) => {
+  const nothingReady = totalReady(stats) === 0;
+  return (
+    <CourseFloor
+      bleed={true}
       courses={courses}
-      renderCourseLink={(candidate) =>
+      renderCourseName={(candidate) =>
         action(candidate.name, courseDestinations[candidate.kind])
       }
       renderLearnAction={(candidate) =>
@@ -215,18 +210,6 @@ const FixtureCourses = ({
           candidate.kind === 'texts' ? 'collection-learn' : 'learn',
         )
       }
-      renderPracticeAction={(candidate) =>
-        action(
-          `${stats.find((item) => item.courseId === candidate.id)?.ready ?? 0} Karten üben`,
-          'practice',
-        )
-      }
-      renderStartAction={(candidate) =>
-        candidate.kind === 'terms'
-          ? action('Ersten Begriff eintragen', 'subject-start')
-          : action('Erste Seite fotografieren', 'import')
-      }
-      stats={stats}
       renderNewSubjectAction={(kind) => (
         <NewSubjectDialog
           courses={courses}
@@ -238,13 +221,21 @@ const FixtureCourses = ({
           kind={kind}
         />
       )}
+      renderPracticeAction={(candidate) =>
+        action(
+          `${stats.find((item) => item.courseId === candidate.id)?.ready ?? 0} Karten üben`,
+          'practice',
+        )
+      }
+      renderStartAction={(candidate) =>
+        candidate.kind === 'terms'
+          ? action('Ersten Begriff eintragen', 'subject-start', nothingReady)
+          : action('Erste Seite fotografieren', 'import', nothingReady)
+      }
+      stats={stats}
     />
-    <FragileList
-      entries={empty ? [] : [fragileWord, ...(subjects ? [fragileTerm] : [])]}
-      renderPracticeAction={(_group, label) => action(label, 'fragile')}
-    />
-  </>
-);
+  );
+};
 
 export const DashboardFixture = ({
   empty = false,
@@ -276,6 +267,9 @@ export const DashboardFixture = ({
   const busiestName = courses.find(
     (candidate) => candidate.id === busiest?.courseId,
   )?.name;
+  const fragile = empty
+    ? []
+    : [fragileWord, ...(subjects ? [fragileTerm] : [])];
 
   return (
     <HomeShell
@@ -284,71 +278,77 @@ export const DashboardFixture = ({
       signIn={null}
       user={fixtureUser}
     >
-      <TodayPanel
-        action={
-          busiest === undefined || busiestName === undefined
-            ? null
-            : action(
-                todayActionLabel(
-                  { name: busiestName, ready: busiest.ready },
-                  ready,
-                ),
-                'today',
-              )
-        }
-        cardsToday={empty ? 0 : fixtureCardsToday}
-        headingRef={todayHeadingRef}
-        nextDueAt={stats[0]?.nextDueAt ?? null}
-        ready={ready}
-        reviewsToday={empty ? 0 : fixtureReviewsToday}
-        streak={empty ? 0 : fixtureStreak}
-        week={
-          empty
-            ? fixtureWeek.map((day) => ({ ...day, practiced: false }))
-            : fixtureWeek
-        }
-      />
-      <FixtureCourses
-        courses={courses}
-        empty={empty}
-        stats={stats}
-        subjects={subjects}
-      />
-      {queueRecovery ? (
-        <AudioRecoveryPagesFixture />
-      ) : (
-        <AudioRecoveryPages
-          onRecovered={async () => undefined}
-          onRetry={async () => ({ pending: 1 })}
-          pages={
-            audioRecovery && !audioRecoveryIsComplete() ? [recoveryPage] : []
+      <StartStage floor={<FixtureCourses courses={courses} stats={stats} />}>
+        <TodayPanel
+          action={
+            busiest === undefined || busiestName === undefined
+              ? null
+              : action(
+                  todayActionLabel(
+                    { name: busiestName, ready: busiest.ready },
+                    ready,
+                  ),
+                  'today',
+                  true,
+                )
+          }
+          cardsToday={empty ? 0 : fixtureCardsToday}
+          headingRef={todayHeadingRef}
+          nextDueAt={stats[0]?.nextDueAt ?? null}
+          ready={ready}
+          reviewsToday={empty ? 0 : fixtureReviewsToday}
+          standsAlone={fragile.length === 0}
+          streak={empty ? 0 : fixtureStreak}
+          week={
+            empty
+              ? fixtureWeek.map((day) => ({ ...day, practiced: false }))
+              : fixtureWeek
           }
         />
-      )}
-      <PendingImportSessions
-        fallbackFocusRef={todayHeadingRef}
-        onDiscard={async (session) =>
-          setPendingImportSessions((current) =>
-            current.filter((candidate) => candidate.id !== session.id),
-          )
-        }
-        renderSessionAction={(session, label) =>
-          session.isComplete ? (
-            <button
-              aria-label={`Stapel fortsetzen: ${label}`}
-              className="bg-primary px-4 py-2 text-primary-foreground text-sm"
-              type="button"
-            >
-              Stapel fortsetzen
-            </button>
+        <FragileStage
+          candidates={fragileCandidates(fragile, stats, courses)}
+          renderPracticeAction={(_group, label) => action(label, 'fragile')}
+        />
+        <div className="mt-10 flex flex-col gap-10 empty:hidden">
+          {queueRecovery ? (
+            <AudioRecoveryPagesFixture />
           ) : (
-            <span className="text-muted-foreground text-sm">
-              Verarbeitung läuft …
-            </span>
-          )
-        }
-        sessions={pendingImportSessions}
-      />
+            <AudioRecoveryPages
+              onRecovered={async () => undefined}
+              onRetry={async () => ({ pending: 1 })}
+              pages={
+                audioRecovery && !audioRecoveryIsComplete()
+                  ? [recoveryPage]
+                  : []
+              }
+            />
+          )}
+          <PendingImportSessions
+            fallbackFocusRef={todayHeadingRef}
+            onDiscard={async (session) =>
+              setPendingImportSessions((current) =>
+                current.filter((candidate) => candidate.id !== session.id),
+              )
+            }
+            renderSessionAction={(session, label) =>
+              session.isComplete ? (
+                <button
+                  aria-label={`Stapel fortsetzen: ${label}`}
+                  className={actionClass('quiet')}
+                  type="button"
+                >
+                  Stapel fortsetzen
+                </button>
+              ) : (
+                <span className="text-muted-foreground">
+                  Verarbeitung läuft …
+                </span>
+              )
+            }
+            sessions={pendingImportSessions}
+          />
+        </div>
+      </StartStage>
     </HomeShell>
   );
 };

@@ -105,29 +105,33 @@ export const AudioRecoveryPages = (props: AudioRecoveryPagesProps) => {
   return (
     <section aria-live="polite">
       <Callout aria-busy={creating} tone={creating ? 'neutral' : 'warning'}>
-        <h2 className="font-display text-xl">
-          {creating
-            ? 'Aussprache wird erstellt'
-            : 'Aussprache noch nicht vollständig'}
-        </h2>
-        <p className="text-sm">
-          {creating
-            ? `Wordhold erstellt gerade die Aussprache für ${countNoun(
-                missing,
-                'Vokabel',
-                'Vokabeln',
-              )}. Du kannst deine Sprachen bereits nutzen.`
-            : `Für ${countNoun(
-                missing,
-                'Vokabel',
-                'Vokabeln',
-              )} fehlt noch die Aussprache. Du kannst es jetzt erneut versuchen.`}
-        </p>
-        {creating ? null : (
-          <div>
-            <Button onClick={retryAll}>Aussprache erneut erstellen</Button>
-          </div>
-        )}
+        <div className="flex flex-col gap-1">
+          <h2 className="font-[650]">
+            {creating
+              ? 'Aussprache wird erstellt'
+              : 'Aussprache noch nicht vollständig'}
+          </h2>
+          <p className="max-w-[44em]">
+            {creating
+              ? `Wordhold erstellt gerade die Aussprache für ${countNoun(
+                  missing,
+                  'Vokabel',
+                  'Vokabeln',
+                )}. Du kannst deine Sprachen bereits nutzen.`
+              : `Für ${countNoun(
+                  missing,
+                  'Vokabel',
+                  'Vokabeln',
+                )} fehlt noch die Aussprache. Du kannst es jetzt erneut versuchen.`}
+          </p>
+          {creating ? null : (
+            <div>
+              <Button onClick={retryAll} variant="quiet">
+                Aussprache erneut erstellen
+              </Button>
+            </div>
+          )}
+        </div>
       </Callout>
     </section>
   );

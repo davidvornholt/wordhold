@@ -11,7 +11,10 @@ import { submitAnswer } from '../../../features/practice/services/server-fns';
 import { sessionOptions } from '../../../features/practice/services/session-options';
 import { SessionRunner } from '../../../features/practice/ui/session-runner';
 import { SessionStart } from '../../../features/practice/ui/session-start';
-import { UnlearnedNotice } from '../../../features/practice/ui/unlearned-notice';
+import {
+  StudyScheduleNote,
+  UnlearnedNotice,
+} from '../../../features/practice/ui/unlearned-notice';
 import {
   type CourseSubject,
   courseNouns,
@@ -22,7 +25,7 @@ import { focusShell } from '../../../shared/routing/shell';
 import { ActionLink } from '../../../shared/ui/action-link';
 import { BackLink } from '../../../shared/ui/back-link';
 import { FocusLayout } from '../../../shared/ui/focus-layout';
-import { cardClass } from '../../../shared/ui/surface-styles';
+import { RoundNotice } from '../../../shared/ui/round-notice';
 import {
   type CoursePlace,
   PlaceBackLink,
@@ -56,13 +59,19 @@ const StudySelectionControl = ({
   list,
   fromFragile,
   examId,
-}: StudyOrigin) => {
+  asKey,
+}: StudyOrigin & {
+  // The screen's key, where nothing is left to continue with.
+  readonly asKey: boolean;
+}) => {
+  const variant = asKey ? 'primary' : 'quiet';
   if (examId !== undefined) {
     return (
       <ActionLink
+        enter={asKey}
         params={{ courseId: course.id, examId }}
         to="/courses/$courseId/exams/$examId"
-        variant="quiet-muted"
+        variant={variant}
       >
         Zurück zum Test
       </ActionLink>
@@ -72,9 +81,10 @@ const StudySelectionControl = ({
     return (
       <PlacePageLink
         courseId={course.id}
+        enter={asKey}
         filter={list.filter}
         selection={place.selection}
-        variant="quiet-muted"
+        variant={variant}
       >
         Neue Auswahl treffen
       </PlacePageLink>
@@ -82,26 +92,28 @@ const StudySelectionControl = ({
   }
   if (fromFragile) {
     return (
-      <ActionLink to="/" variant="quiet-muted">
+      <ActionLink enter={asKey} to="/" variant={variant}>
         Zurück zur Übersicht
       </ActionLink>
     );
   }
   return isListCourse(course.kind) ? (
     <ActionLink
+      enter={asKey}
       params={{ courseId: course.id }}
       search={{ filter: list.filter }}
       to="/courses/$courseId"
-      variant="quiet-muted"
+      variant={variant}
     >
       Neue Auswahl treffen
     </ActionLink>
   ) : (
     <ActionLink
+      enter={asKey}
       params={{ courseId: course.id }}
       search={{ filter: list.filter ?? 'all', place: list.place }}
       to="/courses/$courseId/vocabulary"
-      variant="quiet-muted"
+      variant={variant}
     >
       Neue Auswahl treffen
     </ActionLink>
@@ -161,10 +173,11 @@ const StudyBackControl = ({
 // Learning the selection first, without losing where it came from.
 const StudyLearnLink = ({ primary }: { readonly primary: boolean }) => (
   <ActionLink
+    enter={primary}
     from="/courses/$courseId/study"
     search={studySearch('learn')}
     to="/courses/$courseId/study"
-    variant={primary ? 'primary' : 'outline'}
+    variant={primary ? 'primary' : 'quiet'}
   >
     Auswahl kennenlernen
   </ActionLink>
@@ -175,6 +188,8 @@ type StudyPracticeStartProps = {
   readonly availableDirections: ReadonlyArray<AnswerDirection>;
   readonly ready: ReadonlyArray<{ readonly direction: AnswerDirection }>;
   readonly unlearned: number;
+  // The way back to where the selection was made, as the screen's key.
+  readonly selectionControl: ReactNode;
 };
 
 const StudyPracticeStart = ({
@@ -182,60 +197,63 @@ const StudyPracticeStart = ({
   availableDirections,
   ready,
   unlearned,
+  selectionControl,
 }: StudyPracticeStartProps) => {
   const navigating = useRouterState({ select: (state) => state.isLoading });
   if (ready.length === 0) {
     return unlearned > 0 ? (
-      <UnlearnedNotice
-        learnAction={<StudyLearnLink primary={true} />}
-        practisable={false}
-        unlearned={unlearned}
-      />
+      <RoundNotice
+        actions={<StudyLearnLink primary={true} />}
+        title="Noch nichts kennengelernt"
+      >
+        <p>
+          Abgefragt wird nur, was du schon kennengelernt oder übersprungen hast.
+        </p>
+      </RoundNotice>
     ) : (
-      <p className={`${cardClass} text-sm`}>
-        Diese Auswahl enthält keine {courseNouns(course).plural}.
-      </p>
+      <RoundNotice
+        actions={selectionControl}
+        title={`Keine ${courseNouns(course).plural} in dieser Auswahl`}
+      />
     );
   }
   return (
-    <>
-      <p className="text-muted-foreground text-sm">
-        Richtige Antworten vor ihrem Termin verschieben den Lernplan nicht. Eine
-        falsche Antwort wird dagegen früher erneut eingeplant.
-      </p>
-      {unlearned > 0 ? (
-        <UnlearnedNotice
-          learnAction={<StudyLearnLink primary={false} />}
-          practisable={true}
-          unlearned={unlearned}
-        />
-      ) : null}
-      <SessionStart
-        itemNoun={{ singular: 'Karte', plural: 'Karten' }}
-        options={sessionOptions(availableDirections, course, [
-          ...answerDirections.map((candidate) => ({
-            direction: candidate,
-            ready: ready.filter((item) => item.direction === candidate).length,
-          })),
-          { direction: 'both', ready: ready.length },
-        ])}
-        preferenceKey={`${course.id}:study`}
-        renderStartAction={(option, rememberDirection) => (
-          <ActionLink
-            aria-busy={navigating}
-            className="w-fit"
-            from="/courses/$courseId/study"
-            onClick={rememberDirection}
-            search={studySearch('practice', option.value)}
-            to="/courses/$courseId/study"
-          >
-            {navigating
-              ? 'Wird vorbereitet …'
-              : `${countNoun(option.cards, 'Karte', 'Karten')} starten`}
-          </ActionLink>
-        )}
-      />
-    </>
+    <SessionStart
+      itemNoun={{ singular: 'Karte', plural: 'Karten' }}
+      notes={
+        <>
+          {unlearned > 0 ? (
+            <UnlearnedNotice
+              learnAction={<StudyLearnLink primary={false} />}
+              unlearned={unlearned}
+            />
+          ) : null}
+          <StudyScheduleNote />
+        </>
+      }
+      options={sessionOptions(availableDirections, course, [
+        ...answerDirections.map((candidate) => ({
+          direction: candidate,
+          ready: ready.filter((item) => item.direction === candidate).length,
+        })),
+        { direction: 'both', ready: ready.length },
+      ])}
+      preferenceKey={`${course.id}:study`}
+      renderStartAction={(option, rememberDirection) => (
+        <ActionLink
+          aria-busy={navigating}
+          enter={true}
+          from="/courses/$courseId/study"
+          onClick={rememberDirection}
+          search={studySearch('practice', option.value)}
+          to="/courses/$courseId/study"
+        >
+          {navigating
+            ? 'Wird vorbereitet …'
+            : `${countNoun(option.cards, 'Karte', 'Karten')} starten`}
+        </ActionLink>
+      )}
+    />
   );
 };
 
@@ -280,11 +298,16 @@ const StudyScreen = () => {
   let content: ReactNode;
   if (selection === null) {
     content = (
-      <p className={`${cardClass} text-sm`}>
-        {isListCourse(course.kind)
-          ? `Wähle zuerst mindestens einen ${nouns.singular} aus.`
-          : 'Wähle zuerst mindestens eine Vokabel, ein Buch oder eine Einheit aus.'}
-      </p>
+      <RoundNotice
+        actions={<StudySelectionControl {...origin} asKey={true} />}
+        title="Noch nichts ausgewählt"
+      >
+        <p>
+          {isListCourse(course.kind)
+            ? `Wähle zuerst mindestens einen ${nouns.singular} aus.`
+            : 'Wähle zuerst mindestens eine Vokabel, ein Buch oder eine Einheit aus.'}
+        </p>
+      </RoundNotice>
     );
   } else if (mode === 'learn') {
     content = (
@@ -301,18 +324,25 @@ const StudyScreen = () => {
         availableDirections={availableDirections}
         course={course}
         ready={preview.items}
+        selectionControl={<StudySelectionControl {...origin} asKey={true} />}
         unlearned={unlearned}
       />
     );
   } else {
     content = (
       <SessionRunner
-        backControl={<StudySelectionControl {...origin} />}
-        emptyMessage={`Diese Auswahl enthält keine ${nouns.plural}.`}
+        empty={{
+          title: `Keine ${nouns.plural} in dieser Auswahl`,
+          text: null,
+          done: false,
+        }}
         key={direction}
         mode="drill"
         prepareExamples={prepareVocabularyExamples}
         preparePitfalls={prepareSpellingPitfalls}
+        renderBackControl={(key) => (
+          <StudySelectionControl {...origin} asKey={key} />
+        )}
         session={session}
         subject={course}
         submit={({ data }) =>

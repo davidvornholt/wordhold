@@ -34,8 +34,10 @@ type VocabularySelectionBarProps = {
   readonly onChanged: (notice: string) => void;
 };
 
-// Floats above the list edge while a selection exists, so the study actions
-// stay reachable however long the list grows.
+// What stays at the bottom of the window while a selection exists, so the
+// study actions are reachable however long the list grows. It lies under a
+// floor of its own, on the page's ground from one edge of the window to the
+// other, and covers the rows behind it.
 export const VocabularySelectionBar = ({
   entries,
   enabledDirections,
@@ -101,21 +103,20 @@ export const VocabularySelectionBar = ({
   return (
     <>
       {entries.length === 0 ? null : (
-        <div className="sticky bottom-4 flex flex-col gap-3 border border-primary bg-card p-4 shadow-lg">
-          <div className="flex items-center justify-between gap-3">
-            <p className="font-medium">
-              {countNoun(entries.length, nouns.singular, nouns.plural)}{' '}
-              ausgewählt
-            </p>
+        <div className="ground-across before:floor sticky bottom-0 flex animate-appear flex-wrap items-center gap-x-4 gap-y-1 pt-3 pb-4 before:absolute before:inset-x-0 before:bottom-full sm:gap-x-7">
+          <p className="font-[650] text-lg">
+            {countNoun(entries.length, nouns.singular, nouns.plural)} ausgewählt
+          </p>
+          <div className="order-last flex basis-full flex-wrap items-center gap-x-7 gap-y-1 sm:order-none sm:basis-auto">
+            {studyAction('learn')}
+            {studyAction('practice')}
+          </div>
+          <div className="ms-auto">
             <ActionMenu
               items={menuItems}
               label="Weitere Aktionen"
               triggerRef={menuTriggerRef}
             />
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            {studyAction('learn')}
-            {studyAction('practice')}
           </div>
         </div>
       )}

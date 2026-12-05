@@ -52,17 +52,15 @@ const render = (
         answerLanguage="en"
         busy={false}
         dictated={false}
-        example={null}
         id={feedbackId}
         kind="language"
         repeated={false}
         result={{ ...result, ...overrides } as FeedbackResult}
         retype={retype}
-        sentence={null}
+        retypeMessage={null}
         skipped={skipped}
         spellingPitfalls={spellingPitfalls}
         submittedAnswer={submittedAnswer}
-        targetLanguage="en"
         word={null}
       />
     </OwnerTimeZoneContext>,

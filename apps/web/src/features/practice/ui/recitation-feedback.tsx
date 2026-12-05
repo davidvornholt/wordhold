@@ -5,6 +5,7 @@ import {
   type RecitationSegment,
   recitationSegments,
 } from '../../../shared/grading/recitation';
+import { answerPageType } from '../../../shared/ui/field-styles';
 
 const mistakeCount = (count: number) => countNoun(count, 'Fehler', 'Fehler');
 const typoCount = (count: number) =>
@@ -46,9 +47,11 @@ const recitationSummary = (recitation: Recitation): string => {
   return `${listed([mistakeCount(mistakes), ...forgiven])} bei ${wordCount}. Erlaubt ${allowed === 1 ? 'ist' : 'sind'} ${mistakeCount(allowed)}.`;
 };
 
-const removedClass = 'text-muted-foreground line-through';
+// There is one ink, so the marks differ in form: what was written wrong is
+// struck through and dimmed, what belongs there is heavy on a thick line.
+const removedClass = 'text-muted-foreground line-through decoration-2';
 const restoredClass =
-  'rounded-sm bg-destructive/10 px-0.5 font-medium text-destructive no-underline';
+  'font-bold underline decoration-(length:--rule-thin) underline-offset-[0.24em]';
 
 // Every mark says in words what it means, since its color and line cannot
 // be heard or told apart by everyone.
@@ -86,14 +89,14 @@ const Segment = ({ segment }: { readonly segment: RecitationSegment }) => {
       );
     case 'typo':
       return (
-        <span className="underline decoration-warning-foreground decoration-wavy underline-offset-4">
+        <span className="underline decoration-wavy underline-offset-4">
           {segment.text}
           <span className="sr-only"> (vertippt als {segment.typed})</span>
         </span>
       );
     case 'soundAlike':
       return (
-        <span className="underline decoration-muted-foreground decoration-dotted underline-offset-4">
+        <span className="underline decoration-2 decoration-dotted underline-offset-4">
           {segment.text}
           <span className="sr-only"> (gehört als {segment.typed})</span>
         </span>
@@ -103,10 +106,22 @@ const Segment = ({ segment }: { readonly segment: RecitationSegment }) => {
   }
 };
 
-// The text as written in the collection, with what the recitation got wrong
-// marked in place: a wrong word struck through before the right one, a
-// missing word highlighted, an extra word struck through, a typo underlined
-// with a wavy line, and a word that sounds right with a dotted one.
+// How the recitation went in numbers, under the verdict it explains.
+export const RecitationCount = ({
+  recitation,
+}: {
+  readonly recitation: Recitation;
+}) => (
+  <p className="max-w-[44em] text-muted-foreground">
+    {recitationSummary(recitation)}
+  </p>
+);
+
+// The text as written in the collection, where the answer was written, with
+// what the recitation got wrong marked in place: a wrong word struck through
+// before the right one, a missing word heavy on a thick line, an extra word
+// struck through, a typo underlined with a wavy line, and a word that sounds
+// right with a dotted one.
 export const RecitationFeedback = ({
   original,
   recitation,
@@ -116,14 +131,13 @@ export const RecitationFeedback = ({
 }) => {
   const segments = recitationSegments(original, recitation);
   return (
-    <div className="flex flex-col gap-2">
-      <p className="text-sm">{recitationSummary(recitation)}</p>
-      <p className="wrap-break-word hyphens-auto whitespace-pre-line text-lg leading-relaxed">
-        {segments.map((segment, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: The segments come from the same two texts on every render and never reorder.
-          <Segment key={index} segment={segment} />
-        ))}
-      </p>
-    </div>
+    <p
+      className={`${answerPageType} wrap-break-word hyphens-auto whitespace-pre-line border-transparent`}
+    >
+      {segments.map((segment, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: The segments come from the same two texts on every render and never reorder.
+        <Segment key={index} segment={segment} />
+      ))}
+    </p>
   );
 };

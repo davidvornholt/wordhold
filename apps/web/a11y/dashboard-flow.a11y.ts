@@ -79,13 +79,26 @@ test('the Wackelkandidaten start a sitting of exactly those words', async ({
 }) => {
   await page.goto('/?state=dashboard');
 
-  const fragile = page.getByRole('listitem').filter({ hasText: 'memory' });
-  await expect(fragile).toContainText('memory · Erinnerung');
+  // The word may be due today, so only its question side stands there.
+  const fragile = page.getByRole('listitem').filter({ hasText: 'Erinnerung' });
+  await expect(fragile).toContainText('2× daneben · English A2');
+  await expect(fragile).not.toContainText('memory');
   await expect(fragile.getByRole('link')).toHaveCount(0);
   await expect(fragile.getByRole('button')).toHaveCount(0);
   await page.getByRole('button', { name: 'Wackelkandidaten üben' }).click();
   await expect(page.locator('body')).toHaveAttribute(
     'data-fixture',
     'study-start',
+  );
+});
+
+test('Enter presses the key of the overview', async ({ page }) => {
+  await page.goto('/?state=dashboard');
+
+  await expect(page.getByRole('button', { name: 'Jetzt üben' })).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute(
+    'data-fixture',
+    'practice',
   );
 });

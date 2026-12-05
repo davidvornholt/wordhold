@@ -10,8 +10,7 @@ type ExampleFrameProps = {
 };
 
 // Where a word's example sentence sits on a card, with the button to hear it
-// at the end of the line, as a dictionary sets an example: in italics, its
-// translation beneath. A card can hold the place while the sentence is still
+// at the end of the line, its translation beneath. A card can hold the place while the sentence is still
 // being prepared.
 export const ExampleFrame = ({ children, sentence }: ExampleFrameProps) => (
   <div className="flex items-start gap-3">
@@ -35,7 +34,7 @@ export const ExampleSentence = ({
 }: ExampleSentenceProps) => (
   <ExampleFrame sentence={sentence}>
     <p
-      className="wrap-break-word font-display text-lg italic leading-snug"
+      className="wrap-break-word font-[550] text-lg leading-snug"
       lang={targetLanguage}
     >
       {example.targetText}

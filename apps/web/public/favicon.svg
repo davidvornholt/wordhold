@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <title>Wordhold</title>
-  <!-- The theme's primary and primary-foreground colors, with the Spectral 600 "W" of the wordmark. -->
-  <!-- The PNG app icons are rendered from this file with `bun run icons:render`. -->
-  <rect width="32" height="32" fill="oklch(43% 0.09 155)"/>
-  <path fill="oklch(97.5% 0.008 92)" d="M11.97 23.44L10.88 23.44L6.69 9.90L5 9.03L5 8.67L11.44 8.67L11.44 9.03L9.55 9.87L12.21 18.84L12.33 18.84L16.17 8.56L17.28 8.56L21.16 18.84L21.27 18.84L23.91 9.87L22.03 9.03L22.03 8.67L27 8.67L27 9.03L25.49 9.83L21.25 23.44L20.16 23.44L16.17 13.16L16.03 13.16"/>
+  <!-- The theme's ground and ink. The mark is the W of the wordmark, drawn by hand, standing on the thick rule every word in the app stands on. -->
+  <!-- The PNG app icons are rendered from this file with `bun run icons:render`, which scales the one path for the maskable icon. -->
+  <rect width="32" height="32" fill="oklch(94.5% 0.085 100)"/>
+  <path fill="oklch(26% 0.07 265)" d="M3.6 6.95H7.5L10.85 16.23L14.05 6.95H17.95L21.15 16.23L24.5 6.95H28.4L23.05 21.75H19.15L16 12.61L12.85 21.75H8.95ZM2.6 21.45H29.4V25.05H2.6Z"/>
 </svg>

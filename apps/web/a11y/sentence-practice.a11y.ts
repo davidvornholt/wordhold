@@ -5,7 +5,14 @@ import {
   placeholderContrast,
 } from './a11y-assertions';
 
+type Page = Parameters<Parameters<typeof test>[2]>[0]['page'];
+
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+// A figure of the summary as it is read out. Its letters are drawn beside
+// that text, hidden from assistive technology.
+const figures = (page: Page) =>
+  page.getByRole('definition').locator('span.sr-only');
 
 test('a round of sentences is translated, corrected and summed up', async ({
   page,
@@ -99,7 +106,7 @@ test('a round of sentences is translated, corrected and summed up', async ({
   await expect(heading).toBeFocused();
   await expect(page.getByText('2 Sätze', { exact: true })).toBeVisible();
   // "Auf Anhieb richtig" and "Nach Fehlern richtig", in that order.
-  await expect(page.getByRole('definition')).toHaveText(['1', '1']);
+  await expect(figures(page)).toHaveText(['1', '1']);
   assertNoAccessibilityViolations(await scanWcag22AaViolations(page));
 });
 
@@ -154,5 +161,5 @@ test('a verdict the learner disagrees with counts as correct when overruled', as
     page.getByRole('heading', { level: 2, name: 'Runde beendet' }),
   ).toBeFocused();
   // "Auf Anhieb richtig" and "Nach Fehlern richtig", in that order.
-  await expect(page.getByRole('definition')).toHaveText(['2', '0']);
+  await expect(figures(page)).toHaveText(['2', '0']);
 });

@@ -67,18 +67,13 @@ const submitSynonym = ({
 export const SynonymPracticeFixture = () => (
   <FocusLayout exit={backControl} title="English A2 · Üben">
     <CardRail
-      activeIndex={0}
-      activeOutcome={null}
       description="0 von 1 Karte bearbeitet"
       label={null}
       progress="0 von 1"
-      ticks={[null]}
     />
     <CardPractice
-      deck={0}
       item={practiceItem}
       mode="scheduled"
-      onJudged={() => undefined}
       onNext={() => navigateToFixture('practice-empty')}
       prepareExamples={withoutExamples}
       repeated={false}

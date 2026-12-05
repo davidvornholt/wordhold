@@ -1,7 +1,7 @@
-import { CopyIcon, PenLineIcon, TriangleAlertIcon } from 'lucide-react';
 import { useId } from 'react';
 import { isUncertain } from './draft-rows';
 import { indexesWhere } from './flag-indexes';
+import { checklistClass, flagJumpListClass } from './ledger-grid';
 import { FlagJump } from './review-checklist';
 import type { TermReviewForm } from './use-term-review';
 
@@ -25,20 +25,20 @@ export const TermReviewChecklist = ({
   }
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
+    <section aria-labelledby={headingId} className={checklistClass}>
       <h2 className="eyebrow" id={headingId}>
         Vor dem Eintragen
       </h2>
-      <ul className="flex flex-wrap gap-2">
+      <ul className={flagJumpListClass}>
         {uncertain.length === 0 ? null : (
           <li>
             <FlagJump
               field={() => 'target'}
               flagged={uncertain}
               formRef={formRef}
-              icon={TriangleAlertIcon}
               label={`${uncertain.length} unsicher gelesen`}
               rows={rows}
+              sign="!"
             />
           </li>
         )}
@@ -48,9 +48,9 @@ export const TermReviewChecklist = ({
               field={() => 'target'}
               flagged={repeats}
               formRef={formRef}
-              icon={CopyIcon}
               label={`${repeats.length} schon vorhanden`}
               rows={rows}
+              sign="="
             />
           </li>
         )}
@@ -62,9 +62,9 @@ export const TermReviewChecklist = ({
               }
               flagged={incomplete}
               formRef={formRef}
-              icon={PenLineIcon}
               label={`${incomplete.length} unvollständig`}
               rows={rows}
+              sign="…"
             />
           </li>
         )}

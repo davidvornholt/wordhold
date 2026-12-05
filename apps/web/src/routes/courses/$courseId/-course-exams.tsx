@@ -1,9 +1,9 @@
 import { Link } from '@tanstack/react-router';
-import { listItemNameClass } from '../../../features/courses/ui/list-item-name-styles';
 import type { ExamSummary } from '../../../features/exams/schemas/exam-models';
 import { ExamSection } from '../../../features/exams/ui/exam-list';
 import type { CourseSubject } from '../../../shared/directions';
 import { ActionLink } from '../../../shared/ui/action-link';
+import { rowLinkClass } from '../../../shared/ui/page-styles';
 
 type ExamCourse = CourseSubject & { readonly id: string };
 
@@ -27,7 +27,7 @@ export const CourseExams = ({
     }
     renderExamLink={(exam) => (
       <Link
-        className={listItemNameClass}
+        className={rowLinkClass}
         params={{ courseId: course.id, examId: exam.id }}
         to="/courses/$courseId/exams/$examId"
       >

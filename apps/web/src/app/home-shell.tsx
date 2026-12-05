@@ -19,30 +19,21 @@ export const HomeShell = ({
   children,
 }: HomeShellProps) =>
   user === null ? (
-    <main className="page-column flex flex-col items-start gap-6 px-6 py-16">
-      <h1
-        className="text-balance font-display font-semibold text-4xl sm:text-5xl"
-        lang="en"
-      >
-        From page to memory.
-      </h1>
-      <p className="max-w-prose text-muted-foreground">
-        Fotografiere die Vokabelseiten deines Buchs. Wordhold liest sie aus,
-        fragt sie im richtigen Abstand ab und spricht sie dir vor. Melde dich
-        an, um deine Sprachen zu sehen.
-      </p>
+    <main className="page-column flex flex-col pt-8 pb-16 sm:pt-[max(2.5rem,9svh)]">
       {signIn}
     </main>
   ) : (
-    <main className="page-column flex flex-col gap-10 px-6 py-8">
+    <main className="flex flex-col">
       {children}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-border border-t pt-5 text-muted-foreground text-sm">
-        <p>Angemeldet als {user.name}</p>
-        <div className="flex flex-wrap items-center gap-x-5">
-          {accountLinks}
-          <Button onClick={onSignOut} variant="quiet-muted">
-            Abmelden
-          </Button>
+      <div className="page-column">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-5 border-border border-t py-2 text-muted-foreground text-sm">
+          <p>Angemeldet als {user.name}</p>
+          <div className="flex flex-wrap items-center gap-x-5">
+            {accountLinks}
+            <Button onClick={onSignOut} variant="quiet-muted">
+              Abmelden
+            </Button>
+          </div>
         </div>
       </div>
     </main>

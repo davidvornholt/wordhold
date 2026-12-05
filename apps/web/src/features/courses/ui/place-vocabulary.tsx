@@ -60,7 +60,7 @@ export const PlaceVocabulary = ({
           <Button
             aria-haspopup="dialog"
             onClick={() => setAdding(true)}
-            variant="outline"
+            variant="quiet"
           >
             Vokabel eintragen
           </Button>
@@ -85,10 +85,13 @@ export const PlaceVocabulary = ({
     );
   }
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-4">
+    <section
+      aria-labelledby={headingId}
+      className={`flex flex-col gap-4 ${isEmpty ? '' : 'rule-top pt-3'}`}
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6">
         <h2
-          className="font-display text-xl focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+          className="font-display text-[1.375rem] focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-offset-3 sm:text-2xl"
           id={headingId}
           ref={headingRef}
           tabIndex={-1}
@@ -100,7 +103,7 @@ export const PlaceVocabulary = ({
             aria-haspopup="dialog"
             onClick={() => setAdding(true)}
             ref={addRef}
-            variant="quiet-muted"
+            variant="quiet"
           >
             Vokabel eintragen
           </Button>

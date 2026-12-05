@@ -3,7 +3,10 @@ import type { VocabularyEntry } from '../src/features/courses/schemas/course-uni
 import { EditTermForm } from '../src/features/courses/ui/edit-term-form';
 import type { CourseEntryActions } from '../src/features/courses/ui/entry-actions';
 import { NewTermForm } from '../src/features/courses/ui/new-term-form';
-import type { StudyAction } from '../src/features/courses/ui/study-action';
+import {
+  type StudyAction,
+  studyActionLabels,
+} from '../src/features/courses/ui/study-action';
 import { SubjectOverview } from '../src/features/courses/ui/subject-overview';
 import { SubjectSettings } from '../src/features/courses/ui/subject-settings';
 import type { TermDraft } from '../src/features/courses/ui/term-definition-fields';
@@ -16,6 +19,7 @@ import { FixtureExamSection } from './exam-fixtures';
 import {
   fixtureBackControl,
   fixtureControl,
+  fixtureKey,
   fixtureSettingsControl,
 } from './fixture-controls';
 import { changeLearning } from './fixture-learning';
@@ -116,14 +120,15 @@ const FixtureTermKeyPoints = ({
 
 const termsStudyAction = (action: StudyAction) => (
   <Button
+    aria-label={studyActionLabels[action.intent].name}
     onClick={() =>
       navigateToFixture(
         action.intent === 'learn' ? 'terms-learn' : 'terms-practice',
       )
     }
-    variant={action.primary ? 'primary' : 'outline'}
+    variant={action.primary ? 'primary' : 'quiet'}
   >
-    Auswahl {action.intent === 'learn' ? 'kennenlernen' : 'üben'}
+    {studyActionLabels[action.intent].label}
   </Button>
 );
 
@@ -188,12 +193,10 @@ export const SubjectCourseFixture = ({
         photoAction={fixtureControl(
           'Notizen fotografieren',
           'terms-review',
-          empty ? 'outline' : 'quiet',
+          'quiet',
         )}
         primaryAction={
-          empty
-            ? null
-            : fixtureControl('1 Karte üben', 'terms-practice', 'primary')
+          empty ? null : fixtureKey('1 Karte üben', 'terms-practice')
         }
         renderStudyAction={termsStudyAction}
         examSection={<FixtureExamSection exams={[]} subject={termsSubject} />}

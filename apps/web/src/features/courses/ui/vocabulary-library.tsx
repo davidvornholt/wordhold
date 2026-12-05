@@ -8,7 +8,6 @@ import {
 } from '../../../shared/directions';
 import type { PreparePitfalls } from '../../../shared/pitfalls/pitfall-model';
 import { Button } from '../../../shared/ui/button';
-import { cardClass } from '../../../shared/ui/surface-styles';
 import { wordLocation } from '../../../shared/vocabulary/book-name';
 import type { VocabularyEntry } from '../schemas/course-units';
 import type { VocabularyFilter } from '../schemas/vocabulary-search';
@@ -315,33 +314,38 @@ export const VocabularyLibrary = ({
                 .map((entry) => entry.id),
             )
           }
-          variant="outline"
+          variant="quiet"
         >
           {selectLabel}
         </Button>
       ) : null}
       <PitfallSearchStatus nouns={nouns} searching={searching} />
       {visible.length === 0 && searching === 0 ? (
-        <p className={`${cardClass} text-sm`}>
+        <p className="text-muted-foreground">
           Für diese Auswahl wurden keine {nouns.plural} gefunden.
         </p>
       ) : (
-        sections.map(([label, sectionEntries]) => (
-          <VocabularyUnitSection
-            enabledDirections={enabledDirections}
-            entries={sectionEntries}
-            key={label}
-            label={label}
-            labelStyle={layout === 'by-place' ? 'heading' : 'plain'}
-            now={now}
-            onOpenEntry={dialog.open}
-            onToggleAll={toggleAll}
-            onToggleEntry={toggleEntry}
-            selected={selected}
-            showPitfalls={filter === 'pitfalls'}
-            subject={subject}
-          />
-        ))
+        <div className="flex flex-col gap-10">
+          {sections.map(([label, sectionEntries], index) => (
+            <VocabularyUnitSection
+              enabledDirections={enabledDirections}
+              entries={sectionEntries}
+              firstPosition={sections
+                .slice(0, index)
+                .reduce((count, [, before]) => count + before.length, 0)}
+              key={label}
+              label={label}
+              labelStyle={layout === 'by-place' ? 'heading' : 'plain'}
+              now={now}
+              onOpenEntry={dialog.open}
+              onToggleAll={toggleAll}
+              onToggleEntry={toggleEntry}
+              selected={selected}
+              showPitfalls={filter === 'pitfalls'}
+              subject={subject}
+            />
+          ))}
+        </div>
       )}
       <VocabularySelectionBar
         actions={entryActions}

@@ -28,7 +28,7 @@ const RelationScreen = () => {
           {place.name}
         </PlaceBackLink>
       }
-      title={`${place.name} · Synonyme und Gegenteile`}
+      title="Synonyme und Gegenteile"
     >
       <WordRelationReview
         onSaved={() => router.invalidate()}

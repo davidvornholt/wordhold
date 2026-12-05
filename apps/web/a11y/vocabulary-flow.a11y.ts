@@ -62,7 +62,10 @@ test('difficult vocabulary lists the most often missed first and can be selected
 }) => {
   await page.goto('/?state=vocabulary-difficult');
   const words = page.getByRole('button', { name: difficultWords });
-  await expect(words).toHaveText(['memory', 'adolescent']);
+  // A word stands in single letters, so its row is known by its name.
+  await expect(words).toHaveCount(2);
+  await expect(words.nth(0)).toHaveAccessibleName('memory');
+  await expect(words.nth(1)).toHaveAccessibleName('adolescent');
   await expect(page.getByText('· 2× nicht gewusst')).toBeVisible();
   await expect(page.getByText('· 1× fast richtig')).toBeVisible();
   await expect(

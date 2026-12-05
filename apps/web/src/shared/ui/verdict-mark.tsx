@@ -26,7 +26,7 @@ export const VerdictMark = ({
     viewBox="0 0 24 24"
   >
     <path
-      className={`animate-draw [stroke-dasharray:1] ${delayClass}`}
+      className={delayClass}
       d={paths[kind]}
       pathLength="1"
       stroke="currentColor"

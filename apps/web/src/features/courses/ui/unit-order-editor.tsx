@@ -16,7 +16,9 @@ import {
 } from '@dnd-kit/sortable';
 import { maximumUnitNameLength } from '@wordhold/ai/extraction/schema';
 import { useState } from 'react';
-import { cardListClass } from '../../../shared/ui/surface-styles';
+import { faultClass } from '../../../shared/ui/fault-styles';
+import { rowListClass } from '../../../shared/ui/page-styles';
+import { statusNoteClass } from '../../../shared/ui/status-note-styles';
 import type { CourseUnit } from '../schemas/course-units';
 import { NameDialog } from './name-dialog';
 import { SortableUnitRow } from './sortable-unit-row';
@@ -143,7 +145,7 @@ export const UnitOrderEditor = ({
           {units.length === 0 ? null : (
             <ul
               aria-label={`Einheiten in ${bookName}`}
-              className={cardListClass}
+              className={`rule-top ${rowListClass}`}
             >
               {units.map((unit, index) => (
                 <SortableUnitRow
@@ -183,7 +185,7 @@ export const UnitOrderEditor = ({
       </div>
       <output
         aria-label={`Status der Einheiten in ${bookName}`}
-        className={failed ? 'text-destructive text-sm' : 'text-sm'}
+        className={failed ? faultClass : statusNoteClass}
       >
         {status}
       </output>

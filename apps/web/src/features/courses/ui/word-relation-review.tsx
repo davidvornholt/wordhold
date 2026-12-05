@@ -5,7 +5,8 @@ import { useId, useState } from 'react';
 import { countNoun } from '../../../shared/format/count';
 import { germanLabels } from '../../../shared/languages';
 import { Button } from '../../../shared/ui/button';
-import { fieldOnCardClass } from '../../../shared/ui/field-styles';
+import { faultClass } from '../../../shared/ui/fault-styles';
+import { ledgerFieldClass } from '../../../shared/ui/field-styles';
 import {
   type RelationKind,
   relationKinds,
@@ -58,15 +59,15 @@ const RelationField = ({
         : 'Vorschlag – bitte prüfen.';
   }
   return (
-    <div className="flex flex-col gap-1">
-      <label className="font-medium text-sm" htmlFor={fieldId}>
+    <div className="flex flex-col">
+      <label className="eyebrow" htmlFor={fieldId}>
         {relationLabels[kind]}
         <span className="sr-only"> zu {word.targetText}</span>
       </label>
       <input
         aria-describedby={note === null ? undefined : noteId}
         aria-invalid={tooMany}
-        className={fieldOnCardClass}
+        className={ledgerFieldClass}
         disabled={disabled}
         id={fieldId}
         lang={targetLanguage}
@@ -75,7 +76,7 @@ const RelationField = ({
       />
       {note === null ? null : (
         <p
-          className={`text-xs ${tooMany ? 'text-destructive' : 'text-muted-foreground'}`}
+          className={`pt-1.5 text-sm ${tooMany ? faultClass : 'text-muted-foreground'}`}
           id={noteId}
         >
           {note}
@@ -100,14 +101,17 @@ const RelationRow = ({
   disabled,
   onChange,
 }: RelationRowProps) => (
-  <li className="flex flex-col gap-3 border border-border bg-card p-4">
-    <p className="flex flex-wrap items-baseline gap-x-2">
-      <span className="font-medium" lang={targetLanguage}>
+  <li className="grid gap-x-10 gap-y-3 py-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,5fr)]">
+    <p className="flex flex-col">
+      <span
+        className="wrap-break-word hyphens-auto font-word text-[1.625rem] leading-tight"
+        lang={targetLanguage}
+      >
         {word.targetText}
       </span>
-      <span className="text-muted-foreground text-sm">{word.nativeText}</span>
+      <span className="text-muted-foreground">{word.nativeText}</span>
     </p>
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-x-10 gap-y-3 sm:grid-cols-2">
       {relationKinds.map((kind) => (
         <RelationField
           disabled={disabled}
@@ -192,8 +196,9 @@ type RelationSaveBarProps = {
   readonly onSave: () => void;
 };
 
-// Floats above the list edge while something is unsaved, so saving stays
-// reachable however long the list grows.
+// The screen's key and what it would save. While something is unsaved it
+// stays at the bottom of the window as a sheet on the page's ground, so
+// saving is reachable however long the list grows.
 const RelationSaveBar = ({
   changed,
   state,
@@ -201,15 +206,16 @@ const RelationSaveBar = ({
   onSave,
 }: RelationSaveBarProps) => (
   <div
-    className={`flex flex-wrap items-center justify-between gap-3 border bg-card p-4 ${
-      changed > 0 || state === 'failed'
-        ? 'sticky bottom-4 border-primary shadow-lg'
-        : 'border-border'
+    className={`ground-across before:floor flex flex-wrap items-center gap-x-7 gap-y-2 pt-3 pb-4 before:absolute before:inset-x-0 before:bottom-full ${
+      changed > 0 || state === 'failed' ? 'sticky bottom-0' : 'relative'
     }`}
   >
-    <div className="flex flex-col gap-1 text-sm">
+    <Button disabled={disabled || changed === 0} enter={true} onClick={onSave}>
+      {state === 'saving' ? 'Wird gespeichert …' : 'Speichern'}
+    </Button>
+    <div className="flex flex-col">
       {state === 'saved' ? null : (
-        <p>
+        <p className={changed === 0 ? 'text-muted-foreground' : 'font-[650]'}>
           {changed === 0
             ? 'Keine ungespeicherten Änderungen'
             : `${countNoun(changed, 'Wort', 'Wörter')} geändert`}
@@ -217,15 +223,12 @@ const RelationSaveBar = ({
       )}
       <p aria-live="polite">{state === 'saved' ? 'Gespeichert.' : ''}</p>
       {state === 'failed' ? (
-        <p className="text-destructive" role="alert">
+        <p className={faultClass} role="alert">
           Die Änderungen konnten nicht gespeichert werden. Versuche es noch
           einmal.
         </p>
       ) : null}
     </div>
-    <Button disabled={disabled || changed === 0} onClick={onSave}>
-      {state === 'saving' ? 'Wird gespeichert …' : 'Speichern'}
-    </Button>
   </div>
 );
 
@@ -299,7 +302,7 @@ export const WordRelationReview = ({
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="text-muted-foreground text-sm">
+      <p className="max-w-[44em] text-base text-muted-foreground sm:text-[1.0625rem]">
         Trage Synonyme und Gegenteile auf {germanLabels[targetLanguage]} ein,
         mit Komma getrennt. Tests fragen nur bei manchen Wörtern danach, also
         bleiben bei vielen Wörtern beide Felder leer. Was auf der fotografierten
@@ -307,13 +310,13 @@ export const WordRelationReview = ({
         wenn du speicherst.
       </p>
       {progress === null && open.length === 0 && failed === 0 ? null : (
-        <div className="flex flex-wrap items-center gap-3 text-sm">
+        <div className="flex flex-wrap items-center gap-x-7">
           {progress === null ? null : (
             <p className="text-muted-foreground">{progressText}</p>
           )}
           {progress !== null || open.length === 0 ? null : (
             <>
-              <span className="text-muted-foreground">
+              <span>
                 {countNoun(open.length, 'Wort', 'Wörter')}{' '}
                 {open.length === 1 ? 'ist' : 'sind'} noch nicht geprüft.
               </span>
@@ -324,14 +327,14 @@ export const WordRelationReview = ({
                     () => undefined,
                   );
                 }}
-                variant="outline"
+                variant="quiet"
               >
                 Vorschläge erstellen
               </Button>
             </>
           )}
           {failed === 0 ? null : (
-            <p className="text-destructive" role="alert">
+            <p className={faultClass} role="alert">
               Für {countNoun(failed, 'Wort', 'Wörter')} konnte nichts
               vorgeschlagen werden. Versuche es noch einmal.
             </p>
@@ -342,7 +345,7 @@ export const WordRelationReview = ({
       <p aria-live="polite" className="sr-only">
         {progressText}
       </p>
-      <ul className="flex flex-col gap-3">
+      <ul className="rule-top divide-y divide-border">
         {words.map((word) => (
           <RelationRow
             disabled={saving}

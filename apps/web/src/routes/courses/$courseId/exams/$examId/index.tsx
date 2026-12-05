@@ -13,7 +13,10 @@ import { ActionLink } from '../../../../../shared/ui/action-link';
 import { BackLink } from '../../../../../shared/ui/back-link';
 import { Button } from '../../../../../shared/ui/button';
 import { ConfirmDialog } from '../../../../../shared/ui/confirm-dialog';
+import { faultClass } from '../../../../../shared/ui/fault-styles';
+import { BesideKey, KeyLabel } from '../../../../../shared/ui/key-label';
 import { PageLayout } from '../../../../../shared/ui/page-layout';
+import { actionRowClass } from '../../../../../shared/ui/page-styles';
 import { getExamOfCourse } from '../-exam-of-course';
 
 const roundPage = (exam: ExamDetail, roundId: string) =>
@@ -45,23 +48,32 @@ const RoundControls = ({ exam }: { readonly exam: ExamDetail }) => {
   };
   const { openRound } = exam;
   return (
-    <div className="flex flex-wrap items-center gap-4">
+    <div className={actionRowClass}>
       {openRound === null ? (
-        <Button disabled={busy} onClick={start}>
+        <Button disabled={busy} enter={true} onClick={start}>
           {busy ? 'Wird vorbereitet …' : 'Runde starten'}
         </Button>
       ) : (
         <>
-          <ActionLink {...roundPage(exam, openRound.id)}>
-            Runde fortsetzen ({openRound.answered} von {openRound.total})
+          {/* How far the round is stands beside the key and stays part of
+              its name. */}
+          <ActionLink enter={true} {...roundPage(exam, openRound.id)}>
+            <KeyLabel
+              beside={` (${openRound.answered} von ${openRound.total})`}
+            >
+              Runde fortsetzen
+            </KeyLabel>
           </ActionLink>
+          <BesideKey>
+            {`${openRound.answered} von ${openRound.total} beantwortet`}
+          </BesideKey>
           <Button onClick={() => setConfirming(true)} variant="quiet">
             Neu beginnen
           </Button>
         </>
       )}
       {status === null ? null : (
-        <p className="w-full text-destructive text-sm" role="alert">
+        <p className={`w-full ${faultClass}`} role="alert">
           {status}
         </p>
       )}
@@ -82,7 +94,27 @@ const RoundControls = ({ exam }: { readonly exam: ExamDetail }) => {
 const ExamScreen = () => {
   const { course, exam } = Route.useLoaderData();
   const { missed } = exam.readiness;
-  const { unlearned, unlearnedEntryIds, switchedOff } = exam.cards;
+  const { learned, unlearned, unlearnedEntryIds, switchedOff } = exam.cards;
+  // While no card is learned there is no round to start, so learning the
+  // cards is the page's key. Otherwise it is a link beside the notice.
+  const learnLink = (key: boolean) => (
+    <ActionLink
+      className="w-fit"
+      enter={key}
+      params={{ courseId: course.id }}
+      search={{
+        mode: 'learn',
+        entries: unlearnedEntryIds.join(','),
+        exam: exam.id,
+      }}
+      to="/courses/$courseId/study"
+      variant={key ? 'primary' : 'quiet'}
+    >
+      Jetzt kennenlernen
+    </ActionLink>
+  );
+  const learnable = unlearned > switchedOff;
+  const learnKey = learnable ? learnLink(true) : null;
   return (
     <PageLayout
       backControl={
@@ -105,23 +137,8 @@ const ExamScreen = () => {
     >
       <ExamOverview
         exam={exam}
-        learnAction={
-          unlearned <= switchedOff ? null : (
-            <ActionLink
-              className="w-fit"
-              params={{ courseId: course.id }}
-              search={{
-                mode: 'learn',
-                entries: unlearnedEntryIds.join(','),
-                exam: exam.id,
-              }}
-              to="/courses/$courseId/study"
-              variant="quiet"
-            >
-              Jetzt kennenlernen
-            </ActionLink>
-          )
-        }
+        keyAction={learned === 0 ? learnKey : <RoundControls exam={exam} />}
+        learnAction={learnable && learned > 0 ? learnLink(false) : null}
         practiceMissedAction={
           missed.length === 0 ? null : (
             <ActionLink
@@ -133,14 +150,11 @@ const ExamScreen = () => {
                 exam: exam.id,
               }}
               to="/courses/$courseId/study"
-              variant="outline"
+              variant="quiet"
             >
               Diese Fehler üben
             </ActionLink>
           )
-        }
-        roundAction={
-          exam.cards.learned === 0 ? null : <RoundControls exam={exam} />
         }
         subject={course}
       />

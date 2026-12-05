@@ -27,15 +27,15 @@ const KeyPointMark = ({
 }) => {
   if (covered === null) {
     return (
-      <span aria-hidden="true" className="w-4 shrink-0 text-muted-foreground">
-        ·
+      <span aria-hidden="true" className="w-5 shrink-0 text-muted-foreground">
+        –
       </span>
     );
   }
   return (
-    <span className="flex h-5 shrink-0 items-center">
+    <span className="flex h-[1.6em] shrink-0 items-center">
       <VerdictMark
-        className="size-4"
+        className="size-5"
         delayClass={staggers[Math.min(index, staggers.length - 1)]}
         kind={covered ? 'check' : 'cross'}
       />
@@ -45,7 +45,8 @@ const KeyPointMark = ({
 };
 
 // Beside a definition to learn, the points are titled; under a verdict their
-// marks already say what they are.
+// marks already say what they are, and a point that was missing is set
+// heavy, since it is the one to look at.
 export const KeyPointList = ({
   items,
   titled,
@@ -53,13 +54,14 @@ export const KeyPointList = ({
   readonly items: ReadonlyArray<KeyPointItem>;
   readonly titled: boolean;
 }) => (
-  <div className="flex flex-col gap-1.5">
-    {titled ? (
-      <p className="text-muted-foreground text-sm">Darauf kommt es an</p>
-    ) : null}
-    <ul className="flex flex-col gap-1.5 text-sm">
+  <div className="flex max-w-[44em] flex-col gap-2">
+    {titled ? <p className="eyebrow">Darauf kommt es an</p> : null}
+    <ul className="flex flex-col gap-1.5">
       {items.map((item, index) => (
-        <li className="flex gap-2" key={item.text}>
+        <li
+          className={`flex gap-3 ${item.covered === false ? 'font-[650]' : ''}`}
+          key={item.text}
+        >
           <KeyPointMark covered={item.covered} index={index} />
           <span>{item.text}</span>
         </li>

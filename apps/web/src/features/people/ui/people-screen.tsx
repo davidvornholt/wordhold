@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { cardClass, cardListClass } from '../../../shared/ui/surface-styles';
+import { ruledListClass } from '../../../shared/ui/surface-styles';
 import type {
   IssuedCode,
   Person,
@@ -26,6 +26,10 @@ type PeopleScreenProps = {
   readonly remove: (person: Person) => Promise<void>;
 };
 
+// The administrator's page for the family's accounts. Inviting someone is
+// what it is opened for most, so the name field and its key come first.
+// Under them is everyone with an account, and last what the AI behind the
+// app has cost.
 export const PeopleScreen = ({
   people,
   usage,
@@ -62,20 +66,17 @@ export const PeopleScreen = ({
   }, [people]);
 
   return (
-    <div className="flex flex-col gap-10">
-      <p className="max-w-prose text-muted-foreground">
+    <div className="flex flex-col gap-8">
+      <p className="max-w-prose text-base text-muted-foreground sm:text-[1.0625rem]">
         Lade Familienmitglieder ein. Jede Person meldet sich mit einem Passkey
         an und hat eigene Sprachen, Fächer und Sammlungen. Du kannst ihren
         Lernstand ansehen, aber nichts darin ändern.
       </p>
-      <section className={`${cardClass} flex flex-col gap-4`}>
-        <h2 className="font-display text-xl">Person einladen</h2>
-        <InviteForm
-          invite={async (name, submissionId) => {
-            setIssued(await invite(name, submissionId));
-          }}
-        />
-      </section>
+      <InviteForm
+        invite={async (name, submissionId) => {
+          setIssued(await invite(name, submissionId));
+        }}
+      />
       {issued === null ? null : (
         <AccessCodePanel
           issued={issued}
@@ -84,15 +85,17 @@ export const PeopleScreen = ({
           onHide={() => setIssued(null)}
         />
       )}
-      <section className="flex flex-col gap-4">
+      <section className="flex max-w-[56rem] flex-col gap-3 pt-4">
+        {/* The heading takes focus when a row is deleted. It is not a
+            control, so it shows no focus ring. */}
         <h2
-          className="font-display text-xl focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+          className="font-display text-[1.375rem] outline-none sm:text-2xl"
           ref={headingRef}
           tabIndex={-1}
         >
-          Personen
+          Konten
         </h2>
-        <ul className={cardListClass}>
+        <ul className={ruledListClass}>
           {people.map((person) => (
             <PersonRow
               actions={{

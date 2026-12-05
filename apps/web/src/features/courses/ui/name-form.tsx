@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Button } from '../../../shared/ui/button';
-import { fieldClass } from '../../../shared/ui/field-styles';
+import { faultClass } from '../../../shared/ui/fault-styles';
+import { entryWordLineClass } from '../../../shared/ui/field-styles';
+import { statusNoteClass } from '../../../shared/ui/status-note-styles';
 import { useNameDraft } from './use-name-draft';
 
 type NameFormProps = {
@@ -18,8 +20,8 @@ type NameFormProps = {
   readonly failedStatus: string;
 };
 
-// A settings page's one text field for a new name. The saved name stays in
-// the field.
+// A settings page's one text field for a new name, written in the letters
+// the name stands in as a title. The saved name stays in the field.
 export const NameForm = ({
   label,
   placeholder,
@@ -50,11 +52,11 @@ export const NameForm = ({
 
   return (
     <>
-      <form className="flex flex-col gap-2 sm:flex-row" onSubmit={submit}>
-        <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
-          {label}
+      <form className="flex flex-col items-start gap-2" onSubmit={submit}>
+        <label className="flex w-full flex-col gap-1">
+          <span className="eyebrow">{label}</span>
           <input
-            className={fieldClass}
+            className={entryWordLineClass}
             disabled={busy}
             maxLength={maxLength}
             onChange={(event) => setName(event.target.value)}
@@ -62,20 +64,13 @@ export const NameForm = ({
             value={name}
           />
         </label>
-        <Button
-          className="self-end"
-          disabled={!submittable}
-          type="submit"
-          variant="outline"
-        >
+        <Button disabled={!submittable} type="submit" variant="quiet">
           {submitLabel}
         </Button>
       </form>
       <output
         aria-label={statusLabel}
-        className={
-          !busy && error !== null ? 'text-destructive text-sm' : 'text-sm'
-        }
+        className={!busy && error !== null ? faultClass : statusNoteClass}
       >
         {status}
       </output>

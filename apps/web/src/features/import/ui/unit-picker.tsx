@@ -50,7 +50,7 @@ export const UnitPicker = ({
 
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <div className="flex items-baseline gap-2">
+      <div className="flex flex-wrap items-baseline gap-x-2">
         <label className="eyebrow" htmlFor={selectId}>
           {label}
         </label>
@@ -71,7 +71,7 @@ export const UnitPicker = ({
         <option value={noUnitValue}>Keine Einheit</option>
       </FilingSelect>
       {selection.kind === 'new' ? (
-        <div className="mt-2 flex flex-col gap-1">
+        <div className="mt-3 flex flex-col gap-1">
           <label className="eyebrow" htmlFor={nameId}>
             Name der Einheit
           </label>

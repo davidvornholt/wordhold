@@ -1,70 +1,142 @@
 import type { ErrorComponentProps } from '@tanstack/react-router';
+import { type ReactNode, useEffect } from 'react';
+import { PROMPT_DROP } from '../letters/entrance';
+import { StandingWord } from '../letters/standing-word';
 import { actionClass } from '../ui/action-styles';
+import { AppShell } from '../ui/app-shell';
 import { Button } from '../ui/button';
+import { EnterGlyph } from '../ui/enter-glyph';
+import { listenForEnterKey } from '../ui/enter-key';
+import { FallenWord } from '../ui/fallen-word';
+import { wordmarkClass } from '../ui/shell-styles';
 import { isMissingRecordError, retryRoute } from './root-feedback-state';
 
+// What the letters of these pages are set from: the page that is not there.
+const subject = 'Seite';
+
+// The size of the letters that say what happened.
+const sceneSize = 'text-[4.5rem] sm:text-[min(9.5rem,17svh)]';
+
+const headingClass =
+  'max-w-[22em] text-balance font-display text-[1.75rem] sm:text-[2.5rem]';
+const textClass =
+  'max-w-prose text-base text-muted-foreground sm:text-[1.0625rem]';
+
 type RecoveryPageProps = {
-  readonly children: React.ReactNode;
+  // What happened, said with letters.
+  readonly scene: ReactNode;
+  readonly children: ReactNode;
 };
 
-const RecoveryPage = ({ children }: RecoveryPageProps) => (
-  <main className="page-column flex min-h-screen flex-col justify-center gap-5 p-6">
-    <p className="font-semibold text-muted-foreground text-sm">Wordhold</p>
-    {children}
+const RecoveryPage = ({ scene, children }: RecoveryPageProps) => (
+  <main className="page-column flex flex-col pt-[7svh] pb-12">
+    <div className={sceneSize}>{scene}</div>
+    <div className="flex flex-col items-start gap-4 pt-6 sm:pt-8">
+      {children}
+    </div>
   </main>
 );
 
-// Recovery pages render before the router is ready, so they use plain anchors
-// instead of typed router links.
-export const RootNotFound = () => (
-  <RecoveryPage>
-    <h1 className="font-display font-semibold text-2xl">
-      Diese Seite wurde nicht gefunden.
-    </h1>
-    <p className="text-muted-foreground text-sm">
+// A page shown in place of the whole root layout draws the top bar itself,
+// so the wordmark stands where it always stands. Recovery pages render
+// before the router is ready, so they use plain anchors instead of typed
+// router links.
+const Bare = ({ children }: { readonly children: ReactNode }) => {
+  // The root layout listens for Enter; where it is replaced, this does.
+  useEffect(listenForEnterKey, []);
+  return (
+    <AppShell
+      home={
+        <a className={wordmarkClass} href="/">
+          Wordhold
+        </a>
+      }
+    >
+      {children}
+    </AppShell>
+  );
+};
+
+// A page that does not exist: its word stands on the shelf in outlines, the
+// way a letter that is missing is drawn.
+const NotFoundPage = () => (
+  <RecoveryPage
+    scene={
+      <span
+        aria-hidden="true"
+        className="shelf inline-flex items-end ps-[0.03em] pe-[0.1em]"
+      >
+        <StandingWord
+          entrance={PROMPT_DROP}
+          hold="held"
+          hollow={true}
+          silent={true}
+          text={subject}
+        />
+      </span>
+    }
+  >
+    <h1 className={headingClass}>Diese Seite wurde nicht gefunden.</h1>
+    <p className={textClass}>
       Der Link ist nicht mehr gültig oder die Seite wurde entfernt.
     </p>
-    <a className={actionClass('quiet', 'w-fit')} href="/">
+    <a className={actionClass('primary', 'mt-2')} data-enter-key="" href="/">
       Zur Übersicht
+      <EnterGlyph />
     </a>
   </RecoveryPage>
 );
 
+// The router renders this inside the root layout, under its top bar.
+export const RootNotFound = () => <NotFoundPage />;
+
+// A page that could not be loaded: its word falls from the shelf.
 export const RootError = ({ error, reset }: ErrorComponentProps) => {
   if (isMissingRecordError(error)) {
-    return <RootNotFound />;
+    return (
+      <Bare>
+        <NotFoundPage />
+      </Bare>
+    );
   }
 
   return (
-    <RecoveryPage>
-      <h1 className="font-display font-semibold text-2xl">
-        Wordhold konnte diese Seite nicht laden.
-      </h1>
-      <p className="text-muted-foreground text-sm">
-        Versuche es erneut. Wenn deine Anmeldung abgelaufen ist, kehre zur
-        Startseite zurück und melde dich neu an.
-      </p>
-      <div className="flex flex-wrap items-center gap-4">
-        <Button onClick={() => retryRoute(reset)}>Erneut versuchen</Button>
-        <a className={actionClass('quiet')} href="/">
-          Zur Startseite und Anmeldung
-        </a>
-      </div>
-    </RecoveryPage>
+    <Bare>
+      <RecoveryPage scene={<FallenWord text={subject} />}>
+        <h1 className={headingClass}>
+          Wordhold konnte diese Seite nicht laden.
+        </h1>
+        <p className={textClass}>
+          Versuche es erneut. Wenn deine Anmeldung abgelaufen ist, kehre zur
+          Startseite zurück und melde dich neu an.
+        </p>
+        <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-1">
+          <Button enter={true} onClick={() => retryRoute(reset)}>
+            Erneut versuchen
+          </Button>
+          <a className={actionClass('quiet')} href="/">
+            Zur Startseite und Anmeldung
+          </a>
+        </div>
+      </RecoveryPage>
+    </Bare>
   );
 };
 
+// A page that is on its way: the shelf is there, the word is not yet.
 export const RootPending = () => (
-  <main
-    aria-busy="true"
-    className="page-column flex min-h-screen items-center p-6"
-  >
-    <p
-      aria-live="polite"
-      className="text-muted-foreground text-sm"
-      role="status"
-    >
-      Seite wird geladen …
-    </p>
-  </main>
+  <Bare>
+    <main aria-busy="true" className="page-column flex flex-col pt-[7svh]">
+      <div aria-hidden="true" className={sceneSize}>
+        <div className="shelf h-[0.66em] w-[2.4em] animate-appear" />
+      </div>
+      <p
+        aria-live="polite"
+        className={`pt-6 sm:pt-8 ${textClass}`}
+        role="status"
+      >
+        Seite wird geladen …
+      </p>
+    </main>
+  </Bare>
 );

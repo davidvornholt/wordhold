@@ -22,7 +22,7 @@ export const TextLookupControls = ({
 }: TextLookupControlsProps) => (
   <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
     {sources.length > 1 ? (
-      <label className="flex flex-col gap-1 text-sm">
+      <label className="flex flex-col gap-1">
         <span className="eyebrow">Bibel</span>
         <select
           className={entryChoiceLineClass}
@@ -38,12 +38,7 @@ export const TextLookupControls = ({
         </select>
       </label>
     ) : null}
-    <Button
-      className="-mx-3"
-      disabled={disabled}
-      onClick={onLookUp}
-      variant="text"
-    >
+    <Button disabled={disabled} onClick={onLookUp} variant="quiet">
       <BookOpenIcon aria-hidden={true} className="size-4" />
       {sources.length > 1 ? 'Nachschlagen' : `In ${source.label} nachschlagen`}
     </Button>

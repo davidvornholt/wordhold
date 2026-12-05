@@ -19,6 +19,8 @@ type SessionStartProps = {
     option: SessionOption,
     rememberDirection: () => void,
   ) => ReactNode;
+  // What else is worth knowing before the start, as asides under the key.
+  readonly notes?: ReactNode;
 };
 
 const optionStatus = (
@@ -39,6 +41,7 @@ export const SessionStart = ({
   itemNoun,
   preferenceKey,
   renderStartAction,
+  notes,
 }: SessionStartProps) => {
   const legendRef = useRef<HTMLLegendElement>(null);
   useEffect(() => {
@@ -62,55 +65,66 @@ export const SessionStart = ({
       candidate.value === selected && candidate.availability === 'available',
   );
   return (
-    <section className="flex flex-col gap-4">
-      <fieldset className="flex flex-col gap-3">
+    <section className="flex max-w-[46rem] flex-col gap-7 sm:gap-9">
+      <fieldset>
+        {/* The legend is focused as the step that appeared, not as a
+            control, so it shows no focus ring (see ManagedHeading). */}
         <legend
-          className="mb-3 font-display text-xl focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+          className="font-display text-[1.75rem] outline-none sm:text-[2.5rem]"
           ref={legendRef}
           tabIndex={-1}
         >
           Welche Richtung?
         </legend>
-        {options.map((candidate) => (
-          <label
-            className={`grid min-h-11 gap-2 border border-border bg-card p-4 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-6 ${
-              candidate.availability === 'available'
-                ? 'cursor-pointer'
-                : 'opacity-50'
-            }`}
-            htmlFor={`practice-direction-${candidate.value}`}
-            key={candidate.value}
-          >
-            <span className="flex items-start gap-3">
+        {/* A row's fill reaches a little past the column on both sides; its
+            hairline keeps to the column, flush with the rule above. */}
+        <div className="rule-top mt-5 flex flex-col sm:mt-7">
+          {options.map((candidate) => (
+            <label
+              className={`relative -mx-2 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-1 px-2 py-4 after:absolute after:inset-x-2 after:bottom-0 after:border-border after:border-b sm:grid-cols-[auto_minmax(0,1fr)_auto] ${
+                candidate.availability === 'available'
+                  ? 'cursor-pointer hover:bg-muted has-checked:bg-muted'
+                  : 'opacity-50'
+              }`}
+              htmlFor={`practice-direction-${candidate.value}`}
+              key={candidate.value}
+            >
               <RadioButton
                 checked={selected === candidate.value}
-                className="mt-1"
+                className="translate-y-0.5 self-start sm:translate-y-1"
                 disabled={candidate.availability !== 'available'}
                 id={`practice-direction-${candidate.value}`}
                 name="practice-direction"
                 onChange={() => setChosen(candidate.value)}
               />
-              <span className="flex flex-col gap-1">
-                <span className="font-medium">{candidate.label}</span>
-                <span className="text-muted-foreground text-sm">
-                  {candidate.description}
-                </span>
+              <span className="font-[650] text-lg sm:text-xl">
+                {candidate.label}
               </span>
-            </span>
-            <span className="text-muted-foreground text-sm sm:text-right">
-              {optionStatus(candidate, itemNoun)}
-            </span>
-          </label>
-        ))}
+              <span className="col-start-2 tabular-nums sm:col-start-3">
+                {optionStatus(candidate, itemNoun)}
+              </span>
+              <span className="col-start-2 text-muted-foreground sm:row-start-2">
+                {candidate.description}
+              </span>
+            </label>
+          ))}
+        </div>
       </fieldset>
-      {selectedOption === undefined ? (
-        <p className="text-muted-foreground text-sm">
-          Wähle eine Richtung, um den Umfang vor dem Start zu sehen.
-        </p>
-      ) : (
-        renderStartAction(selectedOption, () =>
-          rememberPreference(storageKey, selectedOption.value),
-        )
+      {/* The row is as tall as the key, so what is under it keeps its place
+          when the key takes the hint's. */}
+      <div className="flex min-h-12 flex-wrap items-center gap-x-7 gap-y-2">
+        {selectedOption === undefined ? (
+          <p className="text-muted-foreground">
+            Wähle eine Richtung, um den Umfang vor dem Start zu sehen.
+          </p>
+        ) : (
+          renderStartAction(selectedOption, () =>
+            rememberPreference(storageKey, selectedOption.value),
+          )
+        )}
+      </div>
+      {notes === undefined ? null : (
+        <div className="flex flex-col gap-5">{notes}</div>
       )}
     </section>
   );

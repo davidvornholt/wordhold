@@ -6,7 +6,7 @@ import {
   Scripts,
   useMatches,
 } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { getSessionUser } from '../shared/auth/session-fn';
 import { OwnerTimeZoneContext } from '../shared/dates/owner-time-zone';
 import { loadOwnerTimeZone } from '../shared/dates/owner-time-zone-fn';
@@ -19,6 +19,7 @@ import {
 import { redirectUnauthorizedRoute } from '../shared/routing/root-guard';
 import { usesFocusShell } from '../shared/routing/shell';
 import { AppShell } from '../shared/ui/app-shell';
+import { listenForEnterKey } from '../shared/ui/enter-key';
 import { wordmarkClass } from '../shared/ui/shell-styles';
 import appCss from '../styles.css?url';
 
@@ -30,16 +31,17 @@ const RootDocument = ({ children }: RootDocumentProps) => (
   <html lang={documentLanguage}>
     <head>
       <HeadContent />
-      {/* The theme's background colors, so the browser bar and the installed
-          app's status bar blend into the page. They are written here because
-          `head` keeps only one meta tag per name. */}
+      {/* The theme's background colors (--background in light and dark, as
+          sRGB), so the browser bar and the installed app's status bar blend
+          into the page. They are written here because `head` keeps only one
+          meta tag per name. */}
       <meta
-        content="#f5f3ee"
+        content="#faefad"
         media="(prefers-color-scheme: light)"
         name="theme-color"
       />
       <meta
-        content="#111813"
+        content="#111e3b"
         media="(prefers-color-scheme: dark)"
         name="theme-color"
       />
@@ -69,11 +71,15 @@ const RootLayout = () => {
   );
 };
 
-const RootRoute = () => (
-  <OwnerTimeZoneContext value={Route.useLoaderData()}>
-    <RootLayout />
-  </OwnerTimeZoneContext>
-);
+const RootRoute = () => {
+  // Enter presses the key of whatever screen is shown.
+  useEffect(listenForEnterKey, []);
+  return (
+    <OwnerTimeZoneContext value={Route.useLoaderData()}>
+      <RootLayout />
+    </OwnerTimeZoneContext>
+  );
+};
 
 export const Route = createRootRoute({
   head: () => ({

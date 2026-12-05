@@ -1,18 +1,23 @@
+import type { ReactNode } from 'react';
 import type {
   CourseOutline,
+  DirectionProgress,
   VocabularyEntry,
   WordProgress,
 } from '../src/features/courses/schemas/course-units';
 import { CourseOverview } from '../src/features/courses/ui/course-overview';
 import { DirectionPlan } from '../src/features/courses/ui/direction-plan';
-import { listItemNameClass } from '../src/features/courses/ui/list-item-name-styles';
 import { progressSummary } from '../src/features/courses/ui/progress-status';
 import { QuickEntry } from '../src/features/courses/ui/quick-entry';
 import { useOwnerTimeZone } from '../src/shared/dates/owner-time-zone';
 import { directionLabel } from '../src/shared/directions';
 import { countNoun } from '../src/shared/format/count';
 import { itemsInNextSection } from '../src/shared/session/section-policy';
+import { Button } from '../src/shared/ui/button';
+import { BesideKey, KeyLabel } from '../src/shared/ui/key-label';
+import { LetterFloor } from '../src/shared/ui/letter-floor';
 import { PageLayout } from '../src/shared/ui/page-layout';
+import { pageSummaryClass, rowLinkClass } from '../src/shared/ui/page-styles';
 import {
   courseOutline,
   currentBook,
@@ -31,9 +36,10 @@ import { FixtureExamSection } from './exam-fixtures';
 import {
   fixtureBackControl,
   fixtureControl,
+  fixtureKey,
   fixtureSettingsControl,
 } from './fixture-controls';
-import { navigateToFixture } from './fixture-state';
+import { type FixtureState, navigateToFixture } from './fixture-state';
 import {
   FixtureNewVocabularyForm,
   FixturePlaceVocabulary,
@@ -45,15 +51,26 @@ const coursePrimaryAction = (
   practiceAvailable: boolean,
 ) => {
   if (emptyVocabulary) {
-    return fixtureControl('Seite fotografieren', 'import', 'primary');
+    return fixtureKey('Seite fotografieren', 'import');
   }
-  return practiceAvailable
-    ? fixtureControl('6 Karten üben', 'practice', 'primary')
-    : fixtureControl(
-        '2 Vokabeln kennenlernen · Englisch → Deutsch',
-        'learn',
-        'primary',
-      );
+  if (practiceAvailable) {
+    return fixtureKey('6 Karten üben', 'practice');
+  }
+  // The key is labelled without its direction, which stands beside it.
+  return (
+    <>
+      <Button
+        enter={true}
+        onClick={() => navigateToFixture('learn')}
+        variant="primary"
+      >
+        <KeyLabel beside=" · Englisch → Deutsch">
+          2 Vokabeln kennenlernen
+        </KeyLabel>
+      </Button>
+      <BesideKey>Englisch → Deutsch</BesideKey>
+    </>
+  );
 };
 
 type CourseFixtureProps = {
@@ -104,6 +121,10 @@ export const CourseFixture = ({
             ? null
             : fixtureControl('Seite fotografieren', 'import', 'quiet')
         }
+        heap={{
+          name: 'english-a2',
+          language: englishSubject.targetLanguage,
+        }}
         languageLabel="Englisch"
         outline={outline}
         primaryAction={coursePrimaryAction(noVocabulary, practiceAvailable)}
@@ -129,7 +150,7 @@ export const CourseFixture = ({
         }
         renderBookLink={(book) => (
           <button
-            className={listItemNameClass}
+            className={rowLinkClass}
             onClick={() =>
               navigateToFixture(
                 book.id === novelBook.id ? 'book-novel' : 'book',
@@ -149,26 +170,61 @@ export const CourseFixture = ({
   );
 };
 
+// A page's key that leads into one direction: the direction stands beside
+// the key and stays part of its name.
+const fixtureDirectionKey = (
+  label: string,
+  direction: DirectionProgress,
+  destination: FixtureState,
+) => (
+  <Button
+    enter={true}
+    onClick={() => navigateToFixture(destination)}
+    variant="primary"
+  >
+    <KeyLabel
+      beside={` · ${directionLabel(direction.direction, englishSubject)}`}
+    >
+      {label}
+    </KeyLabel>
+  </Button>
+);
+
+// What is not learned yet in a book or unit lies on its page's floor.
+export const FixtureFloor = ({
+  place,
+}: {
+  readonly place: { readonly id: string; readonly unintroduced: number };
+}) => (
+  <LetterFloor
+    language={englishSubject.targetLanguage}
+    loose={place.unintroduced}
+    name={place.id}
+  />
+);
+
 // A book's or unit's learning paths, with its actions as fixture controls.
 export const FixtureDirectionPlan = ({
   progress,
+  floor,
 }: {
   readonly progress: WordProgress;
+  readonly floor: ReactNode;
 }) => (
   <DirectionPlan
+    floor={floor}
     progress={progress}
-    renderLearnAction={(direction, variant) =>
-      fixtureControl(
-        `${countNoun(itemsInNextSection(direction.unintroduced), 'Vokabel', 'Vokabeln')} kennenlernen${variant === 'primary' ? ` · ${directionLabel(direction.direction, englishSubject)}` : ''}`,
-        'learn',
-        variant,
-      )
-    }
-    renderScheduledAction={(direction, variant) =>
-      fixtureControl(
-        `${countNoun(direction.due + direction.firstReviews, 'Karte', 'Karten')} üben · ${directionLabel(direction.direction, englishSubject)}`,
+    renderLearnAction={(direction, variant) => {
+      const label = `${countNoun(itemsInNextSection(direction.unintroduced), 'Vokabel', 'Vokabeln')} kennenlernen`;
+      return variant === 'primary'
+        ? fixtureDirectionKey(label, direction, 'learn')
+        : fixtureControl(label, 'learn', variant);
+    }}
+    renderScheduledAction={(direction) =>
+      fixtureDirectionKey(
+        `${countNoun(direction.due + direction.firstReviews, 'Karte', 'Karten')} üben`,
+        direction,
         'practice',
-        variant,
       )
     }
     subject={englishSubject}
@@ -217,11 +273,16 @@ export const UnitFixture = ({ state = 'mixed' }: UnitFixtureProps) => {
       backControl={fixtureBackControl(currentBook.name, 'book')}
       title={unit.name}
     >
-      <p className="text-muted-foreground text-sm">
+      <p className={pageSummaryClass}>
         {`${currentBook.name} · ${progressSummary(unit, timeZone)}`}
       </p>
-      {unit.directions.length === 0 ? null : (
-        <FixtureDirectionPlan progress={unit} />
+      {unit.directions.length === 0 ? (
+        <FixtureFloor place={unit} />
+      ) : (
+        <FixtureDirectionPlan
+          floor={<FixtureFloor place={unit} />}
+          progress={unit}
+        />
       )}
       <FixturePlaceVocabulary
         book={currentBook}

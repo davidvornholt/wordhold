@@ -52,37 +52,29 @@ export const TermReviewScreen = ({
   );
 
   return (
-    <main className="verification-screen">
-      <div className="verification-header">
+    <TermVerificationWorkbench
+      backControl={
         <BackLink
           params={{ sessionId: page.importSessionId }}
           to="/imports/$sessionId"
         >
           Seitenstapel
         </BackLink>
-        <h1 className="font-display font-semibold text-2xl">
-          {course.name}: Notizen überprüfen
-        </h1>
-        {flow.error === null ? null : (
-          <p className="text-destructive text-sm" role="alert">
-            {flow.error}
-          </p>
-        )}
-      </div>
-      <TermVerificationWorkbench
-        batchIsLastPage={flow.batchIsLastPage}
-        batchSession={flow.batchSession}
-        busy={flow.busy}
-        courseId={course.id}
-        existingTerms={existingTerms}
-        onRetryReading={flow.retryReading}
-        onSubmit={flow.submitTerms}
-        pageImageSource={`/api/pages/${page.id}/image?revision=${flow.readingRevision}`}
-        reading={flow.reading}
-        readingRevision={flow.readingRevision}
-        retrying={flow.retrying}
-        verified={page.status === 'verified'}
-      />
-    </main>
+      }
+      batchIsLastPage={flow.batchIsLastPage}
+      batchSession={flow.batchSession}
+      busy={flow.busy}
+      courseId={course.id}
+      courseName={course.name}
+      error={flow.error}
+      existingTerms={existingTerms}
+      onRetryReading={flow.retryReading}
+      onSubmit={flow.submitTerms}
+      pageImageSource={`/api/pages/${page.id}/image?revision=${flow.readingRevision}`}
+      reading={flow.reading}
+      readingRevision={flow.readingRevision}
+      retrying={flow.retrying}
+      verified={page.status === 'verified'}
+    />
   );
 };

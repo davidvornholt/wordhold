@@ -1,12 +1,12 @@
+import type { ReactNode } from 'react';
 import { countNoun } from '../../../shared/format/count';
 import { ActionLink } from '../../../shared/ui/action-link';
 import type { BatchReviewSession } from '../schemas/batch-review-search';
 import type { NotesReading } from '../services/repository';
-import { BatchReviewProgress } from './batch-review-progress';
 import { ExtractionRecovery } from './extraction-recovery';
 import type { TermDraft } from './term-draft-rows';
 import { TermReviewForm } from './term-review-form';
-import { VerificationImage } from './verification-image';
+import { VerificationPage } from './verification-page';
 
 const submitLabel = (
   termCount: number,
@@ -28,6 +28,10 @@ const draftsFrom = (reading: NotesReading): ReadonlyArray<TermDraft> =>
   }));
 
 type TermVerificationWorkbenchProps = {
+  readonly backControl: ReactNode;
+  readonly courseName: string;
+  // What went wrong with the last save or reading, or null.
+  readonly error: string | null;
   readonly courseId: string;
   readonly verified: boolean;
   readonly reading: NotesReading | null;
@@ -50,6 +54,9 @@ type TermVerificationWorkbenchProps = {
 // The photographed notes beside the terms read from them, so each line can
 // be checked against the handwriting before it joins the subject.
 export const TermVerificationWorkbench = ({
+  backControl,
+  courseName,
+  error,
   courseId,
   verified,
   reading,
@@ -63,57 +70,60 @@ export const TermVerificationWorkbench = ({
   onRetryReading,
   onSubmit,
 }: TermVerificationWorkbenchProps) => (
-  <div className="verification-workbench">
-    <div className="verification-image-pane">
-      <VerificationImage alt="Fotografierte Notizen" src={pageImageSource} />
-    </div>
-    <div className="verification-form-pane">
-      {batchSession === null ? null : (
-        <BatchReviewProgress
-          position={batchSession.position + 1}
-          total={batchSession.pageIds.length}
-        />
-      )}
-      {verified ? (
-        <div className="flex flex-col items-start gap-3">
-          <p className="text-muted-foreground text-sm">
-            Die Begriffe dieser Seite sind schon eingetragen.
-          </p>
-          <ActionLink params={{ courseId }} to="/courses/$courseId">
-            Zum Fach
-          </ActionLink>
-        </div>
-      ) : null}
-      {!verified && reading === null ? (
-        <ExtractionRecovery
-          disabled={busy}
-          message="Die Notizen wurden noch nicht ausgelesen oder das Auslesen ist fehlgeschlagen."
-          onRetry={onRetryReading}
-          retrying={retrying}
-        />
-      ) : null}
-      {/* A blurred or dark photo can read as empty; reading it again is
-          offered beside typing the terms by hand. */}
-      {!verified && reading?.notes.terms.length === 0 ? (
-        <ExtractionRecovery
-          disabled={busy}
-          message="Auf dem Foto wurden keine Begriffe erkannt. Lies es noch einmal aus oder trage die Begriffe selbst ein."
-          onRetry={onRetryReading}
-          retrying={retrying}
-        />
-      ) : null}
-      {!verified && reading !== null ? (
-        <TermReviewForm
-          busy={busy}
-          existingTerms={existingTerms}
-          initialTerms={draftsFrom(reading)}
-          key={readingRevision}
-          onSubmit={onSubmit}
-          submitLabel={(termCount) =>
-            submitLabel(termCount, batchSession, batchIsLastPage)
+  <VerificationPage
+    backControl={backControl}
+    batch={
+      batchSession === null
+        ? null
+        : {
+            position: batchSession.position + 1,
+            total: batchSession.pageIds.length,
           }
-        />
-      ) : null}
-    </div>
-  </div>
+    }
+    error={error}
+    image={{ alt: 'Fotografierte Notizen', src: pageImageSource }}
+    title={`${courseName}: Notizen überprüfen`}
+  >
+    {verified ? (
+      <div className="flex flex-col items-start gap-3">
+        <p className="text-muted-foreground">
+          Die Begriffe dieser Seite sind schon eingetragen.
+        </p>
+        <ActionLink enter={true} params={{ courseId }} to="/courses/$courseId">
+          Zum Fach
+        </ActionLink>
+      </div>
+    ) : null}
+    {!verified && reading === null ? (
+      <ExtractionRecovery
+        disabled={busy}
+        message="Die Notizen wurden noch nicht ausgelesen oder das Auslesen ist fehlgeschlagen."
+        onRetry={onRetryReading}
+        retrying={retrying}
+      />
+    ) : null}
+    {/* A blurred or dark photo can read as empty; reading it again is
+        offered beside typing the terms by hand. */}
+    {!verified && reading?.notes.terms.length === 0 ? (
+      <ExtractionRecovery
+        beside={true}
+        disabled={busy}
+        message="Auf dem Foto wurden keine Begriffe erkannt. Lies es noch einmal aus oder trage die Begriffe selbst ein."
+        onRetry={onRetryReading}
+        retrying={retrying}
+      />
+    ) : null}
+    {!verified && reading !== null ? (
+      <TermReviewForm
+        busy={busy}
+        existingTerms={existingTerms}
+        initialTerms={draftsFrom(reading)}
+        key={readingRevision}
+        onSubmit={onSubmit}
+        submitLabel={(termCount) =>
+          submitLabel(termCount, batchSession, batchIsLastPage)
+        }
+      />
+    ) : null}
+  </VerificationPage>
 );

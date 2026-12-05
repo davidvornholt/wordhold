@@ -8,7 +8,11 @@ import type { PrepareExamples } from '../src/shared/examples/example-model';
 import { normalizeAnswerForComparison } from '../src/shared/grading/normalize';
 import { FocusLayout } from '../src/shared/ui/focus-layout';
 import { mixedUnit } from './course-fixture-data';
-import { fixtureBackControl, fixtureControl } from './fixture-controls';
+import {
+  fixtureBackControl,
+  fixtureKey,
+  fixtureSummaryBack,
+} from './fixture-controls';
 
 const item = (
   entryId: string,
@@ -108,18 +112,13 @@ export const SentencePracticeFixture = () => (
     title={`${mixedUnit.name} · Sätze übersetzen`}
   >
     <SentenceRunner
-      backControl={fixtureControl(
+      check={checkSentence}
+      continueControl={fixtureKey('Noch eine Runde', 'sentence-practice')}
+      prepareExamples={prepareExamples}
+      renderBackControl={fixtureSummaryBack(
         `Zurück zu ${mixedUnit.name}`,
         'unit',
-        'quiet-muted',
       )}
-      check={checkSentence}
-      continueControl={fixtureControl(
-        'Noch eine Runde',
-        'sentence-practice',
-        'primary',
-      )}
-      prepareExamples={prepareExamples}
       session={{ items: [sister, memory, book] }}
       targetLanguage="en"
     />

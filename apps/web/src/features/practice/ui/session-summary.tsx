@@ -5,46 +5,43 @@ import {
 } from '../../../shared/dates/learning-date';
 import { useOwnerTimeZone } from '../../../shared/dates/owner-time-zone';
 import { countNoun } from '../../../shared/format/count';
-import type { RailOutcome } from '../../../shared/session/rail-outcome';
+import type { Stood } from '../../../shared/letters/rise';
 import { itemsInNextSection } from '../../../shared/session/section-policy';
 import { Button } from '../../../shared/ui/button';
 import { Callout } from '../../../shared/ui/callout';
-import { CardRail } from '../../../shared/ui/card-rail';
+import { Figure } from '../../../shared/ui/figure';
 import { ManagedHeading } from '../../../shared/ui/managed-heading';
+import { roundHeadingClass } from '../../../shared/ui/round-styles';
+import { StandingHeading } from '../../../shared/ui/standing-heading';
+import type { PractisedWord } from '../services/practised-words';
 import type { SessionQueue } from '../services/session-queue';
 import { earliestScheduledReview } from '../services/session-queue';
+import { SummaryWords } from './summary-words';
+
+// What a sitting says that had nothing to ask.
+export type EmptySitting = {
+  readonly title: string;
+  // Why nothing was asked, where the title does not say it all.
+  readonly text: string | null;
+  // Nothing was asked because everything is done, so the title stands like
+  // a word that holds.
+  readonly done: boolean;
+};
 
 type SessionSummaryProps = {
   readonly queue: SessionQueue;
-  readonly emptyMessage: string;
-  readonly backControl: ReactNode;
+  readonly empty: EmptySitting;
+  // The way back. Where nothing is left to continue with, it is the key of
+  // the page, which the flag says.
+  readonly renderBackControl: (key: boolean) => ReactNode;
   readonly continueControl?: ReactNode;
   readonly remainingReady: number;
   readonly initialNextDueAt?: Date | null;
+  // The words of the sitting, and where they stood on the shelf of
+  // practised words when the sitting ended.
+  readonly words: ReadonlyArray<PractisedWord>;
+  readonly risingFrom: ReadonlyMap<string, Stood>;
 };
-
-// How the first pass went, card by card: the rail the sitting started with,
-// now complete.
-const firstPassOutcomes = (queue: SessionQueue): ReadonlyArray<RailOutcome> =>
-  queue.processedCardIds.map((cardId) => {
-    if (queue.ungradedCardIds.includes(cardId)) {
-      return 'ungraded';
-    }
-    return queue.missedCardIds.includes(cardId) ? 'wrong' : 'correct';
-  });
-
-export const Figure = ({
-  label,
-  value,
-}: {
-  readonly label: string;
-  readonly value: string;
-}) => (
-  <div className="flex flex-col gap-1">
-    <dt className="text-muted-foreground text-sm">{label}</dt>
-    <dd className="font-display text-3xl tabular-nums leading-none">{value}</dd>
-  </div>
-);
 
 const NextDue = ({
   nextDueAt,
@@ -57,58 +54,77 @@ const NextDue = ({
   readonly timeZone: string;
   readonly reviewIsDue: boolean;
 }) => (
-  <div className="flex flex-col gap-1 border-primary border-l-4 pl-4">
-    <p className="eyebrow">
-      {reviewIsDue ? 'Reguläre Wiederholung fällig' : 'Nächster Lerntermin'}
-    </p>
-    <p className="font-display text-xl">
-      <time dateTime={nextDueAt.toISOString()}>
-        {formatLearningDate(nextDueAt, timeZone, now)}
-      </time>
-    </p>
-  </div>
+  <p className="text-lg">
+    {reviewIsDue ? 'Reguläre Wiederholung · ' : 'Nächster Lerntermin '}
+    <time className="font-bold" dateTime={nextDueAt.toISOString()}>
+      {formatLearningDate(nextDueAt, timeZone, now)}
+    </time>
+  </p>
 );
 
-const Outcome = ({ queue }: { readonly queue: SessionQueue }) => {
+// How far the first pass came. The short form is for the eye; the full one
+// names what is counted.
+const FirstPass = ({ queue }: { readonly queue: SessionQueue }) => (
+  <p className="text-muted-foreground">
+    <span aria-hidden="true">
+      Erster Durchgang · {queue.processedCardIds.length} von {queue.total}
+    </span>
+    <span className="sr-only">
+      {`Erster Durchgang: ${queue.processedCardIds.length} von ${countNoun(
+        queue.total,
+        'Karte',
+        'Karten',
+      )}`}
+    </span>
+  </p>
+);
+
+const Figures = ({ queue }: { readonly queue: SessionQueue }) => {
   const newlyKnown = queue.newlyKnownEntryIds.length;
   return (
-    <>
-      <CardRail
-        activeIndex={null}
-        activeOutcome={null}
-        description={`${queue.processedCardIds.length} von ${countNoun(
-          queue.total,
-          'Karte',
-          'Karten',
-        )}`}
-        label="Erster Durchgang"
-        progress={`${queue.processedCardIds.length} von ${queue.total}`}
-        ticks={firstPassOutcomes(queue)}
+    <dl className="flex flex-wrap gap-x-11 gap-y-6">
+      <Figure
+        label="Auf Anhieb richtig"
+        position={0}
+        value={String(queue.firstTryCorrect)}
       />
-      <dl className="grid grid-cols-2 gap-6 sm:grid-cols-3">
-        <Figure
-          label="Auf Anhieb richtig"
-          value={String(queue.firstTryCorrect)}
-        />
-        <Figure
-          label="Nach Fehlern richtig"
-          value={String(queue.afterRoundCorrect)}
-        />
-        {newlyKnown === 0 ? null : (
-          <Figure label="Neu sicher" value={`+${newlyKnown}`} />
-        )}
-      </dl>
-    </>
+      <Figure
+        label="Nach Fehlern richtig"
+        position={1}
+        value={String(queue.afterRoundCorrect)}
+      />
+      {newlyKnown === 0 ? null : (
+        <Figure label="Neu sicher" position={2} value={`+${newlyKnown}`} />
+      )}
+    </dl>
   );
 };
 
+// The heading of a sitting that asked nothing, with its reason.
+const EmptyHeading = ({ empty }: { readonly empty: EmptySitting }) => (
+  <div className="flex flex-col gap-3">
+    {empty.done ? (
+      <StandingHeading text={empty.title} />
+    ) : (
+      <ManagedHeading className={roundHeadingClass}>
+        {empty.title}
+      </ManagedHeading>
+    )}
+    {empty.text === null ? null : (
+      <p className="max-w-[44em] text-lg text-muted-foreground">{empty.text}</p>
+    )}
+  </div>
+);
+
 export const SessionSummary = ({
   queue,
-  emptyMessage,
-  backControl,
+  empty,
+  renderBackControl,
   continueControl,
   remainingReady,
   initialNextDueAt = null,
+  words,
+  risingFrom,
 }: SessionSummaryProps) => {
   const ungraded = queue.ungradedCardIds.length;
   const nextDueAt = earliestDate([
@@ -120,40 +136,57 @@ export const SessionSummary = ({
   const reviewIsDue = nextDueAt !== null && nextDueAt <= now;
   const showContinueControl =
     continueControl !== undefined && (remainingReady > 0 || reviewIsDue);
-  const heading = queue.total === 0 ? emptyMessage : 'Für jetzt geschafft';
 
   return (
-    <section className="flex animate-rise flex-col gap-8">
-      <ManagedHeading className="text-balance font-display text-3xl sm:text-4xl">
-        {heading}
-      </ManagedHeading>
-      {queue.total === 0 ? null : <Outcome queue={queue} />}
-      {ungraded === 0 ? null : (
-        <Callout tone="warning">
-          <p className="text-sm">
-            {ungraded} {ungraded === 1 ? 'Karte konnte' : 'Karten konnten'}{' '}
-            nicht bewertet werden. Lernstand und Termin blieben unverändert.
-          </p>
-        </Callout>
+    <section className="flex flex-col gap-10 sm:gap-14">
+      {queue.total === 0 ? (
+        <EmptyHeading empty={empty} />
+      ) : (
+        <div className="flex flex-wrap items-start justify-between gap-x-16 gap-y-7">
+          <div className="flex flex-col gap-1.5">
+            <ManagedHeading className={roundHeadingClass}>
+              Für jetzt geschafft
+            </ManagedHeading>
+            <FirstPass queue={queue} />
+          </div>
+          <Figures queue={queue} />
+        </div>
       )}
-      {nextDueAt === null ? null : (
-        <NextDue
-          nextDueAt={nextDueAt}
-          now={now}
-          reviewIsDue={reviewIsDue}
+      {words.length === 0 ? null : (
+        <SummaryWords
+          risingFrom={risingFrom}
           timeZone={timeZone}
+          words={words}
         />
       )}
-      {remainingReady > 0 ? (
-        <p className="text-muted-foreground text-sm">
-          Danach {remainingReady === 1 ? 'ist' : 'sind'} noch{' '}
-          {countNoun(remainingReady, 'Karte', 'Karten')} offen. Die ältesten
-          kommen zuerst.
-        </p>
-      ) : null}
-      <div className="flex flex-wrap items-center gap-4">
-        {showContinueControl ? continueControl : null}
-        {backControl}
+      <div className="flex flex-col gap-4">
+        {ungraded === 0 ? null : (
+          <Callout tone="warning">
+            <p className="max-w-[44em]">
+              {ungraded} {ungraded === 1 ? 'Karte konnte' : 'Karten konnten'}{' '}
+              nicht bewertet werden. Lernstand und Termin blieben unverändert.
+            </p>
+          </Callout>
+        )}
+        {nextDueAt === null ? null : (
+          <NextDue
+            nextDueAt={nextDueAt}
+            now={now}
+            reviewIsDue={reviewIsDue}
+            timeZone={timeZone}
+          />
+        )}
+        {remainingReady > 0 ? (
+          <p className="text-muted-foreground">
+            Danach {remainingReady === 1 ? 'ist' : 'sind'} noch{' '}
+            {countNoun(remainingReady, 'Karte', 'Karten')} offen. Die ältesten
+            kommen zuerst.
+          </p>
+        ) : null}
+        <div className="flex flex-wrap items-center gap-x-7 gap-y-2 pt-1">
+          {showContinueControl ? continueControl : null}
+          {renderBackControl(!showContinueControl)}
+        </div>
       </div>
     </section>
   );
@@ -170,19 +203,19 @@ export const SectionCheckpoint = ({
   onContinue,
   onFinish,
 }: SectionCheckpointProps) => (
-  <section className="flex animate-rise flex-col gap-6">
-    <ManagedHeading className="text-balance font-display text-3xl sm:text-4xl">
+  <section className="flex animate-appear flex-col gap-5">
+    <ManagedHeading className={roundHeadingClass}>
       Abschnitt {queue.section} abgeschlossen
     </ManagedHeading>
-    <p className="text-muted-foreground">
+    <p className="text-lg text-muted-foreground">
       Noch {countNoun(queue.remaining.length, 'Karte', 'Karten')} in dieser
       Auswahl.
     </p>
-    <div className="flex flex-wrap gap-3">
-      <Button onClick={onContinue}>
+    <div className="flex flex-wrap items-center gap-x-7 gap-y-2 pt-1">
+      <Button enter={true} onClick={onContinue}>
         Weitere {itemsInNextSection(queue.remaining.length)} üben
       </Button>
-      <Button onClick={onFinish} variant="outline">
+      <Button onClick={onFinish} variant="quiet">
         Für jetzt beenden
       </Button>
     </div>

@@ -3,7 +3,8 @@ import { type CourseSubject, courseNouns } from '../../../shared/directions';
 import { countNoun } from '../../../shared/format/count';
 import { Button } from '../../../shared/ui/button';
 import { Dialog } from '../../../shared/ui/dialog';
-import { fieldOnCardClass } from '../../../shared/ui/field-styles';
+import { faultClass } from '../../../shared/ui/fault-styles';
+import { fieldClass } from '../../../shared/ui/field-styles';
 import type { VocabularyEntry } from '../schemas/course-units';
 import type { WordPlace, WordPlaceOption } from './word-places';
 
@@ -59,7 +60,7 @@ const MoveForm = ({
 
   return (
     <form
-      className="flex flex-col gap-4 text-sm"
+      className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
         if (chosen !== undefined) {
@@ -67,10 +68,10 @@ const MoveForm = ({
         }
       }}
     >
-      <label className="flex flex-col gap-1" htmlFor={fieldId}>
-        Verschieben nach
+      <label className="flex flex-col" htmlFor={fieldId}>
+        <span className="eyebrow">Verschieben nach</span>
         <select
-          className={fieldOnCardClass}
+          className={fieldClass}
           disabled={moving}
           id={fieldId}
           onChange={(event) => setValue(event.target.value)}
@@ -88,12 +89,16 @@ const MoveForm = ({
         </select>
       </label>
       {error === null ? null : (
-        <p className="text-destructive" role="alert">
+        <p className={faultClass} role="alert">
           {error}
         </p>
       )}
-      <div className="flex flex-wrap gap-3">
-        <Button disabled={moving || chosen === undefined} type="submit">
+      <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
+        <Button
+          disabled={moving || chosen === undefined}
+          enter={true}
+          type="submit"
+        >
           {moving ? 'Wird verschoben …' : 'Verschieben'}
         </Button>
         <Button disabled={moving} onClick={onCancel} variant="quiet">
@@ -136,9 +141,7 @@ export const MoveSelectionDialog = ({
     <Dialog
       closable={!busy}
       description={
-        <p className="text-muted-foreground">
-          Lernstand, Termine und bisherige Antworten bleiben erhalten.
-        </p>
+        <p>Lernstand, Termine und bisherige Antworten bleiben erhalten.</p>
       }
       onClose={onClose}
       open={open}
