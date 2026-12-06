@@ -1,22 +1,8 @@
 import type { ReactNode } from 'react';
-import { DeckEdges } from './deck-edges';
-import { practiceCardClass } from './surface-styles';
+import { StandingTitle } from './standing-title';
 
-// A sentence to translate runs to several words, so it is set smaller.
-const sentenceSize = 'text-2xl sm:text-3xl';
-
-// A word shrinks from 36px until its longest word fits on one line of the
-// card, so compounds like "Generationenkonflikt" do not break mid-word. Real
-// words average at most about 0.58em per Spectral letter. A word too long to
-// fit at 24px hyphenates instead.
-const lineBreakOpportunities = /[\s-]+/u;
-
-const wordFontSize = (word: string) => {
-  const letters = Math.max(
-    ...word.split(lineBreakOpportunities).map((part) => [...part].length),
-  );
-  return `clamp(1.5rem, 100cqi / ${letters} / 0.58, 2.25rem)`;
-};
+const promptSize =
+  '[--word-max:2.75rem] sm:[--word-max:clamp(3.875rem,12.5svh,6.5rem)]';
 
 type WordCardProps = {
   // What to do with the word: "Übersetze auf Englisch".
@@ -25,19 +11,25 @@ type WordCardProps = {
   readonly size?: 'word' | 'sentence';
   readonly wordId: string;
   readonly wordLang: string | undefined;
-  // A short note on how to answer, under the word.
+  // A short note on how to answer, close under the word.
   readonly hint?: ReactNode;
-  // The line the answer is written on, and once answered, the back of the
-  // card.
+  // What the answer is written on: a line of standing letters, which
+  // brings its own height, or a page of text, which needs room under the
+  // word.
+  readonly body?: 'line' | 'page';
+  // The line the answer is written on, and once answered, what became of
+  // it.
   readonly children?: ReactNode;
-  // The buttons that check or continue the card, at its foot.
+  // The key that checks or continues the card and what stands beside it.
   readonly actions: ReactNode;
-  // Cards still waiting behind this one in the round; at most two show.
-  readonly deck: number;
+  // What comes with the answer without being part of the verdict, such as
+  // the word in a sentence. It stands beside the key where there is room.
+  readonly aside?: ReactNode;
 };
 
-// The index card on top of the round's stack. Keep the waiting stack outside
-// the card's view-transition group so only the active card moves.
+// One card of a round: the word asked for on its shelf, the line the answer
+// is written on, and the key. Everything is set from the page's left edge
+// and from the top, so the word does not move when the verdict arrives.
 export const WordCard = ({
   instruction,
   word,
@@ -45,34 +37,33 @@ export const WordCard = ({
   wordId,
   wordLang,
   hint,
+  body = 'line',
   children,
   actions,
-  deck,
+  aside,
 }: WordCardProps) => (
-  <div className="relative">
-    <DeckEdges count={deck} />
-    <div className="practice-card relative">
-      <div
-        className={`@container flex origin-bottom animate-deal-in flex-col gap-6 px-6 pt-7 pb-6 sm:px-10 sm:pt-9 sm:pb-8 ${practiceCardClass}`}
-      >
-        <div className="flex flex-col gap-2">
-          <p className="eyebrow">{instruction}</p>
-          <h2
-            className={`wrap-break-word hyphens-auto text-balance font-display leading-tight ${size === 'sentence' ? sentenceSize : ''}`}
-            id={wordId}
-            lang={wordLang}
-            // biome-ignore lint/nursery/noInlineStyles: The size follows the length of the word, which is data.
-            style={
-              size === 'word' ? { fontSize: wordFontSize(word) } : undefined
-            }
-          >
-            {word}
-          </h2>
-          {hint}
-        </div>
-        {children}
-        {actions}
-      </div>
+  <div className="flex flex-col">
+    <p className="eyebrow">{instruction}</p>
+    <StandingTitle
+      as="h2"
+      asText={size === 'sentence'}
+      id={wordId}
+      lang={wordLang}
+      text={word}
+      textSize="mt-2 text-[1.625rem] sm:text-[2.25rem]"
+      wordSize={promptSize}
+    />
+    {hint === undefined ? null : (
+      <div className="mt-2 max-w-[44em] text-muted-foreground">{hint}</div>
+    )}
+    <div
+      className={`flex flex-col ${body === 'page' ? 'mt-5 sm:mt-8' : 'mt-2 sm:mt-4'}`}
+    >
+      {children}
+    </div>
+    <div className="mt-3 flex flex-col gap-x-10 gap-y-5 sm:mt-6 lg:flex-row lg:items-start">
+      {actions}
+      {aside}
     </div>
   </div>
 );

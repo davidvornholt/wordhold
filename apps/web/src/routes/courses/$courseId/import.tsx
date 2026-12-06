@@ -51,7 +51,10 @@ const CaptureScreen = () => {
             {notes ? course.name : 'Übersicht'}
           </BackLink>
         ) : (
-          <p className="text-muted-foreground text-sm" role="status">
+          <p
+            className="flex min-h-11 items-center text-muted-foreground sm:text-[1.0625rem]"
+            role="status"
+          >
             {captureStatus}
           </p>
         )
@@ -69,6 +72,7 @@ const CaptureScreen = () => {
       reviewAction={
         reviewAvailable ? (
           <ActionLink
+            enter={true}
             onClick={queue.clearPersistedQueue}
             params={{ sessionId: queue.importSessionId }}
             to="/imports/$sessionId/review"

@@ -1,13 +1,14 @@
-import { useId, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type {
   CourseBook,
   CourseUnit,
 } from '../src/features/courses/schemas/course-units';
 import { EditableBook } from '../src/features/courses/ui/book-editor';
-import { listItemNameClass } from '../src/features/courses/ui/list-item-name-styles';
 import { bookSummary } from '../src/features/courses/ui/progress-status';
-import { UnitList } from '../src/features/courses/ui/unit-list';
+import { UnitSection } from '../src/features/courses/ui/unit-list';
+import { PageFloor } from '../src/shared/ui/page-floor';
 import { PageLayout } from '../src/shared/ui/page-layout';
+import { rowLinkClass } from '../src/shared/ui/page-styles';
 import {
   courseOutline,
   currentBook,
@@ -77,7 +78,6 @@ const useFixtureBook = (kind: BookKind) => {
 // The book page as its route renders it: the book's own words, then its
 // units. A book with units but no words of its own shows only the units.
 export const BookFixture = ({ kind }: BookFixtureProps) => {
-  const unitsHeadingId = useId();
   const { book, units, ...edits } = useFixtureBook(kind);
   const entries = kind === 'novel' ? novelEntries : [];
   const showWords = book.entries > 0 || units.length === 0;
@@ -93,7 +93,11 @@ export const BookFixture = ({ kind }: BookFixtureProps) => {
         units={units}
         {...edits}
       >
-        {book.entries === 0 ? null : <FixtureDirectionPlan progress={book} />}
+        {book.entries === 0 ? (
+          <PageFloor />
+        ) : (
+          <FixtureDirectionPlan progress={book} />
+        )}
         {showWords ? (
           <FixturePlaceVocabulary
             book={book}
@@ -102,31 +106,23 @@ export const BookFixture = ({ kind }: BookFixtureProps) => {
           />
         ) : null}
         {units.length === 0 ? null : (
-          <section
-            aria-labelledby={unitsHeadingId}
-            className="flex flex-col gap-3"
-          >
-            <div className="flex items-center justify-between gap-4">
-              <h2 className="font-display text-xl" id={unitsHeadingId}>
-                Einheiten
-              </h2>
-              {showWords
+          <UnitSection
+            importAction={
+              showWords
                 ? null
-                : fixtureControl('Seite fotografieren', 'import', 'quiet')}
-            </div>
-            <UnitList
-              renderUnitLink={(unit) => (
-                <button
-                  className={listItemNameClass}
-                  onClick={() => navigateToFixture('unit')}
-                  type="button"
-                >
-                  {unit.name}
-                </button>
-              )}
-              units={units}
-            />
-          </section>
+                : fixtureControl('Seite fotografieren', 'import', 'quiet')
+            }
+            renderUnitLink={(unit) => (
+              <button
+                className={rowLinkClass}
+                onClick={() => navigateToFixture('unit')}
+                type="button"
+              >
+                {unit.name}
+              </button>
+            )}
+            units={units}
+          />
         )}
       </EditableBook>
     </PageLayout>

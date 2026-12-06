@@ -1,3 +1,5 @@
+import { faultClass } from '../../../shared/ui/fault-styles';
+
 type SubmissionNoticeProps = {
   readonly error: string | null;
   readonly reconnecting: boolean;
@@ -11,13 +13,13 @@ export const SubmissionNotice = ({
 }: SubmissionNoticeProps) => {
   if (error !== null) {
     return (
-      <p className="text-destructive text-sm" role="alert">
+      <p className={faultClass} role="alert">
         {error}
       </p>
     );
   }
   return reconnecting ? (
-    <p className="text-muted-foreground text-sm" role="status">
+    <p className="text-muted-foreground" role="status">
       Verbindung wird wiederhergestellt …
     </p>
   ) : null;

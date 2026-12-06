@@ -26,12 +26,17 @@ export const CheckActions = ({
 }: CheckActionsProps) => (
   <ActionBar
     primary={
-      <Button disabled={blocked || empty} ref={nextButtonRef} type="submit">
+      <Button
+        disabled={blocked || empty}
+        enter={true}
+        ref={nextButtonRef}
+        type="submit"
+      >
         {checking ? 'Wird geprüft …' : 'Prüfen'}
       </Button>
     }
     secondary={
-      <Button disabled={blocked} onClick={onSkip} variant="text">
+      <Button disabled={blocked} onClick={onSkip} variant="quiet">
         {skipping ? 'Wird gespeichert …' : 'Weiß ich nicht'}
       </Button>
     }
@@ -86,6 +91,7 @@ export const ContinueActions = ({
         <Button
           aria-describedby={feedbackId}
           disabled={saving || retypeMissing}
+          enter={true}
           ref={nextButtonRef}
           type="submit"
         >
@@ -98,14 +104,18 @@ export const ContinueActions = ({
             disabled={saving}
             onClick={onOverrule}
             title={overruleLabels[kind].consequence}
-            variant="text"
+            variant="quiet"
           >
             {resolution === 'hard' ? (
               'Wird gespeichert …'
             ) : (
+              // The question is set apart from the link's underline, which
+              // an inline block does not take on.
               <span>
-                {overruleLabels[kind].question}{' '}
-                <span className="text-foreground">Als richtig werten</span>
+                <span className="me-[0.3em] inline-block font-normal">
+                  {`${overruleLabels[kind].question} `}
+                </span>
+                Als richtig werten
               </span>
             )}
           </Button>

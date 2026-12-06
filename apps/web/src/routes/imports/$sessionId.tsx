@@ -22,19 +22,20 @@ const ImportSessionScreen = () => {
   let reviewAction: ReactNode;
   if (!session.isComplete) {
     reviewAction = (
-      <p className="text-muted-foreground text-sm" role="status">
+      <p className="text-muted-foreground sm:text-[1.0625rem]" role="status">
         Die restlichen Seiten werden noch verarbeitet.
       </p>
     );
   } else if (firstPendingPage === undefined) {
     reviewAction = (
-      <ActionLink to="/" variant="quiet">
+      <ActionLink enter={true} to="/">
         Zur Übersicht
       </ActionLink>
     );
   } else {
     reviewAction = (
       <ActionLink
+        enter={true}
         params={{ pageId: firstPendingPage.id }}
         search={batchReviewSearchFor(pageIds, firstPendingPage.id)}
         to="/pages/$pageId/verify"
@@ -49,10 +50,8 @@ const ImportSessionScreen = () => {
       backControl={<BackLink to="/">Übersicht</BackLink>}
       title={`${session.courseName}: Seitenstapel`}
     >
-      <p className="-mt-4 text-muted-foreground text-sm">
-        Import vom {formatShortDate(session.capturedAt, timeZone)}
-      </p>
       <ImportSessionStack
+        capturedOn={formatShortDate(session.capturedAt, timeZone)}
         pageImageSource={(page) => `/api/pages/${page.id}/image`}
         pages={session.pages}
         reviewOrder={session.reviewOrder}

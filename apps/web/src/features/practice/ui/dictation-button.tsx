@@ -1,4 +1,5 @@
 import { Button } from '../../../shared/ui/button';
+import { faultClass } from '../../../shared/ui/fault-styles';
 import type { Dictation, DictationStatus } from './use-dictation';
 
 const secondsPerMinute = 60;
@@ -40,13 +41,12 @@ export const DictationButton = ({
         className="aria-disabled:opacity-50"
         disabled={disabled}
         onClick={toggle}
-        variant="outline"
+        variant="quiet"
       >
         {status === 'recording' ? (
-          <span
-            aria-hidden="true"
-            className="size-2 rounded-full bg-destructive motion-safe:animate-pulse"
-          />
+          // A recording is marked by a solid square, as on a recorder; the
+          // running clock shows that it is live.
+          <span aria-hidden="true" className="size-2.5 bg-foreground" />
         ) : null}
         {labels[status]}
         {status === 'recording' ? (
@@ -60,7 +60,7 @@ export const DictationButton = ({
         {status === 'transcribing' ? 'Die Aufnahme wird erkannt.' : ''}
       </p>
       {message === null ? null : (
-        <p className="text-destructive text-sm" role="alert">
+        <p className={faultClass} role="alert">
           {message}
         </p>
       )}

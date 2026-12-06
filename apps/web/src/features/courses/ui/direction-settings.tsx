@@ -12,8 +12,16 @@ import {
   isRelationDirection,
 } from '../../../shared/directions';
 import { germanLabels } from '../../../shared/languages';
+import { faultClass } from '../../../shared/ui/fault-styles';
+import {
+  bodyTextClass,
+  rowListClass,
+  rowNameClass,
+  sectionHeadingClass,
+  sectionTextClass,
+} from '../../../shared/ui/page-styles';
 import { Checkbox } from '../../../shared/ui/selection-controls';
-import { cardCompactClass } from '../../../shared/ui/surface-styles';
+import { statusNoteClass } from '../../../shared/ui/status-note-styles';
 
 type DirectionSettingsProps = {
   readonly initial: ReadonlyArray<AnswerDirection>;
@@ -86,49 +94,53 @@ export const DirectionSettings = ({
   };
 
   return (
-    <section className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <h2 className="font-display text-xl">
+    <section
+      className={`mt-3 grid gap-x-16 gap-y-7 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] ${bodyTextClass}`}
+    >
+      <div className="flex flex-col gap-3">
+        <h2 className={sectionHeadingClass}>
           Welche Richtungen sollen regelmäßig eingeplant werden?
         </h2>
-        <p className="text-muted-foreground text-sm">
+        <p className={sectionTextClass}>
           Eine ausgeschaltete Richtung erscheint nicht in deinem Lernplan. Ihr
           bisheriger Stand bleibt erhalten. Beim Einschalten lernst du neue
           Karten dieser Richtung zuerst kennen; bereits gelernte Karten setzen
           ihren Lernplan fort und bleiben für freie Übungen verfügbar.
         </p>
-        <p className="text-muted-foreground text-sm">
+        <p className={sectionTextClass}>
           Jede Änderung wird sofort gespeichert.
         </p>
       </div>
-      <fieldset
-        aria-busy={saving}
-        className={`flex flex-col gap-4 ${cardCompactClass}`}
-        disabled={saving}
-      >
-        <legend className="sr-only">Regelmäßige Abfragerichtungen</legend>
-        {translationDirections.map((direction) => (
+      <div className="flex flex-col gap-5">
+        <fieldset
+          aria-busy={saving}
+          className={`rule-top ${rowListClass}`}
+          disabled={saving}
+        >
+          <legend className="sr-only">Regelmäßige Abfragerichtungen</legend>
+          {translationDirections.map((direction) => (
+            <DirectionSwitch
+              checked={directions.includes(direction)}
+              description={directionDescription(direction, subject)}
+              key={direction}
+              label={directionLabel(direction, subject)}
+              onChange={(trigger) => toggle([direction], trigger)}
+            />
+          ))}
           <DirectionSwitch
-            checked={directions.includes(direction)}
-            description={directionDescription(direction, subject)}
-            key={direction}
-            label={directionLabel(direction, subject)}
-            onChange={(trigger) => toggle([direction], trigger)}
+            checked={directions.includes('to_synonym')}
+            description={`Du siehst eine Vokabel auf ${germanLabels[subject.targetLanguage]} und schreibst ein Synonym oder ein Gegenteil dazu. Nur Vokabeln, zu denen du Synonyme oder Gegenteile gespeichert hast, bekommen diese Karten. Sie werden ohne eigenes Kennenlernen abgefragt, sobald du die Vokabel kennengelernt hast. Ausgeschaltet kommen sie nur in Tests und freien Übungen dran.`}
+            label="Synonyme und Gegenteile"
+            onChange={(trigger) => toggle(relationDirections, trigger)}
           />
-        ))}
-        <DirectionSwitch
-          checked={directions.includes('to_synonym')}
-          description={`Du siehst eine Vokabel auf ${germanLabels[subject.targetLanguage]} und schreibst ein Synonym oder ein Gegenteil dazu. Nur Vokabeln, zu denen du Synonyme oder Gegenteile gespeichert hast, bekommen diese Karten. Sie werden ohne eigenes Kennenlernen abgefragt, sobald du die Vokabel kennengelernt hast. Ausgeschaltet kommen sie nur in Tests und freien Übungen dran.`}
-          label="Synonyme und Gegenteile"
-          onChange={(trigger) => toggle(relationDirections, trigger)}
-        />
-      </fieldset>
-      <output
-        aria-label="Speicherstatus"
-        className={failed ? 'text-destructive text-sm' : 'text-sm'}
-      >
-        {status}
-      </output>
+        </fieldset>
+        <output
+          aria-label="Speicherstatus"
+          className={failed ? faultClass : statusNoteClass}
+        >
+          {status}
+        </output>
+      </div>
     </section>
   );
 };
@@ -148,19 +160,22 @@ const DirectionSwitch = ({
 }: DirectionSwitchProps) => {
   const id = useId();
   return (
-    <div className="flex items-start gap-3 text-sm">
+    <div className="flex items-start gap-3.5 py-4">
       <Checkbox
         aria-describedby={`${id}-description`}
         checked={checked}
-        className="mt-1"
+        className="mt-0.5"
         id={id}
         onChange={(event) => onChange(event.currentTarget)}
       />
-      <span className="flex flex-col gap-0.5">
-        <label className="font-medium" htmlFor={id}>
+      <span className="flex flex-col gap-1">
+        <label className={rowNameClass} htmlFor={id}>
           {label}
         </label>
-        <span className="text-muted-foreground" id={`${id}-description`}>
+        <span
+          className="max-w-[62ch] text-muted-foreground"
+          id={`${id}-description`}
+        >
           {description}
         </span>
       </span>

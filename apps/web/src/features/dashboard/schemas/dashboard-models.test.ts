@@ -3,6 +3,7 @@ import {
   busiestCourse,
   type FragileEntry,
   fragileActionLabel,
+  fragileCandidates,
   fragileGroups,
   hasAvailablePractice,
   todayActionLabel,
@@ -115,5 +116,60 @@ describe('fragileActionLabel', () => {
     expect(fragileActionLabel({ ...chemistry, entryIds: ['c'] }, 2)).toBe(
       'Chemie üben · 1 Begriff',
     );
+  });
+});
+
+describe('fragileCandidates', () => {
+  const word: FragileEntry = {
+    ...spanish,
+    entryId: 'word',
+    targetText: 'recuerdo',
+    nativeText: 'Erinnerung',
+    failures: 2,
+  };
+  const term: FragileEntry = {
+    ...chemistry,
+    entryId: 'term',
+    targetText: 'Katalysator',
+    nativeText: 'Ein Stoff, der eine Reaktion beschleunigt.',
+    failures: 3,
+  };
+  const courses = [
+    {
+      id: 'spanish',
+      name: 'Spanisch',
+      kind: 'language',
+      targetLanguage: 'es',
+    },
+    { id: 'chemistry', name: 'Chemie', kind: 'terms', targetLanguage: 'de' },
+  ] as const;
+  const asked = (direction: 'to_target' | 'to_native') => [
+    {
+      courseId: 'spanish',
+      directions: [
+        { direction, due: 0, firstReviews: 0, ready: 0, nextDueAt: null },
+      ],
+    },
+  ];
+
+  it('shows the German side of a word that is asked for in the foreign language', () => {
+    expect(fragileCandidates([word], asked('to_target'), courses)).toEqual([
+      { entry: word, text: 'Erinnerung', language: undefined },
+    ]);
+    expect(fragileCandidates([word], [], courses)).toEqual([
+      { entry: word, text: 'Erinnerung', language: undefined },
+    ]);
+  });
+
+  it('shows the foreign side of a word that is only asked for in German', () => {
+    expect(fragileCandidates([word], asked('to_native'), courses)).toEqual([
+      { entry: word, text: 'recuerdo', language: 'es' },
+    ]);
+  });
+
+  it('shows a term without its definition', () => {
+    expect(fragileCandidates([term], [], courses)).toEqual([
+      { entry: term, text: 'Katalysator', language: undefined },
+    ]);
   });
 });

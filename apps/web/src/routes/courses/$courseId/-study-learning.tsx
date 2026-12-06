@@ -17,7 +17,7 @@ import { countNoun } from '../../../shared/format/count';
 import { itemsInNextSection } from '../../../shared/session/section-policy';
 import { ActionLink } from '../../../shared/ui/action-link';
 import type { ActionVariant } from '../../../shared/ui/action-styles';
-import { cardClass } from '../../../shared/ui/surface-styles';
+import { RoundNotice } from '../../../shared/ui/round-notice';
 import { ContinueLearningButton } from './-learn-completion-controls';
 import { studySearch } from './-study-link';
 
@@ -32,7 +32,8 @@ type StudyLearnLinkProps = {
   readonly courseId: string;
   readonly direction: AnswerDirection;
   readonly variant?: ActionVariant;
-  readonly className?: string;
+  // The screen's key, as on ActionLink.
+  readonly enter?: boolean;
   readonly onClick?: () => void;
   readonly children: ReactNode;
 };
@@ -43,7 +44,7 @@ const StudyLearnLink = ({
   courseId,
   direction,
   variant,
-  className,
+  enter = false,
   onClick,
   children,
 }: StudyLearnLinkProps) => {
@@ -62,7 +63,7 @@ const StudyLearnLink = ({
   return (
     <ActionLink
       aria-busy={preparing}
-      className={className}
+      enter={enter}
       onClick={onClick}
       params={{ courseId }}
       search={search}
@@ -119,10 +120,10 @@ export const StudyLearning = ({
           }
           return (
             <StudyLearnLink
-              className="w-fit"
               courseId={courseId}
-              onClick={rememberDirection}
               direction={option.value}
+              enter={true}
+              onClick={rememberDirection}
             >
               {countNoun(option.cards, nouns.singular, nouns.plural)}{' '}
               kennenlernen
@@ -133,30 +134,39 @@ export const StudyLearning = ({
     );
   } else if (direction === undefined) {
     content = (
-      <div className={`flex flex-col items-start gap-3 ${cardClass}`}>
-        <p>Diese Auswahl ist bereits kennengelernt.</p>
-        <ActionLink
-          params={{ courseId }}
-          from="/courses/$courseId/study"
-          search={studySearch('practice')}
-          to="/courses/$courseId/study"
-        >
-          Auswahl üben
-        </ActionLink>
-      </div>
+      <RoundNotice
+        actions={
+          <ActionLink
+            enter={true}
+            from="/courses/$courseId/study"
+            params={{ courseId }}
+            search={studySearch('practice')}
+            to="/courses/$courseId/study"
+          >
+            Auswahl üben
+          </ActionLink>
+        }
+        stands={true}
+        title="Schon kennengelernt"
+      >
+        <p>In dieser Auswahl ist nichts mehr kennenzulernen.</p>
+      </RoundNotice>
     );
   } else {
     content = (
       <LearnPass
         completionControls={
-          <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap">
+          <>
+            {/* The heading above names the direction, so the key and the
+                link to the next section leave it out. */}
             <ActionLink
-              params={{ courseId }}
+              enter={true}
               from="/courses/$courseId/study"
+              params={{ courseId }}
               search={studySearch('practice', direction)}
               to="/courses/$courseId/study"
             >
-              Jetzt üben · {directionLabel(direction, subject)}
+              Jetzt üben
             </ActionLink>
             {currentRemaining === 0 ? null : (
               <ContinueLearningButton
@@ -168,14 +178,14 @@ export const StudyLearning = ({
                   nouns.singular,
                   nouns.plural,
                 )}{' '}
-                kennenlernen · {directionLabel(direction, subject)}
+                kennenlernen
               </ContinueLearningButton>
             )}
             {nextDirection === undefined ? null : (
               <StudyLearnLink
                 courseId={courseId}
                 direction={nextDirection}
-                variant="outline"
+                variant="quiet"
               >
                 {countNoun(
                   itemsInNextSection(nextCount),
@@ -185,7 +195,7 @@ export const StudyLearning = ({
                 kennenlernen · {directionLabel(nextDirection, subject)}
               </StudyLearnLink>
             )}
-          </div>
+          </>
         }
         directionLabel={directionLabel(direction, subject)}
         items={items}

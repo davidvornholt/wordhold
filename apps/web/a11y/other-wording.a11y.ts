@@ -74,9 +74,10 @@ test('other practice counts a translation in other words as right', async ({
   const feedback = page.getByRole('status').filter({ hasText: 'Im Buch' });
   await expect(feedback.getByText('Richtig', { exact: true })).toBeVisible();
   await expect(feedback).toContainText('Im Buch: enfocarse en algo');
+  // The book's word is marked as Spanish where it stands.
   await expect(
-    feedback.getByText('enfocarse en algo', { exact: true }),
-  ).toHaveAttribute('lang', 'es');
+    feedback.locator('[lang="es"]').filter({ hasText: 'enfocarse en algo' }),
+  ).toBeVisible();
   await expect(page.getByText('Erwartet')).toHaveCount(0);
   await expect(page.getByText('Vertippt?')).toHaveCount(0);
   await expect(page.getByText('Gesucht ist')).toHaveCount(0);

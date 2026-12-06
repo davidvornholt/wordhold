@@ -1,11 +1,15 @@
 import type { CourseKind, LanguageCode } from '@wordhold/db/schema/courses';
 import type { RefObject } from 'react';
 import { isListCourse } from '../../../shared/directions';
+import { standsOnOneLine } from '../../../shared/letters/line-size';
+import { RevealedWord } from '../../../shared/letters/revealed-word';
+import { useIsNarrow } from '../../../shared/letters/use-is-narrow';
 import type { CharacterSet } from '../../../shared/practice/answer-characters';
 import {
   AnswerField,
   type AnswerFieldElement,
 } from '../../../shared/ui/answer-field';
+import { useFall } from '../../../shared/ui/fall-context';
 import { DictationButton } from './dictation-button';
 import {
   type OtherWordingAttempt,
@@ -48,7 +52,8 @@ type AnswerEntryProps = {
 };
 
 // The card before it is judged: the line to write the answer on, and for a
-// text, the button to recite it instead.
+// text, the button to recite it instead. Under the line a row is kept free
+// where the verdict will stand, so the key below keeps its place.
 export const AnswerEntry = ({
   answerLanguage,
   busy,
@@ -62,7 +67,7 @@ export const AnswerEntry = ({
   promptId,
   value,
 }: AnswerEntryProps) => (
-  <div className="flex flex-col gap-4">
+  <div className="flex flex-col">
     <AnswerField
       aria-describedby={promptId}
       aria-label="Deine Antwort"
@@ -75,23 +80,26 @@ export const AnswerEntry = ({
       placeholder={answerPlaceholders[kind]}
       value={value}
     />
-    {kind === 'texts' && dictation.supported ? (
-      <div className="flex flex-col items-start gap-2">
+    <div className="mt-2 flex min-h-9 flex-col items-start gap-3 not-empty:py-2 empty:py-0">
+      {kind === 'texts' && dictation.supported ? (
         <DictationButton dictation={dictation} disabled={busy} />
-      </div>
-    ) : null}
-    {otherWording === null ? null : (
-      // A new key for each answer replays the notice's entrance.
-      <OtherWordingNotice
-        answerLanguage={answerLanguage}
-        attempt={otherWording}
-        key={otherWording.attempt}
-      />
-    )}
+      ) : null}
+      {otherWording === null ? null : (
+        // A new key for each answer replays the notice's entrance.
+        <OtherWordingNotice
+          answerLanguage={answerLanguage}
+          attempt={otherWording}
+          key={otherWording.attempt}
+        />
+      )}
+    </div>
   </div>
 );
 
 type RetypeLineProps = {
+  // What was answered, which gives way to the word to copy, or nothing
+  // when the card was given up.
+  readonly attempt: string;
   readonly busy: boolean;
   readonly characters: CharacterSet | null;
   readonly hintId: string;
@@ -110,10 +118,14 @@ const sourceLabels = {
 } as const;
 
 // The field a missed answer is written out on before the card moves on. A
-// word stands in the field until typing starts, as in the learning pass, so
-// it is written from memory, if only for a moment; a definition or text is
-// too long to hold, so it is copied from above the field.
+// word is written on the line it was answered on: the right word stands
+// there, the letters that were wrong fallen and the missing ones hollow,
+// until typing starts, as in the learning pass, so it is written from
+// memory, if only for a moment. A phrase too long for one line stands in a
+// field that wraps instead. A definition or text is too long to hold, so it
+// is copied from above the field.
 export const RetypeLine = ({
+  attempt,
   busy,
   characters,
   hintId,
@@ -123,12 +135,15 @@ export const RetypeLine = ({
   retype,
   showSource,
 }: RetypeLineProps) => {
-  const missed = retype.missedMessage !== null;
+  const narrow = useIsNarrow();
+  const fall = useFall();
+  const list = isListCourse(kind);
+  const stands = !list && standsOnOneLine(retype.template, narrow);
   return (
     <div className="flex flex-col gap-2">
-      {isListCourse(kind) && showSource ? (
+      {list && showSource ? (
         <div className="mb-1 flex flex-col gap-1">
-          <p className="text-muted-foreground text-sm">{sourceLabels[kind]}</p>
+          <p className="eyebrow">{sourceLabels[kind]}</p>
           <p
             className="wrap-break-word hyphens-auto whitespace-pre-line text-lg leading-8"
             id={hintId}
@@ -148,18 +163,24 @@ export const RetypeLine = ({
         characters={characters}
         disabled={busy}
         fieldRef={inputRef}
-        missed={missed}
-        multiline={isListCourse(kind)}
+        fits={retype.template}
+        missed={retype.missedMessage !== null}
+        multiline={list}
         onChange={retype.onTypedChange}
-        placeholder={isListCourse(kind) ? 'Hier abschreiben' : retype.template}
+        placeholder={list ? 'Hier abschreiben' : retype.template}
+        stands={
+          stands ? (
+            <RevealedWord
+              fall={fall?.get}
+              lang={retype.templateLanguage}
+              right={retype.template}
+              typed={attempt}
+            />
+          ) : undefined
+        }
         value={retype.typed}
-        wraps={true}
+        wraps={!stands}
       />
-      {missed ? (
-        <p className="text-sm text-warning-foreground" role="status">
-          {retype.missedMessage}
-        </p>
-      ) : null}
     </div>
   );
 };

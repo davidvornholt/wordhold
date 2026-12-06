@@ -16,17 +16,10 @@ export const RemovedRow = ({
   disabled,
   onUndo,
 }: RemovedRowProps) => (
-  <li
-    className={`${grid} animate-settle border-border border-b border-dashed bg-muted/40`}
-  >
-    <div className="col-[2/-1] flex flex-wrap items-center gap-x-3 py-1 pl-1 text-muted-foreground text-sm">
-      <p className="font-display italic">{notice}</p>
-      <Button
-        className="px-1"
-        disabled={disabled}
-        onClick={onUndo}
-        variant="quiet"
-      >
+  <li className={`${grid} animate-appear pb-3`}>
+    <div className="col-[2/-1] flex flex-wrap items-center gap-x-5">
+      <p className="text-muted-foreground">{notice}</p>
+      <Button disabled={disabled} onClick={onUndo} variant="quiet">
         Rückgängig
       </Button>
     </div>

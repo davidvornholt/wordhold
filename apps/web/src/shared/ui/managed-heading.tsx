@@ -7,7 +7,8 @@ type ManagedHeadingProps = {
 
 // Moves keyboard and screen-reader focus to the heading of a newly revealed
 // step, so in-page transitions announce themselves like navigations. The
-// timeout defers focus until the new subtree has settled.
+// timeout defers focus until the new subtree has settled. The heading is not
+// a control, so it shows no focus ring: the step itself is what appeared.
 export const ManagedHeading = ({
   children,
   className,
@@ -20,11 +21,7 @@ export const ManagedHeading = ({
   }, []);
 
   return (
-    <h2
-      className={`${className} focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2`}
-      ref={headingRef}
-      tabIndex={-1}
-    >
+    <h2 className={`${className} outline-none`} ref={headingRef} tabIndex={-1}>
       {children}
     </h2>
   );

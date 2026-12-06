@@ -1,0 +1,65 @@
+import type { CourseKind, LanguageCode } from '@wordhold/db/schema/courses';
+import type { Hold } from '../../../shared/letters/hold';
+import { holdUntil } from '../../../shared/letters/hold';
+import { shelfText } from '../../../shared/practice/shelf-text';
+import type {
+  PracticeItem,
+  ResolvedSubmitResult,
+} from '../schemas/practice-models';
+
+// A word of this sitting that was answered and graded, as it stands on the
+// shelf of practised words and in the summary.
+export type PractisedWord = {
+  readonly entryId: string;
+  readonly text: string;
+  readonly language: LanguageCode;
+  // The latest answer was right.
+  readonly correct: boolean;
+  // An answer in this sitting was wrong.
+  readonly missed: boolean;
+  readonly dueAt: Date | null;
+};
+
+// What a card is called for short: the word itself whichever way it was
+// asked, the term of a definition, the title of a text.
+const practisedText = (
+  card: Pick<PracticeItem, 'targetText' | 'prompt'>,
+  kind: CourseKind,
+): string => shelfText(kind === 'language' ? card.targetText : card.prompt);
+
+type Answered = {
+  readonly card: Pick<PracticeItem, 'entryId' | 'targetText' | 'prompt'>;
+  readonly kind: CourseKind;
+  readonly language: LanguageCode;
+  readonly result: ResolvedSubmitResult;
+};
+
+// The practised words after one more answer. An answer that could not be
+// graded leaves them as they are. A word answered again, in the after-round
+// or in its other direction, keeps its place, so it changes where it
+// stands.
+export const recordPractised = (
+  words: ReadonlyArray<PractisedWord>,
+  { card, kind, language, result }: Answered,
+): ReadonlyArray<PractisedWord> => {
+  if (!result.graded) {
+    return words;
+  }
+  const before = words.find((known) => known.entryId === card.entryId);
+  const word: PractisedWord = {
+    entryId: card.entryId,
+    text: practisedText(card, kind),
+    language,
+    correct: result.correct,
+    missed: !result.correct || before?.missed === true,
+    dueAt: result.schedule.dueAt,
+  };
+  return before === undefined
+    ? [...words, word]
+    : words.map((other) => (other === before ? word : other));
+};
+
+// How firmly a practised word stands: a word missed in this sitting does
+// not hold yet, whatever its next date.
+export const practisedHold = (word: PractisedWord, now: Date): Hold =>
+  word.missed ? 'shaky' : holdUntil(word.dueAt, now);

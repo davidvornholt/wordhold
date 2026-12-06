@@ -3,9 +3,8 @@ import { type ReactNode, useState } from 'react';
 import type { PrepareExamples } from '../../../shared/examples/example-model';
 import { useExampleWarmup } from '../../../shared/examples/use-example-warmup';
 import { countNoun } from '../../../shared/format/count';
+import { germanLabels } from '../../../shared/languages';
 import { CardRail } from '../../../shared/ui/card-rail';
-import { dealCard } from '../../../shared/ui/card-transition';
-import { practiceCardClass } from '../../../shared/ui/surface-styles';
 import type { SentenceItem, SentenceSession } from '../schemas/sentence-models';
 import {
   acceptSentence,
@@ -34,12 +33,19 @@ const promptOf = (item: SentenceItem): SentencePrompt | null => {
   };
 };
 
-const PreparingSentence = () => (
-  <div
-    aria-busy="true"
-    className={`flex min-h-48 animate-rise items-center justify-center px-6 py-8 ${practiceCardClass}`}
-  >
-    <p className="text-muted-foreground" role="status">
+// The card while its sentence is still being prepared: the instruction
+// stands already, and the note takes the place the sentence will take.
+const PreparingSentence = ({
+  targetLanguage,
+}: {
+  readonly targetLanguage: LanguageCode;
+}) => (
+  <div aria-busy="true" className="flex animate-appear flex-col">
+    <p className="eyebrow">Übersetze auf {germanLabels[targetLanguage]}</p>
+    <p
+      className="mt-2 font-display text-[1.625rem] text-muted-foreground sm:text-[2.25rem]"
+      role="status"
+    >
       Satz wird vorbereitet …
     </p>
   </div>
@@ -50,7 +56,8 @@ type SentenceRunnerProps = {
   readonly targetLanguage: LanguageCode;
   readonly prepareExamples: PrepareExamples;
   readonly check: CheckSentence;
-  readonly backControl: ReactNode;
+  // The way back from the summary, as the page's key where the flag says so.
+  readonly renderBackControl: (key: boolean) => ReactNode;
   readonly continueControl: ReactNode;
 };
 
@@ -76,15 +83,15 @@ const railProgress = (
   round: SentenceRound,
   roundSize: number,
   repeated: boolean,
-): string => {
-  if (repeated) {
-    return `${round.repeat.length} noch einmal`;
-  }
-  const processed = `${round.asked.length} von ${roundSize}`;
-  return round.repeat.length > 0
-    ? `${processed} · ${round.repeat.length} für die Nachrunde`
-    : processed;
-};
+): string =>
+  repeated
+    ? `${round.repeat.length} noch einmal`
+    : `${round.asked.length} von ${roundSize}`;
+
+const railDetail = (round: SentenceRound, repeated: boolean): string | null =>
+  !repeated && round.repeat.length > 0
+    ? `${round.repeat.length} für die Nachrunde`
+    : null;
 
 // The round's sentences are prepared one after the other while the learner
 // translates, as in card practice. A word whose example could not be
@@ -94,7 +101,7 @@ export const SentenceRunner = ({
   targetLanguage,
   prepareExamples,
   check,
-  backControl,
+  renderBackControl,
   continueControl,
 }: SentenceRunnerProps) => {
   const warmup = useExampleWarmup(session.items, prepareExamples);
@@ -111,7 +118,6 @@ export const SentenceRunner = ({
   if (next === null || active === undefined) {
     return (
       <SentenceSummary
-        backControl={backControl}
         continueControl={continueControl}
         counts={sentenceRoundCounts(round)}
         emptyReason={
@@ -119,44 +125,30 @@ export const SentenceRunner = ({
             ? 'Die Sätze kommen aus den Beispielen der Wörter, die du hier schon gelernt hast. Lerne zuerst ein paar Wörter.'
             : 'Zu den gelernten Wörtern ließ sich gerade kein Beispielsatz vorbereiten. Versuche es später noch einmal.'
         }
+        renderBackControl={renderBackControl}
       />
     );
   }
   const prompt = promptOf(active);
-  // dealCard can run a press's update after a later press has already moved
-  // the round on, so each update names the turn it was pressed on.
+  // Two presses in quick succession would finish two cards, so each update
+  // names the turn it was pressed on.
   const shown = { entryId: active.entryId, turn: round.turn };
   return (
     <>
       <CardRail
-        activeIndex={entryIds.indexOf(active.entryId)}
-        activeOutcome={round.judged}
         description={railDescription(round, items.length, next.repeated)}
+        detail={railDetail(round, next.repeated)}
         label={next.repeated ? 'Nachrunde' : null}
         progress={railProgress(round, items.length, next.repeated)}
-        ticks={entryIds.map((entryId) => round.outcomes.get(entryId) ?? null)}
       />
       {prompt === null ? (
-        <PreparingSentence />
+        <PreparingSentence targetLanguage={targetLanguage} />
       ) : (
         <SentenceCard
           check={check}
-          deck={
-            next.repeated
-              ? round.repeat.length - 1
-              : items.length - round.asked.length - 1
-          }
           key={`${prompt.entryId}-${round.turn}`}
-          onAccept={() =>
-            dealCard(() =>
-              setRound((current) => acceptSentence(current, shown)),
-            )
-          }
-          onNext={() =>
-            dealCard(() =>
-              setRound((current) => finishSentence(current, shown)),
-            )
-          }
+          onAccept={() => setRound((current) => acceptSentence(current, shown))}
+          onNext={() => setRound((current) => finishSentence(current, shown))}
           onOutcome={(outcome) =>
             setRound((current) =>
               judgeSentence(current, railOutcomeOf(outcome)),

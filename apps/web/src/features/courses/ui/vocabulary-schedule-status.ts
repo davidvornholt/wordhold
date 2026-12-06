@@ -5,12 +5,53 @@ import {
   formatLearningDateInline,
 } from '../../../shared/dates/learning-date';
 import { isRelationDirection } from '../../../shared/directions';
+import { type Hold, holdUntil } from '../../../shared/letters/hold';
 import type { VocabularyEntry } from '../schemas/course-units';
 
 export type VocabularyCard = VocabularyEntry['cards'][number];
 
 const isPracticed = (card: VocabularyCard): boolean =>
   card.introducedAt !== null && card.state !== 'new';
+
+// How a word stands in a list: its letters are outlines until it has been
+// learned in a direction, and it then stands as firmly as the direction
+// that comes back first, since a word is only held where every direction
+// is. A direction learned but never practised stands as loosely as one that
+// is due. Synonyms and antonyms are asked beside the word and are not it.
+export type EntryStanding = {
+  readonly hold: Hold;
+  readonly hollow: boolean;
+};
+
+const HOLD_ORDER = [
+  'shaky',
+  'settling',
+  'firm',
+  'held',
+] as const satisfies ReadonlyArray<Hold>;
+
+export const entryStanding = (
+  entry: VocabularyEntry,
+  enabledDirections: ReadonlyArray<AnswerDirection>,
+  now: Date,
+): EntryStanding => {
+  const learned = entry.cards.filter(
+    (card) =>
+      enabledDirections.includes(card.direction) &&
+      !isRelationDirection(card.direction) &&
+      card.introducedAt !== null,
+  );
+  if (learned.length === 0) {
+    return { hold: 'firm', hollow: true };
+  }
+  const holds = learned.map((card) =>
+    isPracticed(card) ? holdUntil(card.dueAt, now) : 'shaky',
+  );
+  return {
+    hold: HOLD_ORDER.find((hold) => holds.includes(hold)) ?? 'held',
+    hollow: false,
+  };
+};
 
 const dueSummary = (due: number, active: number): string => {
   if (due < active) {

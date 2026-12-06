@@ -23,7 +23,9 @@ test('selected practice reaches a unit sitting through the course page', async (
   await page.getByRole('button', { name: 'Unit 3 – Holidays' }).click();
   await expect(page.locator('body')).toHaveAttribute('data-fixture', 'unit');
   await expect(page.getByRole('heading', { name: 'Vokabeln' })).toBeVisible();
-  await expect(page.getByText('memory')).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'memory', exact: true }),
+  ).toBeVisible();
 
   const selectAll = page.getByRole('checkbox', { name: 'Alle auswählen' });
   await page.getByLabel('memory auswählen').check();
@@ -107,7 +109,7 @@ test('a selection offers learning what is open before practising what is learned
   await page.getByLabel('memory auswählen').check();
   await expect(
     page.getByRole('button', { name: studyActionPattern }),
-  ).toHaveText(['Auswahl kennenlernen', 'Auswahl üben']);
+  ).toHaveText(['Kennenlernen', 'Üben']);
   assertNoAccessibilityViolations(await scanWcag22AaViolations(page));
 
   await page.getByRole('button', { name: 'Weitere Aktionen' }).click();

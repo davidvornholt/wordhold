@@ -10,13 +10,14 @@ import { getCourse } from '../../../../../features/import/server-fns';
 import { useOwnerTimeZone } from '../../../../../shared/dates/owner-time-zone';
 import { isListCourse } from '../../../../../shared/directions';
 import { BackLink } from '../../../../../shared/ui/back-link';
+import { faultClass } from '../../../../../shared/ui/fault-styles';
+import { PageFloor } from '../../../../../shared/ui/page-floor';
 import { PageLayout } from '../../../../../shared/ui/page-layout';
-import { cardClass } from '../../../../../shared/ui/surface-styles';
+import { pageSummaryClass } from '../../../../../shared/ui/page-styles';
 import { wordLocation } from '../../../../../shared/vocabulary/book-name';
 import {
   PlaceDirectionPlan,
-  PlaceSentencePractice,
-  PlaceWordRelations,
+  PlaceExtraLinks,
   PlaceWords,
 } from '../../-place-screen';
 
@@ -51,7 +52,7 @@ const UnitScreen = () => {
   if (unit === undefined) {
     return (
       <PageLayout backControl={backControl} title={course.name}>
-        <p className={`${cardClass} font-medium`}>
+        <p className={faultClass}>
           Diese Einheit gehört nicht zu dieser Sprache.
         </p>
       </PageLayout>
@@ -61,12 +62,14 @@ const UnitScreen = () => {
   const place = { bookId: unit.bookId, unitId: unit.id };
   return (
     <PageLayout backControl={backControl} title={unit.name}>
-      <p className="text-muted-foreground text-sm">
+      <p className={pageSummaryClass}>
         {book === undefined
           ? progressSummary(unit, timeZone)
           : `${book.name} · ${progressSummary(unit, timeZone)}`}
       </p>
-      {unit.directions.length === 0 ? null : (
+      {unit.directions.length === 0 ? (
+        <PageFloor />
+      ) : (
         <PlaceDirectionPlan
           courseId={course.id}
           place={place}
@@ -74,13 +77,7 @@ const UnitScreen = () => {
           subject={course}
         />
       )}
-      <PlaceSentencePractice
-        courseId={course.id}
-        place={place}
-        progress={unit}
-        subject={course}
-      />
-      <PlaceWordRelations
+      <PlaceExtraLinks
         courseId={course.id}
         place={place}
         progress={unit}

@@ -1,22 +1,19 @@
-import {
-  ArrowDownIcon,
-  CopyIcon,
-  type LucideIcon,
-  SparklesIcon,
-  TriangleAlertIcon,
-} from 'lucide-react';
 import { type RefObject, useId, useRef } from 'react';
 import { countNoun } from '../../../shared/format/count';
 import { Button } from '../../../shared/ui/button';
+import { faultClass } from '../../../shared/ui/fault-styles';
 import { focusRing } from '../../../shared/ui/field-styles';
 import { isUncertain } from './draft-rows';
 import { indexesWhere } from './flag-indexes';
+import { checklistClass, flagJumpListClass } from './ledger-grid';
 import { type LedgerField, ledgerFieldAttribute } from './ledger-keyboard';
+import { LedgerMark } from './ledger-mark';
 import type { BulkExamples } from './use-bulk-examples';
 import type { DraftForm } from './use-draft-form';
 
 type FlagJumpProps = {
-  readonly icon: LucideIcon;
+  // The sign the flagged rows carry in their notes.
+  readonly sign: string;
   readonly label: string;
   readonly formRef: RefObject<HTMLFormElement | null>;
   readonly rows: ReadonlyArray<{ readonly rowId: string }>;
@@ -28,7 +25,7 @@ type FlagJumpProps = {
 // Each press moves to the next flagged row and puts the cursor in its field,
 // starting over after the last, so a long page is checked flag by flag.
 export const FlagJump = ({
-  icon: Icon,
+  sign,
   label,
   formRef,
   rows,
@@ -54,14 +51,25 @@ export const FlagJump = ({
   };
   return (
     <button
-      className={`inline-flex min-h-11 items-center gap-2 border border-warning-foreground/30 bg-warning px-3 text-sm text-warning-foreground shadow-[inset_3px_0_0_var(--color-warning-foreground)] hover:border-warning-foreground/60 ${focusRing}`}
+      className={`group/jump inline-flex min-h-11 items-center gap-2.5 font-[650] ${focusRing}`}
       onClick={jump}
       type="button"
     >
-      <Icon aria-hidden={true} className="size-4" />
-      <span className="font-medium">{label}</span>
+      <LedgerMark sign={sign} />
+      <span className="underline decoration-2 underline-offset-4 group-hover/jump:decoration-4">
+        {label}
+      </span>
       <span className="sr-only"> – zum nächsten springen</span>
-      <ArrowDownIcon aria-hidden={true} className="size-4 opacity-70" />
+      <svg
+        aria-hidden="true"
+        className="shrink-0"
+        fill="none"
+        height="16"
+        viewBox="0 0 14 16"
+        width="14"
+      >
+        <path d="M7 1v13M2 9l5 5 5-5" stroke="currentColor" strokeWidth="2.4" />
+      </svg>
     </button>
   );
 };
@@ -87,10 +95,10 @@ const BulkExamplesItem = ({
   const statusRef = useRef<HTMLParagraphElement>(null);
   const status = bulkStatus(bulk);
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+    <div className="flex min-h-11 flex-wrap items-center gap-x-5">
       <p
         aria-live="polite"
-        className={`text-muted-foreground outline-none ${status === '' ? 'sr-only' : ''}`}
+        className={`outline-none ${status === '' ? 'sr-only' : ''}`}
         ref={statusRef}
         tabIndex={-1}
       >
@@ -102,21 +110,19 @@ const BulkExamplesItem = ({
             {countNoun(bulk.missing, 'Eintrag', 'Einträge')} ohne Beispielsatz
           </span>
           <Button
-            className="px-3"
             disabled={disabled}
             onClick={() => {
               statusRef.current?.focus();
               bulk.generateAll();
             }}
-            variant="outline"
+            variant="quiet"
           >
-            <SparklesIcon aria-hidden={true} className="size-4" />
             Beispielsätze erzeugen
           </Button>
         </>
       )}
       {bulk.failed === 0 ? null : (
-        <p className="text-destructive" role="alert">
+        <p className={faultClass} role="alert">
           {countNoun(bulk.failed, 'Satz konnte', 'Sätze konnten')} nicht erzeugt
           werden. Versuche es noch einmal oder erzeuge sie einzeln.
         </p>
@@ -156,21 +162,21 @@ export const ReviewChecklist = ({
   }
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
+    <section aria-labelledby={headingId} className={checklistClass}>
       <h2 className="eyebrow" id={headingId}>
         Vor dem Import
       </h2>
       {uncertain.length === 0 && duplicates.length === 0 ? null : (
-        <ul className="flex flex-wrap gap-2">
+        <ul className={flagJumpListClass}>
           {uncertain.length === 0 ? null : (
             <li>
               <FlagJump
                 field={() => 'target'}
                 flagged={uncertain}
                 formRef={form.formRef}
-                icon={TriangleAlertIcon}
                 label={`${uncertain.length} unsicher gelesen`}
                 rows={rows}
+                sign="!"
               />
             </li>
           )}
@@ -180,9 +186,9 @@ export const ReviewChecklist = ({
                 field={() => 'target'}
                 flagged={duplicates}
                 formRef={form.formRef}
-                icon={CopyIcon}
                 label={`${duplicates.length} schon vorhanden`}
                 rows={rows}
+                sign="="
               />
             </li>
           )}

@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { cardClass } from '../../../shared/ui/surface-styles';
 
 type PlaceVocabularyEmptyProps = {
   readonly place: 'book' | 'unit';
@@ -14,13 +13,13 @@ export const PlaceVocabularyEmpty = ({
   importAction,
   addAction,
 }: PlaceVocabularyEmptyProps) => (
-  <div className={`${cardClass} flex flex-col items-start gap-4`}>
-    <p className="hyphens-auto text-sm">
+  <div className="flex flex-col items-start gap-4">
+    <p className="max-w-[44em] hyphens-auto text-muted-foreground">
       Fotografiere eine Vokabelseite und ordne die erkannten Vokabeln beim
       Prüfen {place === 'book' ? 'diesem Buch' : 'dieser Einheit'} zu. Einzelne
       Vokabeln trägst du direkt hier ein.
     </p>
-    <div className="flex flex-wrap items-center gap-4">
+    <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
       {importAction}
       {addAction}
     </div>

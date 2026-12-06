@@ -1,6 +1,5 @@
-import type { ChangeEventHandler, ReactNode, SubmitEventHandler } from 'react';
-import { countNoun } from '../../../shared/format/count';
-import { Button } from '../../../shared/ui/button';
+import { type ReactNode, type SubmitEventHandler, useRef } from 'react';
+import { faultClass } from '../../../shared/ui/fault-styles';
 import { PageLayout } from '../../../shared/ui/page-layout';
 import {
   hasStoredUpload,
@@ -8,6 +7,7 @@ import {
   photoLockNote,
   type QueuedPage,
 } from '../services/upload-queue';
+import { CaptureActions } from './capture-actions';
 import { CaptureUploadQueue } from './capture-upload-queue';
 import { useDroppedImages } from './use-dropped-images';
 import { usePastedImages } from './use-pasted-images';
@@ -30,15 +30,11 @@ type CaptureScreenProps = {
   readonly reviewAction: ReactNode;
 };
 
-const fileSelectionHandler =
-  (
-    onFilesSelected: CaptureScreenProps['onFilesSelected'],
-  ): ChangeEventHandler<HTMLInputElement> =>
-  (event) => {
-    onFilesSelected(Array.from(event.currentTarget.files ?? []));
-    event.currentTarget.value = '';
-  };
+const bodyText = 'max-w-[44em] text-muted-foreground sm:text-[1.0625rem]';
 
+// From a photographed page to a batch that can be checked: the photos are
+// chosen, taken, dropped or pasted, stand on a shelf as sheets while they
+// are read, and the one key always names the next step.
 export const CaptureScreen = ({
   backControl,
   courseName,
@@ -59,6 +55,7 @@ export const CaptureScreen = ({
     !(busy || batchLocked) && pages.length < maximumUploadBatchSize;
   usePastedImages(onFilesSelected, acceptsPhotos);
   const dragging = useDroppedImages(onFilesSelected, acceptsPhotos);
+  const filesRef = useRef<HTMLInputElement>(null);
   return (
     <PageLayout
       backControl={backControl}
@@ -68,100 +65,62 @@ export const CaptureScreen = ({
           : `${courseName}: Seiten erfassen`
       }
     >
-      {notes ? (
-        <p className="text-muted-foreground text-sm">
-          Fotografiere eine Seite deiner Notizen, wähle bis zu zehn vorhandene
-          Fotos, ziehe sie hierher oder füge ein Bild aus der Zwischenablage ein
-          (Strg+V). Wordhold liest jeden Begriff mit seiner Erklärung, auch von
-          einem quer fotografierten Blatt. Danach prüfst du die erkannten
-          Begriffe.
-        </p>
-      ) : (
-        <p className="text-muted-foreground text-sm">
-          Fotografiere eine Vokabelseite, wähle bis zu zehn vorhandene Fotos,
-          ziehe sie hierher oder füge ein Bild aus der Zwischenablage ein
-          (Strg+V). Wordhold speichert und liest jede Seite einzeln. Danach
-          prüfst du die erkannten Einträge.
-        </p>
-      )}
+      <p className={bodyText}>
+        {notes
+          ? 'Bis zu zehn Fotos deiner Notizen. Wordhold liest jeden Begriff mit seiner Erklärung, auch von einem quer fotografierten Blatt. Danach prüfst du die erkannten Begriffe.'
+          : 'Bis zu zehn Fotos von Vokabelseiten. Wordhold speichert und liest jede Seite einzeln. Danach prüfst du die erkannten Einträge.'}
+      </p>
       <form
         aria-busy={busy}
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-5"
         onSubmit={onSubmit}
       >
-        <fieldset
-          className="grid gap-3 sm:grid-cols-2"
-          disabled={!acceptsPhotos}
-        >
-          <legend className="sr-only">Fotos hinzufügen</legend>
-          <label
-            className={`flex flex-col gap-2 border p-4 text-sm ${
-              dragging ? 'border-primary bg-accent' : 'border-input bg-card'
-            }`}
-          >
-            <span className="font-display text-lg">Fotos auswählen</span>
-            <span className="text-muted-foreground">
-              {dragging
-                ? 'Loslassen, um die Fotos hinzuzufügen'
-                : 'Mehrere JPEG-, PNG- oder WebP-Dateien'}
-            </span>
-            <input
-              accept="image/jpeg, image/png, image/webp"
-              className="peer sr-only"
-              multiple={true}
-              onChange={fileSelectionHandler(onFilesSelected)}
-              type="file"
-            />
-            <span className="mt-auto inline-flex min-h-11 items-center justify-center border border-input bg-background px-4 py-2 text-center peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-focus-visible:outline-offset-2 peer-disabled:opacity-50">
-              Dateien auswählen
-            </span>
-          </label>
-          <label className="flex flex-col gap-2 border border-input bg-card p-4 text-sm">
-            <span className="font-display text-lg">Foto aufnehmen</span>
-            <span className="text-muted-foreground">
-              Öffnet die rückseitige Kamera für eine Seite
-            </span>
-            <input
-              accept="image/jpeg, image/png, image/webp"
-              capture="environment"
-              className="peer sr-only"
-              onChange={fileSelectionHandler(onFilesSelected)}
-              type="file"
-            />
-            <span className="mt-auto inline-flex min-h-11 items-center justify-center border border-input bg-background px-4 py-2 text-center peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-focus-visible:outline-offset-2 peer-disabled:opacity-50">
-              Kamera öffnen
-            </span>
-          </label>
-        </fieldset>
+        <div className="flex flex-col gap-1.5 empty:hidden">
+          <CaptureActions
+            acceptsPhotos={acceptsPhotos}
+            busy={busy}
+            filesRef={filesRef}
+            onFilesSelected={onFilesSelected}
+            reviewAction={reviewAction}
+            waiting={pages.filter((page) => page.stage === 'waiting').length}
+          />
+          {acceptsPhotos ? (
+            <p className="text-muted-foreground text-sm">
+              Mehrere JPEG-, PNG- oder WebP-Dateien
+              <span className="pointer-fine:inline hidden">
+                , auch hierher gezogen oder mit Strg + V eingefügt
+              </span>
+            </p>
+          ) : null}
+        </div>
         {lockNote === null ? null : (
-          <p className="text-muted-foreground text-sm" role="status">
+          <p
+            className={`max-w-[44em] sm:text-[1.0625rem] ${
+              pages.some((page) => page.stage === 'failed')
+                ? ''
+                : 'text-muted-foreground'
+            }`}
+            role="status"
+          >
             {lockNote}
           </p>
         )}
-        <CaptureUploadQueue
-          busy={busy}
-          onRemove={onRemove}
-          onRetry={onRetry}
-          pages={pages}
-        />
-        {reviewAction}
-        {pages.some((page) => page.stage === 'waiting') ? (
-          <Button disabled={busy} type="submit">
-            {busy
-              ? 'Seiten werden verarbeitet …'
-              : `${countNoun(
-                  pages.filter((page) => page.stage === 'waiting').length,
-                  'Seite',
-                  'Seiten',
-                )} hochladen und auslesen`}
-          </Button>
-        ) : null}
+        {error === null ? null : (
+          <p className={faultClass} role="alert">
+            {error}
+          </p>
+        )}
+        <div className="pt-3">
+          <CaptureUploadQueue
+            busy={busy}
+            dragging={dragging}
+            onPick={acceptsPhotos ? () => filesRef.current?.click() : null}
+            onRemove={onRemove}
+            onRetry={onRetry}
+            pages={pages}
+          />
+        </div>
       </form>
-      {error === null ? null : (
-        <p className="text-destructive text-sm" role="alert">
-          {error}
-        </p>
-      )}
     </PageLayout>
   );
 };

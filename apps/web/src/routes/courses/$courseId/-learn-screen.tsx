@@ -89,6 +89,7 @@ const LearnDoneControls = ({
       <PlacePageLink
         courseId={courseId}
         filter={undefined}
+        enter={true}
         selection={null}
         variant="primary"
       >
@@ -98,6 +99,7 @@ const LearnDoneControls = ({
   }
   return (
     <ActionLink
+      enter={true}
       params={{ courseId }}
       search={placeSearch(selection)}
       to="/courses/$courseId/study"
@@ -155,9 +157,9 @@ export const LearnScreen = ({
         renderStartAction={(option, rememberDirection) =>
           option.value === 'both' ? null : (
             <PlaceLearnLink
-              className="w-fit"
               courseId={course.id}
               direction={option.value}
+              enter={true}
               onClick={rememberDirection}
               selection={selection}
             >

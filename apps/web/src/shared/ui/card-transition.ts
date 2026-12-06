@@ -45,11 +45,6 @@ const moveCard = (motion: CardMotion, update: () => void): void => {
   transition.finished.then(settle, settle);
 };
 
-// Moves a practice or learning round on to its next card by dealing the
-// answered one away.
-export const dealCard = (update: () => void): void =>
-  moveCard({ attribute: 'data-dealing', before: '', after: '' }, update);
-
 // Files a typed entry: the card it was written on closes up into the newest
 // row of the list below it, and a blank card takes its place. The card
 // carries the shared name before the update and the row after it.

@@ -5,7 +5,8 @@ import { formatShortDate } from '../../../shared/dates/zoned-format';
 import { countNoun } from '../../../shared/format/count';
 import { Button } from '../../../shared/ui/button';
 import { ConfirmDialog } from '../../../shared/ui/confirm-dialog';
-import { ProgressMeter } from '../../../shared/ui/progress-meter';
+import { faultClass } from '../../../shared/ui/fault-styles';
+import { StackFigure } from './stack-figure';
 
 type PendingImportSession = {
   readonly id: string;
@@ -92,19 +93,20 @@ export const PendingImportSessions = ({
 
   return (
     <section className="flex flex-col gap-4" data-testid="open-imports">
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-wrap items-baseline gap-x-1.5">
         <h2
-          className="font-display text-xl focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+          className="font-[650] focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-offset-3"
           ref={headingRef}
           tabIndex={-1}
         >
           Offene Importe
         </h2>
-        <p className="text-muted-foreground text-sm">
-          Jeder Stapel bleibt erhalten, bis alle Seiten geprüft sind.
+        <p className="text-muted-foreground">
+          <span aria-hidden="true">· </span>bleiben erhalten, bis alle Seiten
+          geprüft sind
         </p>
       </div>
-      <ul className="grid gap-5 sm:grid-cols-2">
+      <ul className="grid gap-x-10 gap-y-7 sm:grid-cols-2 xl:grid-cols-3">
         {sessions.map((session) => {
           const label = `${session.courseName}, ${countNoun(
             session.pageCount,
@@ -112,52 +114,46 @@ export const PendingImportSessions = ({
             'Seiten',
           )}, ${formatShortDate(session.capturedAt, timeZone)}`;
           return (
-            <li className="relative mt-2 ml-2" key={session.id}>
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-2 -left-2 size-full border border-border bg-background"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-1 -left-1 size-full border border-border bg-card"
-              />
-              <div className="relative flex flex-col gap-3 border border-border bg-card p-4">
-                <div>
-                  <h3 className="font-display text-lg">{session.courseName}</h3>
-                  <p className="text-muted-foreground text-sm">
-                    {countNoun(session.pageCount, 'Seite', 'Seiten')} ·{' '}
-                    {formatShortDate(session.capturedAt, timeZone)}
-                  </p>
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <p className="text-sm">{progressLabel(session)}</p>
-                  <ProgressMeter
-                    accessibleName={`${session.verifiedCount} von ${session.pageCount} Seiten geprüft`}
+            <li className="flex min-w-0 flex-col" key={session.id}>
+              <div className="flex flex-wrap items-baseline gap-x-2.5">
+                <h3 className="font-display text-[1.1875rem] sm:text-[1.3125rem]">
+                  {session.courseName}
+                </h3>
+                <p className="text-muted-foreground">
+                  {countNoun(session.pageCount, 'Seite', 'Seiten')} ·{' '}
+                  {formatShortDate(session.capturedAt, timeZone)}
+                </p>
+              </div>
+              <p className="mt-1 flex items-center gap-2.5">
+                {session.isComplete ? (
+                  <StackFigure
+                    current={false}
+                    done={session.verifiedCount}
                     total={session.pageCount}
-                    value={session.verifiedCount}
                   />
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  {renderSessionAction(session, label)}
-                  <Button
-                    aria-label={`Stapel löschen: ${label}`}
-                    disabled={discardingId !== null}
-                    onClick={() => {
-                      setError(null);
-                      setConfirmingId(session.id);
-                    }}
-                    variant="quiet-muted"
-                  >
-                    Stapel löschen
-                  </Button>
-                </div>
+                ) : null}
+                {progressLabel(session)}
+              </p>
+              <div className="flex flex-wrap items-center gap-x-6">
+                {renderSessionAction(session, label)}
+                <Button
+                  aria-label={`Stapel löschen: ${label}`}
+                  disabled={discardingId !== null}
+                  onClick={() => {
+                    setError(null);
+                    setConfirmingId(session.id);
+                  }}
+                  variant="quiet-muted"
+                >
+                  Stapel löschen
+                </Button>
               </div>
             </li>
           );
         })}
       </ul>
       {error === null ? null : (
-        <p className="text-destructive text-sm" role="alert">
+        <p className={faultClass} role="alert">
           {error}
         </p>
       )}

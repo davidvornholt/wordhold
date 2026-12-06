@@ -72,29 +72,24 @@ const emptyReading: NotesReading = {
 };
 
 export const TermReviewFixture = ({ empty }: { readonly empty: boolean }) => (
-  <main className="verification-screen">
-    <div className="verification-header">
-      {fixtureBackControl('Seitenstapel', 'import-session')}
-      <h1 className="font-display font-semibold text-2xl">
-        {subjectName}: Notizen überprüfen
-      </h1>
-    </div>
-    <TermVerificationWorkbench
-      batchIsLastPage={false}
-      batchSession={null}
-      busy={false}
-      courseId="00000000-0000-0000-0000-000000000006"
-      existingTerms={existingTerms}
-      onRetryReading={() => undefined}
-      onSubmit={(terms) => {
-        saveSubmittedTerms(terms);
-        navigateToFixture('terms-course');
-      }}
-      pageImageSource={photographedNotes}
-      reading={empty ? emptyReading : reading}
-      readingRevision={0}
-      retrying={false}
-      verified={false}
-    />
-  </main>
+  <TermVerificationWorkbench
+    backControl={fixtureBackControl('Seitenstapel', 'import-session')}
+    batchIsLastPage={false}
+    batchSession={null}
+    busy={false}
+    courseId="00000000-0000-0000-0000-000000000006"
+    courseName={subjectName}
+    error={null}
+    existingTerms={existingTerms}
+    onRetryReading={() => undefined}
+    onSubmit={(terms) => {
+      saveSubmittedTerms(terms);
+      navigateToFixture('terms-course');
+    }}
+    pageImageSource={photographedNotes}
+    reading={empty ? emptyReading : reading}
+    readingRevision={0}
+    retrying={false}
+    verified={false}
+  />
 );

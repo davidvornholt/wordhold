@@ -33,10 +33,10 @@ export const OtherWordingNotice = ({
   return (
     <div
       aria-live="polite"
-      className="flex animate-ink flex-col gap-1 text-sm"
+      className="flex max-w-[44em] animate-appear flex-col gap-1"
       role="status"
     >
-      <p className="font-medium">
+      <p className="font-[650]">
         {courseEntry === null
           ? 'Auch richtig, aber hier ist ein anderes Wort aus dem Buch gesucht.'
           : 'Auch richtig, aber hier ist ein anderes Wort gesucht.'}

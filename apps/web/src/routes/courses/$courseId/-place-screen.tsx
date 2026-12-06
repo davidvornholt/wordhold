@@ -1,5 +1,4 @@
 import type { AnswerDirection } from '@wordhold/db/schema/directions';
-import { useId } from 'react';
 import type {
   CourseOutline,
   VocabularyEntry,
@@ -7,6 +6,7 @@ import type {
 } from '../../../features/courses/schemas/course-units';
 import type { VocabularyFilter } from '../../../features/courses/schemas/vocabulary-search';
 import { DirectionPlan } from '../../../features/courses/ui/direction-plan';
+import { PlaceExtras } from '../../../features/courses/ui/place-extras';
 import { PlaceVocabulary } from '../../../features/courses/ui/place-vocabulary';
 import type { WordPlace } from '../../../features/courses/ui/word-places';
 import {
@@ -20,6 +20,7 @@ import { readyCardsInNextSection } from '../../../shared/practice/session-policy
 import { itemsInNextSection } from '../../../shared/session/section-policy';
 import type { PlaceSelectionData } from '../../../shared/session/vocabulary-selection';
 import { ActionLink } from '../../../shared/ui/action-link';
+import { KeyLabel } from '../../../shared/ui/key-label';
 import { PlaceLearnLink, placeSearch } from './-course-place';
 import {
   type EntryCourse,
@@ -34,57 +35,69 @@ import { SelectionActions } from './-selection-actions';
 const placeSelection = ({ bookId, unitId }: WordPlace): PlaceSelectionData =>
   unitId === null ? { bookId } : { unitId };
 
-type PlaceDirectionPlanProps = {
+type PlaceProgressProps = {
   readonly courseId: string;
   readonly place: WordPlace;
   readonly progress: WordProgress;
   readonly subject: CourseSubject;
 };
 
+// The page's key is labelled without its direction, which stands beside
+// it and stays part of its name.
 export const PlaceDirectionPlan = ({
   courseId,
   place,
   progress,
   subject,
-}: PlaceDirectionPlanProps) => {
+}: PlaceProgressProps) => {
   const selection = placeSelection(place);
   const nouns = courseNouns(subject);
   return (
     <DirectionPlan
       progress={progress}
-      renderLearnAction={(direction, variant) => (
-        <PlaceLearnLink
-          className="w-full sm:w-fit"
-          courseId={courseId}
-          direction={direction.direction}
-          selection={selection}
-          variant={variant}
-        >
-          {`${countNoun(
-            itemsInNextSection(direction.unintroduced),
-            nouns.singular,
-            nouns.plural,
-          )} kennenlernen${
-            variant === 'primary'
-              ? ` · ${directionLabel(direction.direction, subject)}`
-              : ''
-          }`}
-        </PlaceLearnLink>
-      )}
+      renderLearnAction={(direction, variant) => {
+        const label = `${countNoun(
+          itemsInNextSection(direction.unintroduced),
+          nouns.singular,
+          nouns.plural,
+        )} kennenlernen`;
+        return (
+          <PlaceLearnLink
+            courseId={courseId}
+            direction={direction.direction}
+            enter={variant === 'primary'}
+            selection={selection}
+            variant={variant}
+          >
+            {variant === 'primary' ? (
+              <KeyLabel
+                beside={` · ${directionLabel(direction.direction, subject)}`}
+              >
+                {label}
+              </KeyLabel>
+            ) : (
+              label
+            )}
+          </PlaceLearnLink>
+        );
+      }}
       renderScheduledAction={(direction, variant) => (
         <ActionLink
-          className="w-full sm:w-fit"
+          enter={variant === 'primary'}
           params={{ courseId }}
           search={{ direction: direction.direction, ...placeSearch(selection) }}
           to="/courses/$courseId/practice"
           variant={variant}
         >
-          {countNoun(
-            readyCardsInNextSection(direction.due, direction.firstReviews),
-            'Karte',
-            'Karten',
-          )}{' '}
-          üben · {directionLabel(direction.direction, subject)}
+          <KeyLabel
+            beside={` · ${directionLabel(direction.direction, subject)}`}
+          >
+            {`${countNoun(
+              readyCardsInNextSection(direction.due, direction.firstReviews),
+              'Karte',
+              'Karten',
+            )} üben`}
+          </KeyLabel>
         </ActionLink>
       )}
       subject={subject}
@@ -92,79 +105,47 @@ export const PlaceDirectionPlan = ({
   );
 };
 
-// Extra practice with the words already met: it opens once any word here is
-// introduced, in either direction, and leaves the schedule untouched.
-export const PlaceSentencePractice = ({
+// Sentence practice opens once any word here is introduced, in either
+// direction. The lists of synonyms and antonyms are reviewed on a screen of
+// their own, a book or unit at a time.
+export const PlaceExtraLinks = ({
   courseId,
   place,
   progress,
   subject,
-}: PlaceDirectionPlanProps) => {
-  const headingId = useId();
-  if (
-    subject.kind !== 'language' ||
-    !progress.directions.some((direction) => direction.introduced > 0)
-  ) {
+}: PlaceProgressProps) => {
+  if (subject.kind !== 'language') {
     return null;
   }
+  const search = placeSearch(placeSelection(place));
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <h2 className="font-display text-xl" id={headingId}>
-          Satzübung
-        </h2>
-        <p className="text-muted-foreground text-sm">
-          Übersetze Beispielsätze zu Wörtern, die du schon kennengelernt hast,
-          auf {germanLabels[subject.targetLanguage]}. Die KI prüft deine
-          Übersetzung; Lernstand und Termine bleiben unverändert.
-        </p>
-      </div>
-      <ActionLink
-        className="w-full sm:w-fit"
-        params={{ courseId }}
-        search={placeSearch(placeSelection(place))}
-        to="/courses/$courseId/sentences"
-        variant="outline"
-      >
-        Sätze übersetzen
-      </ActionLink>
-    </section>
-  );
-};
-
-// Synonyms and antonyms are learned for a test alongside the words. Their
-// lists are reviewed on a screen of their own, a book or unit at a time.
-export const PlaceWordRelations = ({
-  courseId,
-  place,
-  progress,
-  subject,
-}: PlaceDirectionPlanProps) => {
-  const headingId = useId();
-  if (subject.kind !== 'language' || progress.entries === 0) {
-    return null;
-  }
-  return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <h2 className="font-display text-xl" id={headingId}>
-          Synonyme und Gegenteile
-        </h2>
-        <p className="text-muted-foreground text-sm">
-          Trage ein, welche Synonyme und Gegenteile du zu den Wörtern lernen
-          sollst, oder lass dir fehlende vorschlagen.
-        </p>
-      </div>
-      <ActionLink
-        className="w-full sm:w-fit"
-        params={{ courseId }}
-        search={placeSearch(placeSelection(place))}
-        to="/courses/$courseId/relations"
-        variant="outline"
-      >
-        Synonyme und Gegenteile bearbeiten
-      </ActionLink>
-    </section>
+    <PlaceExtras
+      languageLabel={germanLabels[subject.targetLanguage]}
+      relationsAction={
+        progress.entries === 0 ? null : (
+          <ActionLink
+            params={{ courseId }}
+            search={search}
+            to="/courses/$courseId/relations"
+            variant="quiet"
+          >
+            Synonyme und Gegenteile bearbeiten
+          </ActionLink>
+        )
+      }
+      sentenceAction={
+        progress.directions.some((direction) => direction.introduced > 0) ? (
+          <ActionLink
+            params={{ courseId }}
+            search={search}
+            to="/courses/$courseId/sentences"
+            variant="quiet"
+          >
+            Sätze übersetzen
+          </ActionLink>
+        ) : null
+      }
+    />
   );
 };
 
@@ -205,7 +186,11 @@ export const PlaceWords = ({
         />
       }
       importAction={
-        <ActionLink params={{ courseId }} to="/courses/$courseId/import">
+        <ActionLink
+          enter={true}
+          params={{ courseId }}
+          to="/courses/$courseId/import"
+        >
           Seite fotografieren
         </ActionLink>
       }

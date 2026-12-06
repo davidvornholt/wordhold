@@ -1,11 +1,17 @@
 import { maximumEntryTextLength } from '@wordhold/ai/extraction/schema';
-import { CopyIcon, TriangleAlertIcon, XIcon } from 'lucide-react';
+import { XIcon } from 'lucide-react';
 import { useId } from 'react';
 import { Button } from '../../../shared/ui/button';
-import { ledgerFieldClass } from '../../../shared/ui/field-styles';
 import { isUncertain } from './draft-rows';
-import { termLedgerGrid } from './ledger-grid';
+import { ledgerLineClass, ledgerStruckClass } from './ledger-field-styles';
+import {
+  ledgerLeftColumn,
+  ledgerNoteSpan,
+  ledgerRightColumn,
+  termLedgerGrid,
+} from './ledger-grid';
 import { ledgerField } from './ledger-keyboard';
+import { RowNote, RowNumber } from './ledger-mark';
 import type { TermDraft, TermRepeat, TermRow } from './term-draft-rows';
 
 const repeatNote = (
@@ -14,7 +20,7 @@ const repeatNote = (
   if (repeat.verdict === 'exact') {
     return (
       <>
-        <span className="font-medium">
+        <span className="font-[650]">
           {repeat.onPage
             ? 'Schon weiter oben auf dieser Seite.'
             : 'Schon im Fach.'}
@@ -25,7 +31,7 @@ const repeatNote = (
   }
   return (
     <>
-      <span className="font-medium">
+      <span className="font-[650]">
         {repeat.onPage
           ? `Weiter oben steht „${repeat.term}“.`
           : `Im Fach steht schon „${repeat.term}“.`}
@@ -45,26 +51,21 @@ type TermRowFlagsProps = {
 // concerns.
 const TermRowFlags = ({ id, uncertain, repeat }: TermRowFlagsProps) => (
   <div
-    className="col-[2/-1] flex flex-col gap-2 pb-3 text-sm text-warning-foreground"
+    className={`${ledgerNoteSpan} flex flex-col gap-2 pt-2.5 text-sm`}
     id={id}
   >
     {uncertain ? (
-      <p className="flex items-start gap-2">
-        <TriangleAlertIcon
-          aria-hidden={true}
-          className="mt-0.5 size-4 shrink-0"
-        />
-        <span>
-          <span className="font-medium">Unsicher gelesen.</span> Vergleiche den
+      <RowNote sign="!">
+        <p>
+          <span className="font-[650]">Unsicher gelesen.</span> Vergleiche den
           Begriff mit dem Foto.
-        </span>
-      </p>
+        </p>
+      </RowNote>
     ) : null}
     {repeat.verdict === 'none' ? null : (
-      <p className="flex items-start gap-2">
-        <CopyIcon aria-hidden={true} className="mt-0.5 size-4 shrink-0" />
-        <span>{repeatNote(repeat)}</span>
-      </p>
+      <RowNote sign="=">
+        <p>{repeatNote(repeat)}</p>
+      </RowNote>
     )}
   </div>
 );
@@ -84,8 +85,9 @@ type TermRowProps = {
 };
 
 // One line of the notes: the term on the left, its definition on the right,
-// where it can wrap over several lines. Rows the reading was unsure about,
-// or that the subject already has, carry a warning edge.
+// where it can wrap over several lines. A row the reading was unsure about,
+// or that the subject already has, carries its number in a solid block and
+// says why underneath.
 export const TermLedgerRow = ({
   row,
   termNumber,
@@ -98,9 +100,8 @@ export const TermLedgerRow = ({
 }: TermRowProps) => {
   const uncertain = isUncertain(row);
   const flagged = uncertain || repeat.verdict !== 'none';
-  const tone = flagged
-    ? 'bg-warning/40 shadow-[inset_4px_0_0_var(--color-warning-foreground)]'
-    : 'focus-within:bg-accent/20';
+  // A term the subject already has is left out.
+  const struck = repeat.verdict === 'exact' ? ledgerStruckClass : '';
   const termMissing = incomplete && row.term.trim() === '';
   const definitionMissing = incomplete && row.definition.trim() === '';
   // The notes under the row describe its fields, so a screen reader names
@@ -114,14 +115,17 @@ export const TermLedgerRow = ({
 
   return (
     <li
-      className={`${termLedgerGrid} group border-border border-b transition-colors ${tone} ${added ? 'animate-rise' : ''}`}
+      className={`${termLedgerGrid} group pb-5 ${added ? 'animate-appear' : ''}`}
       data-row-id={row.rowId}
     >
-      <span className="pt-3.5 pr-2 text-right font-display text-muted-foreground tabular-nums">
-        <span className="sr-only">Begriff </span>
-        {termNumber}
-      </span>
-      <div className="col-start-2 row-start-1 flex min-w-0 flex-col pt-1 pb-2 sm:pr-4">
+      <div className="col-start-1 row-start-1 flex justify-end pe-1 sm:pe-2">
+        <RowNumber
+          flagged={flagged || incomplete}
+          noun="Begriff"
+          number={termNumber}
+        />
+      </div>
+      <div className={`${ledgerLeftColumn} row-start-1`}>
         <input
           {...ledgerField('target')}
           aria-describedby={
@@ -129,7 +133,7 @@ export const TermLedgerRow = ({
           }
           aria-invalid={termMissing}
           aria-label="Begriff"
-          className={`${ledgerFieldClass} font-medium`}
+          className={`${ledgerLineClass} font-[650] ${struck}`}
           disabled={disabled}
           maxLength={maximumEntryTextLength}
           onChange={(event) => onChange({ term: event.target.value })}
@@ -137,13 +141,15 @@ export const TermLedgerRow = ({
           value={row.term}
         />
       </div>
-      <div className="col-start-2 row-start-2 flex min-w-0 flex-col pb-2 sm:col-start-3 sm:row-start-1 sm:border-primary/30 sm:border-l sm:pt-1 sm:pl-4">
+      <div
+        className={`${ledgerRightColumn} row-start-2 mt-1.5 sm:row-start-1 sm:mt-0`}
+      >
         <textarea
           {...ledgerField('native')}
           aria-describedby={definitionMissing ? missingId : undefined}
           aria-invalid={definitionMissing}
           aria-label="Erklärung"
-          className={`${ledgerFieldClass} field-sizing-content resize-none`}
+          className={`${ledgerLineClass} field-sizing-content block resize-none leading-6 ${struck}`}
           disabled={disabled}
           maxLength={maximumEntryTextLength}
           onChange={(event) => onChange({ definition: event.target.value })}
@@ -152,9 +158,10 @@ export const TermLedgerRow = ({
           value={row.definition}
         />
       </div>
-      <div className="col-start-3 row-start-1 flex items-start justify-end sm:col-start-4">
+      <div className="col-start-3 row-span-2 row-start-1 flex items-start justify-end sm:col-start-4 sm:row-span-1">
         <Button
           aria-label={`Begriff ${termNumber} entfernen`}
+          className="text-muted-foreground hover:text-foreground"
           data-row-remove={true}
           disabled={disabled}
           onClick={onRemove}
@@ -171,14 +178,18 @@ export const TermLedgerRow = ({
           filling it in; a screen reader still reads it as the field's
           description. */}
       {incomplete ? (
-        <p
-          className="col-[2/-1] pb-3 text-muted-foreground text-sm group-focus-within:hidden"
+        <div
+          className={`${ledgerNoteSpan} pt-2.5 text-sm group-focus-within:hidden`}
           id={missingId}
         >
-          {termMissing
-            ? 'Der Begriff fehlt. Ergänze ihn oder entferne die Zeile.'
-            : 'Die Erklärung fehlt. Ergänze sie oder entferne die Zeile.'}
-        </p>
+          <RowNote sign="…">
+            <p>
+              {termMissing
+                ? 'Der Begriff fehlt. Ergänze ihn oder entferne die Zeile.'
+                : 'Die Erklärung fehlt. Ergänze sie oder entferne die Zeile.'}
+            </p>
+          </RowNote>
+        </div>
       ) : null}
     </li>
   );

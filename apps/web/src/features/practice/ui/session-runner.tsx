@@ -1,5 +1,5 @@
 import type { ReviewMode } from '@wordhold/db/schema/practice';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { type CourseSubject, isListCourse } from '../../../shared/directions';
 import {
   type PrepareExamples,
@@ -7,20 +7,27 @@ import {
 } from '../../../shared/examples/example-model';
 import { useExampleWarmup } from '../../../shared/examples/use-example-warmup';
 import { countNoun } from '../../../shared/format/count';
+import type { Stood } from '../../../shared/letters/rise';
 import {
   type PreparePitfalls,
   withoutPitfalls,
 } from '../../../shared/pitfalls/pitfall-model';
 import { usePitfallWarmup } from '../../../shared/pitfalls/use-pitfall-warmup';
-import type { RailOutcome } from '../../../shared/session/rail-outcome';
 import { CardRail } from '../../../shared/ui/card-rail';
-import { dealCard } from '../../../shared/ui/card-transition';
+import { FallStage } from '../../../shared/ui/fall-stage';
+import { shelfPlaces } from '../../../shared/ui/shelf-places';
+import { WordShelf } from '../../../shared/ui/word-shelf';
 import {
   type PracticeSession,
   remainingReadyCount,
   type SubmitResult,
 } from '../schemas/practice-models';
 import type { SubmitPayloadData } from '../schemas/submission-schema';
+import {
+  type PractisedWord,
+  practisedHold,
+  recordPractised,
+} from '../services/practised-words';
 import {
   advanceQueue,
   continueQueue,
@@ -29,14 +36,20 @@ import {
   type SessionQueue,
 } from '../services/session-queue';
 import { CardPractice } from './card-practice';
-import { SectionCheckpoint, SessionSummary } from './session-summary';
+import {
+  type EmptySitting,
+  SectionCheckpoint,
+  SessionSummary,
+} from './session-summary';
 
 type SessionRunnerProps = {
   readonly session: PracticeSession;
   readonly subject: CourseSubject;
   readonly mode: ReviewMode;
-  readonly emptyMessage: string;
-  readonly backControl: ReactNode;
+  // What the summary says where the sitting had nothing to ask.
+  readonly empty: EmptySitting;
+  // The way back from the summary, as the page's key where the flag says so.
+  readonly renderBackControl: (key: boolean) => ReactNode;
   readonly continueControl?: ReactNode;
   readonly prepareExamples: PrepareExamples;
   readonly preparePitfalls: PreparePitfalls;
@@ -59,15 +72,15 @@ const railDescription = (queue: SessionQueue): string => {
     : processed;
 };
 
-const railProgress = (queue: SessionQueue): string => {
-  if (queue.phase === 'after-round') {
-    return `${queue.pending.length} noch einmal`;
-  }
-  const processed = `${queue.sectionProcessed} von ${queue.sectionTotal}`;
-  return queue.repeatCards.length > 0
-    ? `${processed} · ${queue.repeatCards.length} für die Nachrunde`
-    : processed;
-};
+const railProgress = (queue: SessionQueue): string =>
+  queue.phase === 'after-round'
+    ? `${queue.pending.length} noch einmal`
+    : `${queue.sectionProcessed} von ${queue.sectionTotal}`;
+
+const railDetail = (queue: SessionQueue): string | null =>
+  queue.phase !== 'after-round' && queue.repeatCards.length > 0
+    ? `${queue.repeatCards.length} für die Nachrunde`
+    : null;
 
 // The first section goes without a name; only a later one or the
 // after-round says where the round is.
@@ -82,15 +95,21 @@ export const SessionRunner = ({
   session,
   subject,
   mode,
-  emptyMessage,
-  backControl,
+  empty,
+  renderBackControl,
   continueControl,
   prepareExamples,
   preparePitfalls,
   submit,
 }: SessionRunnerProps) => {
   const [queue, setQueue] = useState(() => createSessionQueue(session.items));
-  const [judged, setJudged] = useState<RailOutcome | null>(null);
+  const [practised, setPractised] = useState<ReadonlyArray<PractisedWord>>([]);
+  // Where the practised words stood when the last card was left, so the
+  // summary can let them rise from there.
+  const [risingFrom, setRisingFrom] = useState<ReadonlyMap<string, Stood>>(
+    () => new Map(),
+  );
+  const shelfRef = useRef<HTMLUListElement>(null);
   // A definition or text has no example sentence or spelling pitfalls.
   const listCourse = isListCourse(subject.kind);
   const warmup = useExampleWarmup(
@@ -114,66 +133,72 @@ export const SessionRunner = ({
             null,
           spellingPitfalls: pitfallsOf(head),
         };
-  const remainingReady = remainingReadyCount(session);
-  let content: ReactNode;
-  if (queue.phase === 'checkpoint') {
-    content = (
-      <SectionCheckpoint
-        onContinue={() => setQueue(continueQueue(queue))}
-        onFinish={() => setQueue(endSession(queue))}
-        queue={queue}
-      />
-    );
-  } else if (card === undefined) {
-    content = (
+  if (queue.phase !== 'checkpoint' && card === undefined) {
+    return (
       <SessionSummary
-        backControl={backControl}
         continueControl={continueControl}
-        emptyMessage={emptyMessage}
+        empty={empty}
         initialNextDueAt={session.available.nextDueAt}
         queue={queue}
-        remainingReady={remainingReady}
-      />
-    );
-  } else {
-    content = (
-      <CardPractice
-        deck={queue.pending.length - 1}
-        item={card}
-        key={`${card.cardId}-${card.revision}`}
-        mode={mode}
-        onJudged={setJudged}
-        onNext={(result) => {
-          dealCard(() => {
-            setJudged(null);
-            setQueue((current) => advanceQueue(current, card, result));
-          });
-        }}
-        prepareExamples={warmup.prepareExamples}
-        repeated={queue.phase === 'after-round'}
-        subject={subject}
-        submit={submit}
+        remainingReady={remainingReadyCount(session)}
+        renderBackControl={renderBackControl}
+        risingFrom={risingFrom}
+        words={practised}
       />
     );
   }
 
+  const now = new Date();
   return (
-    <>
-      {queue.total === 0 || queue.phase === 'complete' ? null : (
-        <CardRail
-          activeIndex={
-            card === undefined
-              ? null
-              : queue.rail.findIndex((tick) => tick.cardId === card.cardId)
-          }
-          activeOutcome={judged}
-          description={railDescription(queue)}
-          label={railLabel(queue)}
-          progress={railProgress(queue)}
-          ticks={queue.rail.map((tick) => tick.outcome)}
+    <FallStage
+      floor={
+        <WordShelf
+          label="Geübt"
+          listRef={shelfRef}
+          words={practised.map((word) => ({
+            id: word.entryId,
+            text: word.text,
+            language: word.language,
+            hold: practisedHold(word, now),
+          }))}
+        />
+      }
+    >
+      <CardRail
+        description={railDescription(queue)}
+        detail={railDetail(queue)}
+        label={railLabel(queue)}
+        progress={railProgress(queue)}
+      />
+      {queue.phase === 'checkpoint' || card === undefined ? (
+        <SectionCheckpoint
+          onContinue={() => setQueue(continueQueue(queue))}
+          onFinish={() => setQueue(endSession(queue))}
+          queue={queue}
+        />
+      ) : (
+        <CardPractice
+          item={card}
+          key={`${card.cardId}-${card.revision}`}
+          mode={mode}
+          onNext={(result) => {
+            setRisingFrom(shelfPlaces(shelfRef.current));
+            setPractised((words) =>
+              recordPractised(words, {
+                card,
+                kind: subject.kind,
+                language: subject.targetLanguage,
+                result,
+              }),
+            );
+            setQueue((current) => advanceQueue(current, card, result));
+          }}
+          prepareExamples={warmup.prepareExamples}
+          repeated={queue.phase === 'after-round'}
+          subject={subject}
+          submit={submit}
         />
       )}
-      {content}
-    </>
+    </FallStage>
   );
 };

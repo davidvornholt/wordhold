@@ -11,7 +11,7 @@ import {
   type DeferredExamples,
   makeDeferredExamples,
 } from './deferred-examples';
-import { fixtureBackControl, fixtureControl } from './fixture-controls';
+import { fixtureBackControl, fixtureSummaryBack } from './fixture-controls';
 import { gradeFixtureAnswer } from './practice-session-grade';
 
 type FixtureCard = PracticeSession['items'][number];
@@ -99,11 +99,6 @@ export const PracticeSessionFixture = ({
       nextDueAt: null,
     },
   };
-  const backControl = fixtureControl(
-    'Zurück zur Übersicht',
-    'dashboard',
-    'quiet-muted',
-  );
   const preparedExamples = (entryIds: ReadonlyArray<string>) =>
     entryIds.map((entryId) => ({
       entryId,
@@ -128,11 +123,14 @@ export const PracticeSessionFixture = ({
     >
       {showSession ? (
         <SessionRunner
-          backControl={backControl}
-          emptyMessage="Für jetzt geschafft"
+          empty={{ title: 'Für jetzt geschafft', text: null, done: true }}
           mode={mode}
           prepareExamples={prepareExamples}
           preparePitfalls={withoutPitfalls}
+          renderBackControl={fixtureSummaryBack(
+            'Zurück zur Übersicht',
+            'dashboard',
+          )}
           session={session}
           submit={(input) => gradeFixtureAnswer(activeItems, input)}
           subject={subject}

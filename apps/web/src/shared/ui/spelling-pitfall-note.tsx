@@ -15,12 +15,12 @@ const PitfallEntry = ({
     .map((segment) => segment.text);
   return (
     <div className="grid gap-1">
-      <p className="font-medium text-lg">
+      <p className="font-word text-[1.625rem] leading-tight sm:text-[2rem]">
         <span aria-hidden="true" lang={language}>
           {pitfall.segments.map((segment, index) =>
             segment.tricky ? (
               <mark
-                className="rounded-xs bg-warning text-warning-foreground underline decoration-2 underline-offset-4"
+                className="decoration-(length:--rule-thin) bg-transparent font-extrabold text-foreground underline underline-offset-[0.24em]"
                 // biome-ignore lint/suspicious/noArrayIndexKey: The segments of a stored pitfall never change or reorder.
                 key={index}
               >
@@ -36,7 +36,7 @@ const PitfallEntry = ({
           <span lang={language}>{tricky.join(' und ')}</span>
         </span>
       </p>
-      <p className="text-sm">{pitfall.note}</p>
+      <p className="max-w-[44em] text-muted-foreground">{pitfall.note}</p>
     </div>
   );
 };
@@ -47,7 +47,7 @@ const PitfallEntry = ({
 //
 // While the learner writes the word from memory, the note is covered in place
 // rather than removed: its contents fade out and a line saying why fades in
-// after them, so nothing below moves, the two never show over each other, and
+// after them, so nothing moves, the two never show over each other, and
 // the empty space does not look like a fault. A note prepared after the card
 // opened fades in rather than appearing at once.
 export const SpellingPitfallNote = ({
@@ -66,7 +66,7 @@ export const SpellingPitfallNote = ({
       </p>
       <div className="grid">
         <div
-          className={`col-start-1 row-start-1 grid gap-3 transition-[opacity,filter,visibility] ${covered ? 'invisible opacity-0 blur-sm duration-(--motion-fast)' : 'delay-(--motion-fast)'}`}
+          className={`col-start-1 row-start-1 grid gap-3 transition-[opacity,visibility] ${covered ? 'invisible opacity-0 duration-(--motion-fast)' : 'delay-(--motion-fast)'}`}
         >
           {pitfalls.map((pitfall) => (
             <PitfallEntry

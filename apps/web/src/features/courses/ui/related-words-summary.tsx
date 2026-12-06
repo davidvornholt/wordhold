@@ -24,10 +24,10 @@ export const RelatedWordsSummary = ({
     return null;
   }
   return (
-    <dl className="grid gap-3">
+    <dl className="grid gap-x-10 gap-y-3 sm:grid-cols-2">
       {filled.map(({ kind, words }) => (
-        <div className="grid gap-0.5" key={kind}>
-          <dt className="font-medium">{relationLabels[kind]}</dt>
+        <div className="flex flex-col" key={kind}>
+          <dt className="eyebrow">{relationLabels[kind]}</dt>
           <dd className="hyphens-auto" lang={targetLanguage}>
             {words.join(', ')}
           </dd>

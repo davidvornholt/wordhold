@@ -1,6 +1,5 @@
 import type { CourseNouns } from '../../../shared/directions';
-import { fieldOnCardClass } from '../../../shared/ui/field-styles';
-import { cardCompactClass } from '../../../shared/ui/surface-styles';
+import { fieldClass } from '../../../shared/ui/field-styles';
 import type { VocabularyFilter } from '../schemas/vocabulary-search';
 
 // A book or unit id with the label it is listed under.
@@ -34,24 +33,20 @@ export const VocabularyFilters = ({
   onFilterChange,
   placeSelect,
 }: VocabularyFiltersProps) => (
-  <div
-    className={`grid gap-3 ${cardCompactClass} ${
-      placeSelect === undefined ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
-    }`}
-  >
-    <label className="flex flex-col gap-1 text-sm">
-      <span className="font-medium">{nouns.singular} suchen</span>
+  <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:flex sm:items-end sm:gap-x-10">
+    <label className="col-span-2 flex flex-col sm:max-w-md sm:flex-1">
+      <span className="eyebrow">{nouns.singular} suchen</span>
       <input
-        className={fieldOnCardClass}
+        className={fieldClass}
         onChange={(event) => onQueryChange(event.target.value)}
         type="search"
         value={query}
       />
     </label>
-    <label className="flex flex-col gap-1 text-sm">
-      <span className="font-medium">Anzeigen</span>
+    <label className="flex min-w-0 flex-col sm:w-52">
+      <span className="eyebrow">Anzeigen</span>
       <select
-        className={fieldOnCardClass}
+        className={fieldClass}
         onChange={(event) =>
           onFilterChange(event.target.value as VocabularyFilter)
         }
@@ -65,10 +60,10 @@ export const VocabularyFilters = ({
       </select>
     </label>
     {placeSelect === undefined ? null : (
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="font-medium">Buch oder Einheit</span>
+      <label className="flex min-w-0 flex-col sm:w-72">
+        <span className="eyebrow">Buch oder Einheit</span>
         <select
-          className={fieldOnCardClass}
+          className={fieldClass}
           onChange={(event) => placeSelect.onChange(event.target.value)}
           value={placeSelect.value}
         >

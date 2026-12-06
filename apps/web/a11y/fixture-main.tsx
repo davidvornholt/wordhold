@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import { listenForEnterKey } from '../src/shared/ui/enter-key';
 import { FixtureApp } from './fixture-app';
 
 const root = document.querySelector('#root');
@@ -21,5 +22,8 @@ const rootOptions: Parameters<typeof createRoot>[1] &
     'sentence-practice',
   ].includes(document.body.dataset.fixture ?? ''),
 };
+
+// As the root route does: Enter presses the key of the screen shown.
+listenForEnterKey();
 
 createRoot(root, rootOptions).render(<FixtureApp />);

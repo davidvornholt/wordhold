@@ -1,8 +1,7 @@
 import { maximumEntriesPerPage } from '@wordhold/ai/extraction/schema';
-import { PlusIcon } from 'lucide-react';
 import { Button } from '../../../shared/ui/button';
 import { LedgerColumnHeads } from './ledger-column-heads';
-import { termLedgerGrid } from './ledger-grid';
+import { ledgerInset, termLedgerGrid } from './ledger-grid';
 import { termRemovalNotice } from './removal-notice';
 import { RemovedRow } from './removed-row';
 import { termRowWasAdded } from './term-draft-rows';
@@ -30,14 +29,14 @@ export const TermLedger = ({ form, busy }: TermLedgerProps) => {
     );
 
   return (
-    <div className="border border-border bg-card px-2 pt-4 pb-2 sm:px-3">
+    <div className="flex flex-col">
       <LedgerColumnHeads
         grid={termLedgerGrid}
         left="Begriff"
         right="Erklärung"
       />
       {rows.length === 0 ? (
-        <p className="border-border border-b py-4 pl-1 text-muted-foreground text-sm sm:pl-10">
+        <p className={`${ledgerInset} pb-3 text-muted-foreground`}>
           Diese Seite hat noch keine Begriffe. Füge sie selbst hinzu.
         </p>
       ) : null}
@@ -63,13 +62,12 @@ export const TermLedger = ({ form, busy }: TermLedgerProps) => {
         </ul>
       )}
       <Button
-        className="w-full justify-start pl-1 sm:pl-10"
+        className={`${ledgerInset} self-start`}
         data-ledger-add={true}
         disabled={busy || rows.length >= maximumEntriesPerPage}
         onClick={form.appendRow}
-        variant="quiet-muted"
+        variant="quiet"
       >
-        <PlusIcon aria-hidden={true} className="size-4" />
         Begriff hinzufügen
       </Button>
     </div>

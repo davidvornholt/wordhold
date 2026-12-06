@@ -1,13 +1,17 @@
 import { useId, useRef, useState } from 'react';
 import type { SubmitResult } from '../src/features/practice/schemas/practice-models';
 import type { SubmitPayloadData } from '../src/features/practice/schemas/submission-schema';
+import { recordPractised } from '../src/features/practice/services/practised-words';
 import {
   advanceQueue,
   createSessionQueue,
 } from '../src/features/practice/services/session-queue';
 import { RetypeLine } from '../src/features/practice/ui/answer-entry';
 import { CardPractice } from '../src/features/practice/ui/card-practice';
-import { FeedbackPanel } from '../src/features/practice/ui/feedback-panel';
+import {
+  FeedbackExample,
+  FeedbackPanel,
+} from '../src/features/practice/ui/feedback-panel';
 import { SessionSummary } from '../src/features/practice/ui/session-summary';
 import { withoutExamples } from '../src/shared/examples/example-model';
 import { ActionBar } from '../src/shared/ui/action-bar';
@@ -17,7 +21,11 @@ import { CardRail } from '../src/shared/ui/card-rail';
 import { FocusLayout } from '../src/shared/ui/focus-layout';
 import { WordCard } from '../src/shared/ui/word-card';
 import { englishSubject } from './course-fixture-data';
-import { fixtureBackControl, fixtureControl } from './fixture-controls';
+import {
+  fixtureBackControl,
+  fixtureKey,
+  fixtureSummaryBack,
+} from './fixture-controls';
 import { navigateToFixture } from './fixture-state';
 import {
   adolescentPracticeItem,
@@ -58,6 +66,8 @@ const result: SubmitResult = {
 };
 
 const backControl = fixtureBackControl('Übersicht', 'dashboard');
+// The summary opens on its own here, so no word rises from a shelf.
+const noShelf = new Map<string, never>();
 const prepareExamples = ({ data }: { readonly data: Array<string> }) =>
   Promise.resolve(data.map((entryId) => ({ entryId, example: item.example })));
 
@@ -68,18 +78,13 @@ export const PracticeFixture = () => {
   return (
     <FocusLayout exit={backControl} title="English A2 · Üben">
       <CardRail
-        activeIndex={0}
-        activeOutcome={null}
         description="0 von 1 Karte bearbeitet"
         label={null}
         progress="0 von 1"
-        ticks={[null]}
       />
       <CardPractice
-        deck={0}
         item={withPitfall ? adolescentPracticeItem : item}
         mode="scheduled"
-        onJudged={() => undefined}
         onNext={() => undefined}
         prepareExamples={withPitfall ? withoutExamples : prepareExamples}
         repeated={!withPitfall}
@@ -147,15 +152,26 @@ export const PracticeFeedbackFixture = ({
   return (
     <FocusLayout exit={backControl} title="English A2 · Üben">
       <WordCard
-        deck={1}
         actions={
           <ActionBar
             primary={
-              <Button onClick={() => navigateToFixture('practice-empty')}>
+              <Button
+                enter={true}
+                onClick={() => navigateToFixture('practice-empty')}
+              >
                 Weiter
               </Button>
             }
             secondary={null}
+          />
+        }
+        aside={
+          <FeedbackExample
+            busy={false}
+            example={item.example}
+            kind="language"
+            sentence={null}
+            targetLanguage="en"
           />
         }
         instruction="Übersetze auf Englisch"
@@ -167,7 +183,6 @@ export const PracticeFeedbackFixture = ({
           answerLanguage="en"
           busy={false}
           dictated={false}
-          example={item.example}
           id={feedbackId}
           kind="language"
           repeated={false}
@@ -175,6 +190,7 @@ export const PracticeFeedbackFixture = ({
           retype={
             alternative ? null : (
               <RetypeLine
+                attempt="wrong"
                 busy={false}
                 characters={null}
                 hintId={`${promptId}-retype-hint`}
@@ -192,11 +208,10 @@ export const PracticeFeedbackFixture = ({
               />
             )
           }
-          sentence={null}
+          retypeMessage={null}
           skipped={false}
           spellingPitfalls={null}
           submittedAnswer={alternative ? 'recollection' : 'wrong'}
-          targetLanguage="en"
           word={null}
         />
       </WordCard>
@@ -207,14 +222,15 @@ export const PracticeFeedbackFixture = ({
 export const PracticeEmptyFixture = () => (
   <FocusLayout exit={backControl} title="English A2 · Üben">
     <SessionSummary
-      backControl={fixtureControl(
-        'Zurück zur Übersicht',
-        'dashboard',
-        'quiet-muted',
-      )}
-      emptyMessage="Für jetzt geschafft"
+      empty={{ title: 'Für jetzt geschafft', text: null, done: true }}
       queue={createSessionQueue([])}
       remainingReady={0}
+      renderBackControl={fixtureSummaryBack(
+        'Zurück zur Übersicht',
+        'dashboard',
+      )}
+      risingFrom={noShelf}
+      words={[]}
     />
   </FocusLayout>
 );
@@ -256,11 +272,21 @@ export const PracticeOneCardSummaryFixture = ({
   return (
     <FocusLayout exit={backControl} title="English A2 · Üben">
       <SessionSummary
-        backControl={backControl}
-        continueControl={fixtureControl('Weiter üben', 'practice', 'primary')}
-        emptyMessage="Für jetzt geschafft"
+        continueControl={fixtureKey('Weiter üben', 'practice')}
+        empty={{ title: 'Für jetzt geschafft', text: null, done: true }}
         queue={queue}
         remainingReady={0}
+        renderBackControl={fixtureSummaryBack(
+          'Zurück zur Übersicht',
+          'dashboard',
+        )}
+        risingFrom={noShelf}
+        words={recordPractised([], {
+          card: item,
+          kind: 'language',
+          language: 'en',
+          result: ungraded ? unavailable : correctResult,
+        })}
       />
     </FocusLayout>
   );
@@ -296,10 +322,8 @@ export const DeferredPracticeFixture = () => {
   return (
     <FocusLayout exit={backControl} title="English A2 · Üben">
       <CardPractice
-        deck={0}
         item={{ ...item, hasAudio: true }}
         mode="scheduled"
-        onJudged={() => undefined}
         onNext={() => undefined}
         prepareExamples={prepareExamples}
         repeated={false}
@@ -308,7 +332,7 @@ export const DeferredPracticeFixture = () => {
       />
       <output aria-label="Submit calls">{calls}</output>
       <output aria-label="Submitted answer">{submittedAnswer}</output>
-      <fieldset>
+      <fieldset className="flex flex-col items-start *:min-h-6">
         <legend>Test controls</legend>
         <button
           onClick={() => deferredRef.current?.resolve(result)}

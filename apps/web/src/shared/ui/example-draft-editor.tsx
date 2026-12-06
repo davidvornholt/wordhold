@@ -8,6 +8,7 @@ import type {
   GeneratedExample,
 } from '../examples/example-draft';
 import { Button } from './button';
+import { faultClass } from './fault-styles';
 import { entryTextLineClass, entryTranslationLineClass } from './field-styles';
 import { LineAction, LineWithAction } from './line-action';
 import { useExampleDraft } from './use-example-draft';
@@ -46,7 +47,7 @@ const ReviewHint = ({
     return null;
   }
   return (
-    <p className="text-muted-foreground text-xs">
+    <p className="text-muted-foreground text-sm">
       {entry.exampleGenerated === true
         ? `Mit KI erzeugt. Prüfe Satz und Übersetzung vor dem ${reviewStep}.`
         : `Übersetzung mit KI erzeugt. Prüfe sie vor dem ${reviewStep}.`}
@@ -81,19 +82,16 @@ export const ExampleDraftEditor = <T extends ExampleDraft>({
   if (!writing) {
     return (
       <div className="flex flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-x-5">
-          <span className="eyebrow">
-            Beispielsatz{' '}
-            <span className="text-muted-foreground">(optional)</span>
-          </span>
-          {/* The buttons wrap together, and their text lines up with the
-              label's when they do. */}
-          <div className="-mx-3 flex">
+        <div className="flex flex-wrap items-center gap-x-7">
+          <span className="eyebrow">Beispielsatz (optional)</span>
+          {/* The links wrap together, under the label where there is no
+              room beside it. */}
+          <div className="flex flex-wrap gap-x-7">
             <Button
               aria-label={generateLabel}
               disabled={generateDisabled}
               onClick={example.generateExample}
-              variant="text"
+              variant="quiet"
             >
               <SparklesIcon aria-hidden={true} className="size-4" />
               {example.generating ? 'Wird erzeugt …' : 'Erzeugen'}
@@ -105,7 +103,7 @@ export const ExampleDraftEditor = <T extends ExampleDraft>({
                 flushSync(() => setWriting(true));
                 sentenceRef.current?.focus();
               }}
-              variant="text"
+              variant="quiet"
             >
               Selbst schreiben
             </Button>
@@ -122,7 +120,7 @@ export const ExampleDraftEditor = <T extends ExampleDraft>({
   return (
     <div className="flex flex-col gap-1">
       <label className="eyebrow" htmlFor={sentenceId}>
-        Beispielsatz <span className="text-muted-foreground">(optional)</span>
+        Beispielsatz (optional)
       </label>
       <LineWithAction
         action={
@@ -178,12 +176,12 @@ export const ExampleErrors = ({
 }) => (
   <>
     {generationError ? (
-      <p className="text-destructive text-sm" role="alert">
+      <p className={faultClass} role="alert">
         Der Beispielsatz konnte nicht erzeugt werden. Versuche es noch einmal.
       </p>
     ) : null}
     {translationError ? (
-      <p className="text-destructive text-sm" role="alert">
+      <p className={faultClass} role="alert">
         Die Übersetzung konnte nicht erzeugt werden. Trage sie ein oder versuche
         es noch einmal, indem du den Satz erneut verlässt.
       </p>

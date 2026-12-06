@@ -12,12 +12,15 @@ import { NewSubjectDialog } from '../features/courses/ui/new-subject-dialog';
 import {
   busiestCourse,
   type DashboardData,
+  fragileCandidates,
   todayActionLabel,
   totalReady,
 } from '../features/dashboard/schemas/dashboard-models';
 import { getDashboard } from '../features/dashboard/services/server-fns';
-import { CourseGrid } from '../features/dashboard/ui/course-grid';
-import { FragileList } from '../features/dashboard/ui/fragile-list';
+import { CourseFloor } from '../features/dashboard/ui/course-floor';
+import { courseLinkClass } from '../features/dashboard/ui/course-name-styles';
+import { FragileStage } from '../features/dashboard/ui/fragile-stage';
+import { StartStage } from '../features/dashboard/ui/start-stage';
 import { TodayPanel } from '../features/dashboard/ui/today-panel';
 import {
   discardImportSession,
@@ -40,9 +43,6 @@ import {
 import { countNoun } from '../shared/format/count';
 import { ActionLink } from '../shared/ui/action-link';
 
-const courseLinkClass =
-  'font-display text-xl underline decoration-border underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
-
 type CourseName = {
   readonly id: string;
   readonly name: string;
@@ -54,8 +54,9 @@ type TodayProps = {
   readonly headingRef: RefObject<HTMLHeadingElement | null>;
 };
 
-// The course cards start sittings; the "Heute" action is a shortcut to the
-// busiest one and says so when the total spans several courses.
+// The courses on the floor start sittings; the "Heute" action is a shortcut
+// to the busiest one and says so when the total spans several courses. It
+// is the key of the page, which Enter presses.
 const Today = ({ dashboard, courses, headingRef }: TodayProps) => {
   const ready = totalReady(dashboard.perCourse);
   const busiest = busiestCourse(dashboard.perCourse);
@@ -67,6 +68,7 @@ const Today = ({ dashboard, courses, headingRef }: TodayProps) => {
       action={
         busiest === undefined || busiestName === undefined ? null : (
           <ActionLink
+            enter={true}
             params={{ courseId: busiest.courseId }}
             to="/courses/$courseId/practice"
           >
@@ -84,6 +86,7 @@ const Today = ({ dashboard, courses, headingRef }: TodayProps) => {
       )}
       ready={ready}
       reviewsToday={dashboard.reviewsToday}
+      standsAlone={dashboard.fragile.length === 0}
       streak={dashboard.streak}
       week={dashboard.week}
     />
@@ -95,27 +98,31 @@ type CoursesProps = {
   readonly courses: ReadonlyArray<CourseSubject & CourseName>;
 };
 
-// Each course card starts its own sittings; a new subject or collection is
-// created from below its cards and opens with its first entry.
+// Each course starts its own sittings; a new subject or collection is
+// created from below its courses and opens with its first entry. An empty
+// course's first step is the key of the page while nothing is ready.
 const Courses = ({ dashboard, courses }: CoursesProps) => {
   const navigate = useNavigate();
+  const startVariant =
+    totalReady(dashboard.perCourse) === 0 ? 'primary' : 'quiet';
   return (
-    <CourseGrid
+    <CourseFloor
+      bleed={true}
       courses={courses}
-      renderCourseLink={(course) => (
+      renderCourseLink={(course, name) => (
         <Link
           className={courseLinkClass}
           params={{ courseId: course.id }}
           to="/courses/$courseId"
         >
-          {course.name}
+          {name}
         </Link>
       )}
       renderLearnAction={(course) => (
         <ActionLink
           params={{ courseId: course.id }}
           to="/courses/$courseId"
-          variant="outline"
+          variant="quiet"
         >
           Neue {courseNouns(course).plural} kennenlernen
         </ActionLink>
@@ -124,7 +131,7 @@ const Courses = ({ dashboard, courses }: CoursesProps) => {
         <ActionLink
           params={{ courseId: course.id }}
           to="/courses/$courseId/practice"
-          variant="outline"
+          variant="quiet"
         >
           {countNoun(
             dashboard.perCourse.find((item) => item.courseId === course.id)
@@ -137,13 +144,18 @@ const Courses = ({ dashboard, courses }: CoursesProps) => {
       )}
       renderStartAction={(course) =>
         isListCourse(course.kind) ? (
-          <ActionLink params={{ courseId: course.id }} to="/courses/$courseId">
+          <ActionLink
+            params={{ courseId: course.id }}
+            to="/courses/$courseId"
+            variant={startVariant}
+          >
             Ersten {courseNouns(course).singular} eintragen
           </ActionLink>
         ) : (
           <ActionLink
             params={{ courseId: course.id }}
             to="/courses/$courseId/import"
+            variant={startVariant}
           >
             Erste Seite fotografieren
           </ActionLink>
@@ -216,17 +228,57 @@ const Home = () => {
       user={dashboard === null ? null : user}
     >
       {dashboard === null ? null : (
-        <>
-          <Today
-            courses={courses}
-            dashboard={dashboard}
-            headingRef={todayHeadingRef}
-          />
+        <StartStage
+          floor={<Courses courses={courses} dashboard={dashboard} />}
+          today={
+            <Today
+              courses={courses}
+              dashboard={dashboard}
+              headingRef={todayHeadingRef}
+            />
+          }
+        >
+          <div className="mt-10 flex flex-col gap-10 empty:hidden">
+            <AudioRecoveryPages
+              onRecovered={() => router.invalidate({ sync: true })}
+              onRetry={(page) => retryAudio({ data: page.id })}
+              pages={audioRecovery}
+            />
 
-          <Courses courses={courses} dashboard={dashboard} />
+            <PendingImportSessions
+              fallbackFocusRef={todayHeadingRef}
+              onDiscard={async (session) => {
+                await discardImportSession({ data: session.id });
+                await clearUploadQueueIfSession(session.courseId, session.id);
+                await router.invalidate({ sync: true });
+              }}
+              renderSessionAction={(session, label) =>
+                session.isComplete ? (
+                  <ActionLink
+                    aria-label={`Stapel fortsetzen: ${label}`}
+                    params={{ sessionId: session.id }}
+                    to="/imports/$sessionId/review"
+                    variant="quiet"
+                  >
+                    Stapel fortsetzen
+                  </ActionLink>
+                ) : (
+                  <span className="text-muted-foreground">
+                    Verarbeitung läuft …
+                  </span>
+                )
+              }
+              sessions={pendingImportSessions}
+            />
+          </div>
 
-          <FragileList
-            entries={dashboard.fragile}
+          <FragileStage
+            after={courses.length}
+            candidates={fragileCandidates(
+              dashboard.fragile,
+              dashboard.perCourse,
+              courses,
+            )}
             renderPracticeAction={(group, label) => (
               <ActionLink
                 params={{ courseId: group.courseId }}
@@ -236,44 +288,13 @@ const Home = () => {
                   from: 'fragile',
                 }}
                 to="/courses/$courseId/study"
-                variant="outline"
+                variant="quiet"
               >
                 {label}
               </ActionLink>
             )}
           />
-
-          <AudioRecoveryPages
-            onRecovered={() => router.invalidate({ sync: true })}
-            onRetry={(page) => retryAudio({ data: page.id })}
-            pages={audioRecovery}
-          />
-
-          <PendingImportSessions
-            fallbackFocusRef={todayHeadingRef}
-            onDiscard={async (session) => {
-              await discardImportSession({ data: session.id });
-              await clearUploadQueueIfSession(session.courseId, session.id);
-              await router.invalidate({ sync: true });
-            }}
-            renderSessionAction={(session, label) =>
-              session.isComplete ? (
-                <ActionLink
-                  aria-label={`Stapel fortsetzen: ${label}`}
-                  params={{ sessionId: session.id }}
-                  to="/imports/$sessionId/review"
-                >
-                  Stapel fortsetzen
-                </ActionLink>
-              ) : (
-                <span className="text-muted-foreground text-sm">
-                  Verarbeitung läuft …
-                </span>
-              )
-            }
-            sessions={pendingImportSessions}
-          />
-        </>
+        </StartStage>
       )}
     </HomeShell>
   );

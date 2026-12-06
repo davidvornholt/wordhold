@@ -17,7 +17,6 @@ import {
   listCourseVocabulary,
 } from '../../../features/courses/services/server-fns';
 import { CourseOverview } from '../../../features/courses/ui/course-overview';
-import { listItemNameClass } from '../../../features/courses/ui/list-item-name-styles';
 import { QuickEntry } from '../../../features/courses/ui/quick-entry';
 import { SubjectOverview } from '../../../features/courses/ui/subject-overview';
 import type { CourseStats } from '../../../features/dashboard/schemas/dashboard-models';
@@ -37,7 +36,9 @@ import { languageSubtitle } from '../../../shared/languages';
 import { itemsInNextSection } from '../../../shared/session/section-policy';
 import { ActionLink } from '../../../shared/ui/action-link';
 import { BackLink } from '../../../shared/ui/back-link';
+import { BesideKey, KeyLabel } from '../../../shared/ui/key-label';
 import { PageLayout } from '../../../shared/ui/page-layout';
+import { rowLinkClass } from '../../../shared/ui/page-styles';
 import { CourseExams } from './-course-exams';
 import { coursePlaces, PlaceLearnLink } from './-course-place';
 import {
@@ -58,7 +59,11 @@ const PracticeLink = ({
   readonly courseId: string;
   readonly ready: number;
 }) => (
-  <ActionLink params={{ courseId }} to="/courses/$courseId/practice">
+  <ActionLink
+    enter={true}
+    params={{ courseId }}
+    to="/courses/$courseId/practice"
+  >
     {countNoun(ready, 'Karte', 'Karten')} üben
   </ActionLink>
 );
@@ -94,28 +99,48 @@ const coursePrimaryAction = ({
             (progress) => progress.direction === recommendation.direction,
           )
         : undefined;
+    if (recommendedDirection === undefined) {
+      return (
+        <PlaceLearnLink
+          courseId={courseId}
+          direction={undefined}
+          enter={true}
+          selection={nextPlace.selection}
+        >
+          {`Neue ${nouns.plural} kennenlernen`}
+        </PlaceLearnLink>
+      );
+    }
+    // The key is labelled without its direction, which stands beside it
+    // and stays part of its name.
+    const direction = directionLabel(recommendedDirection.direction, subject);
     return (
-      <PlaceLearnLink
-        courseId={courseId}
-        direction={recommendedDirection?.direction}
-        selection={nextPlace.selection}
-      >
-        {recommendedDirection === undefined
-          ? `Neue ${nouns.plural} kennenlernen`
-          : `${countNoun(
+      <>
+        <PlaceLearnLink
+          courseId={courseId}
+          direction={recommendedDirection.direction}
+          enter={true}
+          selection={nextPlace.selection}
+        >
+          <KeyLabel beside={` · ${direction}`}>
+            {`${countNoun(
               itemsInNextSection(recommendedDirection.unintroduced),
               nouns.singular,
               nouns.plural,
-            )} kennenlernen · ${directionLabel(
-              recommendedDirection.direction,
-              subject,
-            )}`}
-      </PlaceLearnLink>
+            )} kennenlernen`}
+          </KeyLabel>
+        </PlaceLearnLink>
+        <BesideKey>{direction}</BesideKey>
+      </>
     );
   }
   if (isEmpty) {
     return (
-      <ActionLink params={{ courseId }} to="/courses/$courseId/import">
+      <ActionLink
+        enter={true}
+        params={{ courseId }}
+        to="/courses/$courseId/import"
+      >
         Seite fotografieren
       </ActionLink>
     );
@@ -199,7 +224,7 @@ const LanguageScreen = ({
       }
       renderBookLink={(book) => (
         <Link
-          className={listItemNameClass}
+          className={rowLinkClass}
           params={{ courseId: course.id, bookId: book.id }}
           to="/courses/$courseId/books/$bookId"
         >
@@ -239,7 +264,12 @@ const subjectPrimaryAction = (
     return null;
   }
   return (
-    <PlaceLearnLink courseId={courseId} direction={undefined} selection={null}>
+    <PlaceLearnLink
+      courseId={courseId}
+      direction={undefined}
+      enter={true}
+      selection={null}
+    >
       {countNoun(
         itemsInNextSection(unintroduced),
         nouns.singular,
@@ -289,7 +319,7 @@ const SubjectScreen = ({
           <ActionLink
             params={{ courseId: course.id }}
             to="/courses/$courseId/import"
-            variant={entries.length === 0 ? 'outline' : 'quiet'}
+            variant="quiet"
           >
             Notizen fotografieren
           </ActionLink>

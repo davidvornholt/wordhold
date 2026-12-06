@@ -52,7 +52,8 @@ export const ContinueLearningButton = ({
           setLoading(false);
         }
       }}
-      variant="outline"
+      className="text-left"
+      variant="quiet"
     >
       {/* biome-ignore lint/suspicious/noLeakedRender: children is the button's own label, shown whenever it is not loading; nothing is rendered by accident. */}
       {loading ? 'Wird vorbereitet …' : children}
@@ -71,13 +72,16 @@ export const LearnCompletionControls = ({
 }: LearnCompletionControlsProps) => {
   const nouns = courseNouns(subject);
   return (
-    <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap">
+    <>
+      {/* The heading above names the direction, so the key and the link to
+          the next section leave it out. */}
       <ActionLink
+        enter={true}
         params={{ courseId }}
         search={{ direction: current, ...placeSearch(selection) }}
         to="/courses/$courseId/practice"
       >
-        Jetzt üben · {directionLabel(current, subject)}
+        Jetzt üben
       </ActionLink>
       {currentRemaining === 0 ? null : (
         <ContinueLearningButton onContinue={onContinueCurrent}>
@@ -87,7 +91,7 @@ export const LearnCompletionControls = ({
             nouns.singular,
             nouns.plural,
           )}{' '}
-          kennenlernen · {directionLabel(current, subject)}
+          kennenlernen
         </ContinueLearningButton>
       )}
       {next === null ? null : (
@@ -95,12 +99,12 @@ export const LearnCompletionControls = ({
           courseId={courseId}
           direction={next.direction}
           selection={selection}
-          variant="outline"
+          variant="quiet"
         >
           {countNoun(next.count, nouns.singular, nouns.plural)} kennenlernen ·{' '}
           {directionLabel(next.direction, subject)}
         </PlaceLearnLink>
       )}
-    </div>
+    </>
   );
 };

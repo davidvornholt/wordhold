@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { DraftEntry } from '../src/features/import/ui/entry-row';
 import { VerifyForm } from '../src/features/import/ui/verify-form';
+import { faultClass } from '../src/shared/ui/fault-styles';
+import { PageLayout } from '../src/shared/ui/page-layout';
 
 const entries: ReadonlyArray<DraftEntry> = [
   {
@@ -32,10 +34,9 @@ export const StaleUnitVerificationFixture = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
-    <main className="page-column flex flex-col gap-4 p-6">
-      <h1 className="font-display font-semibold text-2xl">Seite überprüfen</h1>
+    <PageLayout backControl={null} title="Seite überprüfen">
       {error === null ? null : (
-        <p className="text-destructive text-sm" role="alert">
+        <p className={faultClass} role="alert">
           {error}
         </p>
       )}
@@ -61,6 +62,6 @@ export const StaleUnitVerificationFixture = () => {
         targetLabel="Englisch"
         units={units}
       />
-    </main>
+    </PageLayout>
   );
 };

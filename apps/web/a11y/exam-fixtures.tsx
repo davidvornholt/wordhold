@@ -1,5 +1,4 @@
 import { PencilIcon } from 'lucide-react';
-import { listItemNameClass } from '../src/features/courses/ui/list-item-name-styles';
 import type {
   ExamDetail,
   ExamSummary,
@@ -9,13 +8,16 @@ import { ExamSection } from '../src/features/exams/ui/exam-list';
 import { ExamOverview } from '../src/features/exams/ui/exam-overview';
 import type { CourseSubject } from '../src/shared/directions';
 import { Button } from '../src/shared/ui/button';
+import { BesideKey, KeyLabel } from '../src/shared/ui/key-label';
 import { PageLayout } from '../src/shared/ui/page-layout';
+import { actionRowClass, rowLinkClass } from '../src/shared/ui/page-styles';
 import { englishSubject } from './course-fixture-data';
 import { courseEntries } from './exam-fixture-data';
 import {
   fixtureBackControl,
   fixtureControl,
   fixtureIconControl,
+  fixtureKey,
 } from './fixture-controls';
 import { navigateToFixture } from './fixture-state';
 
@@ -23,7 +25,7 @@ const courseName = 'English A2';
 
 const examLink = (exam: ExamSummary) => (
   <button
-    className={listItemNameClass}
+    className={rowLinkClass}
     onClick={() => navigateToFixture('exam')}
     type="button"
   >
@@ -47,17 +49,28 @@ export const FixtureExamSection = ({
   />
 );
 
+// The round's key as its route sets it: how far an open round is stands
+// beside the key and stays part of its name.
 const roundAction = (exam: ExamDetail) => (
-  <div className="flex flex-wrap items-center gap-4">
+  <div className={actionRowClass}>
     {exam.openRound === null ? (
-      fixtureControl('Runde starten', 'study-session', 'primary')
+      fixtureKey('Runde starten', 'study-session')
     ) : (
       <>
-        {fixtureControl(
-          `Runde fortsetzen (${exam.openRound.answered} von ${exam.openRound.total})`,
-          'study-session',
-          'primary',
-        )}
+        <Button
+          enter={true}
+          onClick={() => navigateToFixture('study-session')}
+          variant="primary"
+        >
+          <KeyLabel
+            beside={` (${exam.openRound.answered} von ${exam.openRound.total})`}
+          >
+            Runde fortsetzen
+          </KeyLabel>
+        </Button>
+        <BesideKey>
+          {`${exam.openRound.answered} von ${exam.openRound.total} beantwortet`}
+        </BesideKey>
         <Button variant="quiet">Neu beginnen</Button>
       </>
     )}
@@ -76,6 +89,7 @@ export const ExamFixture = ({ exam }: { readonly exam: ExamDetail }) => (
   >
     <ExamOverview
       exam={exam}
+      keyAction={roundAction(exam)}
       learnAction={
         <Button
           className="w-fit"
@@ -89,12 +103,11 @@ export const ExamFixture = ({ exam }: { readonly exam: ExamDetail }) => (
         <Button
           className="w-fit"
           onClick={() => navigateToFixture('study-session')}
-          variant="outline"
+          variant="quiet"
         >
           Diese Fehler üben
         </Button>
       }
-      roundAction={roundAction(exam)}
       subject={englishSubject}
     />
   </PageLayout>
@@ -108,7 +121,7 @@ export const NewExamFixture = () => (
     title="Neuer Test"
   >
     <ExamForm
-      cancelControl={fixtureControl('Abbrechen', 'course', 'quiet-muted')}
+      cancelControl={fixtureControl('Abbrechen', 'course', 'quiet')}
       courseDirections={['to_target']}
       entries={courseEntries}
       initial={{

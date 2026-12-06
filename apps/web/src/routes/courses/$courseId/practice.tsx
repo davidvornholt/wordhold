@@ -58,17 +58,20 @@ const PracticeScreen = () => {
         {place.name}
       </PlaceBackLink>
     );
-  const sessionBackControl =
+  // The way back from the summary: the screen's key where nothing is left
+  // to continue with, a link beside the key otherwise.
+  const renderSessionBack = (key: boolean) =>
     place === undefined ? (
-      <ActionLink to="/" variant="quiet-muted">
+      <ActionLink enter={key} to="/" variant={key ? 'primary' : 'quiet'}>
         Zurück zur Übersicht
       </ActionLink>
     ) : (
       <PlacePageLink
         courseId={course.id}
+        enter={key}
         filter={undefined}
         selection={place.selection}
-        variant="quiet-muted"
+        variant={key ? 'primary' : 'quiet'}
       >
         Zurück zu {place.name}
       </PlacePageLink>
@@ -90,7 +93,7 @@ const PracticeScreen = () => {
           renderStartAction={(option, rememberDirection) => (
             <ActionLink
               aria-busy={navigating}
-              className="w-fit"
+              enter={true}
               onClick={rememberDirection}
               params={{ courseId: course.id }}
               search={{
@@ -107,9 +110,9 @@ const PracticeScreen = () => {
         />
       ) : (
         <SessionRunner
-          backControl={sessionBackControl}
           continueControl={
             <Button
+              enter={true}
               onClick={async () => {
                 await router.invalidate();
                 setSessionGeneration((current) => current + 1);
@@ -120,13 +123,14 @@ const PracticeScreen = () => {
                 : 'Weiter üben'}
             </Button>
           }
-          emptyMessage="Für jetzt geschafft"
+          empty={{ title: 'Für jetzt geschafft', text: null, done: true }}
           key={`${direction}-${sessionGeneration}-${session.items
             .map((item) => `${item.cardId}-${item.revision}`)
             .join('|')}`}
           mode="scheduled"
           prepareExamples={prepareVocabularyExamples}
           preparePitfalls={prepareSpellingPitfalls}
+          renderBackControl={renderSessionBack}
           session={session}
           subject={course}
           submit={submitAnswer}

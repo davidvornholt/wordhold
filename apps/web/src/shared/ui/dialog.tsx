@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react';
 import { Button } from './button';
+import { sheetClass, sheetTitleClass } from './sheet-styles';
 
 type ModalProps = {
   readonly open: boolean;
@@ -126,7 +127,8 @@ type DialogProps = Omit<
   readonly closeLabel?: string;
 };
 
-// A modal card with its title at the top, over the dimmed page.
+// A sheet over the page with its title at the top. It is held near the top
+// of the window, so its title stays put whatever is shown under it.
 export const Dialog = ({
   title,
   description,
@@ -139,30 +141,33 @@ export const Dialog = ({
   return (
     <Modal
       {...modal}
-      className="m-auto max-w-lg border border-border bg-card p-6 backdrop:bg-foreground/40"
+      className={`mx-auto mt-4 mb-auto max-w-xl px-1 pt-4 pb-6 sm:mt-[12dvh] sm:max-h-[calc(88dvh-1rem)] ${sheetClass}`}
       describedBy={description === undefined ? undefined : descriptionId}
       labelledBy={titleId}
       onCancel={modal.onClose}
     >
-      <div className="flex flex-col gap-4">
+      <div className="flex animate-appear flex-col gap-5">
         <div className="flex flex-col gap-2">
-          <div className="flex items-start justify-between gap-4">
-            <h2 className="font-display text-xl" id={titleId}>
+          <div className="flex items-start justify-between gap-6">
+            <h2 className={`min-w-0 ${sheetTitleClass}`} id={titleId}>
               {title}
             </h2>
             {closeLabel === undefined ? null : (
               <Button
-                className="-my-2.5 shrink-0"
+                className="-mt-1.5 shrink-0"
                 disabled={!modal.closable}
                 onClick={modal.onClose}
-                variant="quiet-muted"
+                variant="quiet"
               >
                 {closeLabel}
               </Button>
             )}
           </div>
           {description === undefined ? null : (
-            <div className="text-sm" id={descriptionId}>
+            <div
+              className="max-w-[44em] text-base text-muted-foreground sm:text-[1.0625rem]"
+              id={descriptionId}
+            >
               {description}
             </div>
           )}

@@ -1,5 +1,4 @@
 import { maximumEntriesPerPage } from '@wordhold/ai/extraction/schema';
-import { PlusIcon } from 'lucide-react';
 import type { GeneratedExample } from '../../../shared/examples/example-draft';
 import { Button } from '../../../shared/ui/button';
 import type { UnitSelectionData } from '../schemas/import-payload';
@@ -9,7 +8,13 @@ import { type RowRemoval, rowWasAdded, type UnitSection } from './draft-rows';
 import { entryRange } from './entry-range';
 import { EntryRow } from './entry-row';
 import { LedgerColumnHeads } from './ledger-column-heads';
-import { ledgerGrid } from './ledger-grid';
+import {
+  ledgerGrid,
+  ledgerHeadSpan,
+  ledgerInset,
+  ledgerLeftColumn,
+  ledgerRightColumn,
+} from './ledger-grid';
 import { LedgerSectionHead } from './ledger-section-head';
 import { entryRemovalNotice } from './removal-notice';
 import { RemovedRow } from './removed-row';
@@ -138,9 +143,9 @@ export const EntryLedger = ({
   );
 
   return (
-    <div className="border border-border bg-card px-2 pt-4 pb-2 sm:px-3">
-      <div className={`${ledgerGrid} gap-y-4 pb-4`}>
-        <div className="col-start-2 sm:pr-4">
+    <div className="flex flex-col">
+      <div className={`${ledgerGrid} gap-y-4 pb-7`}>
+        <div className={`${ledgerLeftColumn} ${ledgerHeadSpan}`}>
           <BookPicker
             books={books}
             disabled={busy}
@@ -149,11 +154,11 @@ export const EntryLedger = ({
           />
         </div>
         {firstSection === undefined ? null : (
-          <div className="col-start-2 sm:col-start-3 sm:pl-4">
+          <div className={`${ledgerRightColumn} ${ledgerHeadSpan}`}>
             <UnitPicker
               detail={
                 laterSections.length === 0 ? null : (
-                  <span className="text-muted-foreground text-xs">
+                  <span className="text-muted-foreground text-sm">
                     {entryRange(firstSection.start, firstSection.end)}
                   </span>
                 )
@@ -171,7 +176,7 @@ export const EntryLedger = ({
       <LedgerColumnHeads grid={ledgerGrid} left={targetLabel} right="Deutsch" />
       {rows.length === 0 && removedRow !== null ? <ul>{removedRow}</ul> : null}
       {rows.length === 0 ? (
-        <p className="border-border border-b py-4 pl-1 text-muted-foreground text-sm sm:pl-10">
+        <p className={`${ledgerInset} pb-3 text-muted-foreground`}>
           Diese Seite hat noch keine Einträge. Füge die Vokabeln von dem Foto
           selbst hinzu.
         </p>
@@ -197,13 +202,12 @@ export const EntryLedger = ({
         );
       })}
       <Button
-        className="w-full justify-start pl-1 sm:pl-10"
+        className={`${ledgerInset} self-start`}
         data-ledger-add={true}
         disabled={busy || rows.length >= maximumEntriesPerPage}
         onClick={form.appendRow}
-        variant="quiet-muted"
+        variant="quiet"
       >
-        <PlusIcon aria-hidden={true} className="size-4" />
         Eintrag hinzufügen
       </Button>
     </div>

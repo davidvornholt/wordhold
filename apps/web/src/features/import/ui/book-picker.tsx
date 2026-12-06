@@ -60,7 +60,7 @@ export const BookPicker = ({
           className={
             books.length === 0
               ? 'flex flex-col gap-1'
-              : 'mt-2 flex flex-col gap-1'
+              : 'mt-3 flex flex-col gap-1'
           }
         >
           <label className="eyebrow" htmlFor={nameId}>

@@ -24,7 +24,7 @@ const chooseDelete = async (page: Page) => {
 const notice = (page: Page) =>
   page.getByRole('status', { name: 'Status der Auswahl' });
 const intro = (page: Page) =>
-  page.getByText('Termine gelten pro Abfragerichtung.', { exact: false });
+  page.getByText('Hake an, was du gezielt üben möchtest.', { exact: false });
 const entryRow = (page: Page, name: string) =>
   page.getByRole('button', { exact: true, name });
 const select = (page: Page, name: string) =>
@@ -237,12 +237,20 @@ test('the selection menu works from the keyboard and closes without a choice', a
   await expect(menu).toHaveCount(0);
   await expect(button).toBeFocused();
 
+  // The menu is the bar's last control: Tab closes it and leaves the bar,
+  // Shift+Tab closes it and reaches the action before it.
   await page.keyboard.press('Enter');
   await expect(items.first()).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(menu).toHaveCount(0);
+  await expect(button).not.toBeFocused();
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(items.first()).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(menu).toHaveCount(0);
   await expect(
-    page.getByRole('button', { name: 'Auswahl kennenlernen' }),
+    page.getByRole('button', { name: 'Sätze übersetzen' }),
   ).toBeFocused();
 
   await button.click();

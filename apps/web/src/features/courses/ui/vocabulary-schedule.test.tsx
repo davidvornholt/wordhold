@@ -7,6 +7,7 @@ import {
   answerSuffix,
   answerTally,
   cardStatus,
+  entryStanding,
   hasOpenLearning,
   learningChangeFor,
   scheduleSummary,
@@ -124,5 +125,87 @@ describe('vocabulary schedule', () => {
     expect(hasOpenLearning([unlearned], ['to_target', 'to_synonym'])).toBe(
       true,
     );
+  });
+});
+
+describe('how a word stands in a list', () => {
+  it('stands a word as firmly as the direction that comes back first', () => {
+    const [first, second] = entry.cards;
+    const withDueDates = (
+      firstDue: string,
+      secondDue: string,
+    ): VocabularyEntry => ({
+      ...entry,
+      cards: [
+        { ...first, dueAt: new Date(firstDue) } as VocabularyCard,
+        { ...second, dueAt: new Date(secondDue) } as VocabularyCard,
+      ],
+    });
+    const both: ReadonlyArray<VocabularyCard['direction']> = [
+      'to_target',
+      'to_native',
+    ];
+
+    // Overdue in one direction, a day ahead in the other.
+    expect(entryStanding(entry, both, now)).toEqual({
+      hold: 'shaky',
+      hollow: false,
+    });
+    expect(
+      entryStanding(
+        withDueDates('2026-12-01T10:00:00Z', '2026-09-03T10:00:00Z'),
+        both,
+        now,
+      ),
+    ).toEqual({ hold: 'settling', hollow: false });
+    // A direction the course does not practise does not weaken the word.
+    expect(
+      entryStanding(
+        withDueDates('2026-12-01T10:00:00Z', '2026-08-28T10:00:00Z'),
+        ['to_target'],
+        now,
+      ),
+    ).toEqual({ hold: 'held', hollow: false });
+  });
+
+  it('draws a word as outlines until one direction is learned', () => {
+    const [first, second] = entry.cards;
+    const unlearned = {
+      state: 'new',
+      dueAt: null,
+      introducedAt: null,
+    } as const;
+    const both: ReadonlyArray<VocabularyCard['direction']> = [
+      'to_target',
+      'to_native',
+    ];
+
+    expect(
+      entryStanding(
+        {
+          ...entry,
+          cards: [
+            { ...first, ...unlearned } as VocabularyCard,
+            { ...second, ...unlearned } as VocabularyCard,
+          ],
+        },
+        both,
+        now,
+      ),
+    ).toEqual({ hold: 'firm', hollow: true });
+    // Learned in one direction but not practised yet: filled and loose.
+    expect(
+      entryStanding(
+        {
+          ...entry,
+          cards: [
+            { ...first, ...unlearned } as VocabularyCard,
+            { ...second, state: 'new', dueAt: null } as VocabularyCard,
+          ],
+        },
+        both,
+        now,
+      ),
+    ).toEqual({ hold: 'shaky', hollow: false });
   });
 });

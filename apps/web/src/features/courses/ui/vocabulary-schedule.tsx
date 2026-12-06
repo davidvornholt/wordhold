@@ -51,11 +51,12 @@ export const ScheduleItems = ({
 }: ScheduleItemsProps) => (
   <>
     {entry.cards.map((card) => (
-      <div className="grid gap-0.5" key={card.cardId}>
-        <dt className="font-medium">
-          {directionLabel(card.direction, subject)}
-        </dt>
-        <dd className="text-muted-foreground">
+      <div
+        className="flex flex-col border-border border-t py-3"
+        key={card.cardId}
+      >
+        <dt className="eyebrow">{directionLabel(card.direction, subject)}</dt>
+        <dd>
           <CardSchedule
             card={card}
             enabled={enabledDirections.includes(card.direction)}

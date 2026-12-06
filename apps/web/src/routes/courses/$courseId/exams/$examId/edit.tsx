@@ -15,7 +15,9 @@ import { ActionLink } from '../../../../../shared/ui/action-link';
 import { BackLink } from '../../../../../shared/ui/back-link';
 import { Button } from '../../../../../shared/ui/button';
 import { ConfirmDialog } from '../../../../../shared/ui/confirm-dialog';
+import { faultClass } from '../../../../../shared/ui/fault-styles';
 import { PageLayout } from '../../../../../shared/ui/page-layout';
+import { sectionTextClass } from '../../../../../shared/ui/page-styles';
 import { getExamOfCourse } from '../-exam-of-course';
 
 // Deleting a test removes its rounds. The answers stay in the review log as
@@ -34,21 +36,20 @@ const DeleteExam = ({
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   return (
-    <section className="flex flex-col gap-3">
-      <Button
-        className="w-fit"
-        onClick={() => setOpen(true)}
-        variant="destructive"
-      >
+    <section className="flex flex-col items-start gap-3">
+      <Button onClick={() => setOpen(true)} variant="quiet">
         Test löschen
       </Button>
-      <output aria-live="polite" className="text-destructive text-sm">
+      <output
+        aria-live="polite"
+        className={status === null ? undefined : faultClass}
+      >
         {status}
       </output>
       <ConfirmDialog
         busy={busy}
         cancelLabel="Behalten"
-        confirmLabel="Löschen"
+        confirmLabel="Test löschen"
         description="Seine Runden und Ergebnisse verschwinden. Deine Antworten zählen weiter für den Lernplan."
         onCancel={() => setOpen(false)}
         onConfirm={async () => {
@@ -86,14 +87,14 @@ const EditExamScreen = () => {
       backControl={<BackLink {...examPage}>{exam.name}</BackLink>}
       title={`${exam.name} bearbeiten`}
     >
-      <p className="text-muted-foreground text-sm">
+      <p className={sectionTextClass}>
         Runden, die du schon gemacht hast, behalten die Karten, die sie
         abgefragt haben. Die nächste Runde fragt den Test so ab, wie du ihn hier
         speicherst.
       </p>
       <ExamForm
         cancelControl={
-          <ActionLink {...examPage} variant="quiet-muted">
+          <ActionLink {...examPage} variant="quiet">
             Abbrechen
           </ActionLink>
         }
@@ -111,7 +112,7 @@ const EditExamScreen = () => {
         subject={course}
         submitLabel="Speichern"
       />
-      <div className="border-border border-t pt-6">
+      <div className="mt-4 border-border border-t pt-4">
         <DeleteExam courseId={course.id} examId={exam.id} name={exam.name} />
       </div>
     </PageLayout>

@@ -10,23 +10,38 @@ const streakLabel = (streak: number): string =>
     : `${countNoun(streak, 'Tag', 'Tage')} in Folge`;
 
 const dayClass = (day: PracticeDay, today: boolean): string => {
-  const fill = day.practiced
-    ? 'border-primary bg-primary'
-    : 'border-border bg-card';
-  return today ? `${fill} outline-2 outline-offset-2 outline-primary/40` : fill;
+  const rule = day.practiced
+    ? 'border-foreground'
+    : 'border-transparent text-muted-foreground';
+  return today ? `${rule} font-extrabold` : rule;
 };
 
 type WeekStripProps = {
   // Oldest first, today last.
   readonly week: ReadonlyArray<PracticeDay>;
   readonly streak: number;
+  // What was practised today, said beside the streak.
+  readonly detail?: string | null;
 };
 
-// Seven squares, one per day, filled on days with at least one answer. The
-// square is the visual; the visually hidden text names the day and its state.
-export const WeekStrip = ({ week, streak }: WeekStripProps) => (
-  <div className="flex flex-col gap-2 sm:items-end">
-    <ol aria-label="Die letzten sieben Tage" className="flex gap-1.5">
+// The last seven days as their weekday letters. A day with at least one
+// answer stands on a rule, and today is set heavier. The visually hidden
+// text names each day and its state.
+export const WeekStrip = ({ week, streak, detail = null }: WeekStripProps) => (
+  <div className="flex flex-col gap-1 text-[0.9375rem] sm:items-end sm:text-right">
+    <p className="text-muted-foreground">
+      <b className="font-[650] text-foreground">{streakLabel(streak)}</b>
+      {detail === null ? null : (
+        <>
+          <span className="max-sm:hidden"> · </span>
+          <span className="max-sm:block">{detail}</span>
+        </>
+      )}
+    </p>
+    <ol
+      aria-label="Die letzten sieben Tage"
+      className="flex gap-2 font-semibold text-[0.8125rem]"
+    >
       {week.map((day, index) => {
         const today = index === week.length - 1;
         const label = weekdayLabels[day.weekday] ?? '';
@@ -34,22 +49,15 @@ export const WeekStrip = ({ week, streak }: WeekStripProps) => (
           day.practiced ? 'geübt' : 'nicht geübt'
         }`;
         return (
-          <li className="flex flex-col items-center gap-1.5" key={day.day}>
-            <span
-              aria-hidden="true"
-              className={`block size-6 border transition-colors ${dayClass(day, today)}`}
-            />
-            <span
-              aria-hidden="true"
-              className={`text-xs ${today ? 'font-medium' : 'text-muted-foreground'}`}
-            >
-              {label}
-            </span>
+          <li
+            className={`border-b-(length:--rule-thin) min-w-5 pb-0.5 text-center ${dayClass(day, today)}`}
+            key={day.day}
+          >
+            <span aria-hidden="true">{label}</span>
             <span className="sr-only">{description}</span>
           </li>
         );
       })}
     </ol>
-    <p className="text-sm">{streakLabel(streak)}</p>
   </div>
 );

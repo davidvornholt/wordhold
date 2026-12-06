@@ -19,6 +19,17 @@ export type StudyAction = {
   };
 };
 
+// What the bar's actions say. The bar names the selection itself, so an
+// action says only what to do with it, which keeps the bar short on a phone.
+// Its full name stays for assistive technology.
+export const studyActionLabels: Record<
+  StudyIntent,
+  { readonly label: string; readonly name: string }
+> = {
+  learn: { label: 'Kennenlernen', name: 'Auswahl kennenlernen' },
+  practice: { label: 'Üben', name: 'Auswahl üben' },
+};
+
 // Practice asks only what has been learned or skipped, so a selection with
 // directions still open offers learning them as well. Learning leads, since
 // it ends in practice anyway.

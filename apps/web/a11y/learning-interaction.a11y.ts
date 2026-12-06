@@ -55,7 +55,7 @@ test('a full learning section offers at most twenty more vocabulary items', asyn
 }) => {
   await page.goto('/?state=learn-section-done');
   const continueLearning = page.getByRole('button', {
-    name: 'Weitere 20 Vokabeln kennenlernen · Deutsch → Englisch',
+    name: 'Weitere 20 Vokabeln kennenlernen',
   });
 
   await expect(continueLearning).toBeVisible();
@@ -145,11 +145,7 @@ test('the learning pass asks again for a wrong copy and records only the correct
       name: '1 Vokabel kennenlernen · Englisch → Deutsch',
     }),
   ).toBeVisible();
-  await expect(
-    page.getByRole('button', {
-      name: 'Jetzt üben · Deutsch → Englisch',
-    }),
-  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Jetzt üben' })).toBeVisible();
 
   await page
     .getByRole('button', {

@@ -1,9 +1,11 @@
+import type { AnswerDirection } from '@wordhold/db/schema/directions';
 import { useRef, useState } from 'react';
 import type { VocabularyEntry } from '../src/features/courses/schemas/course-units';
 import type { VocabularyFilter } from '../src/features/courses/schemas/vocabulary-search';
 import { SelectionNotice } from '../src/features/courses/ui/selection-notice';
 import { VocabularyExample } from '../src/features/courses/ui/vocabulary-example';
 import { VocabularyLibrary } from '../src/features/courses/ui/vocabulary-library';
+import { VocabularyListIntro } from '../src/features/courses/ui/vocabulary-list-intro';
 import type { PreparePitfalls } from '../src/shared/pitfalls/pitfall-model';
 import { PageLayout } from '../src/shared/ui/page-layout';
 import { englishSubject } from './course-fixture-data';
@@ -250,26 +252,22 @@ export const VocabularyFixture = ({
   );
   const [selectionNotice, setSelectionNotice] = useState('');
   const introRef = useRef<HTMLParagraphElement>(null);
+  const enabledDirections: ReadonlyArray<AnswerDirection> = related
+    ? ['to_target', 'to_native', 'to_synonym', 'to_antonym']
+    : ['to_target', 'to_native'];
   return (
     <PageLayout
       backControl={fixtureBackControl('English A2', 'course')}
       title="Vokabelliste"
     >
-      <p
-        className="text-muted-foreground text-sm focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+      <VocabularyListIntro
+        enabledDirections={enabledDirections}
+        entries={entries}
         ref={introRef}
-        tabIndex={-1}
-      >
-        Termine gelten pro Abfragerichtung. Wähle Vokabeln aus beliebigen
-        Einheiten.
-      </p>
+      />
       <SelectionNotice notice={selectionNotice} />
       <VocabularyLibrary
-        enabledDirections={
-          related
-            ? ['to_target', 'to_native', 'to_synonym', 'to_antonym']
-            : ['to_target', 'to_native']
-        }
+        enabledDirections={enabledDirections}
         entries={entries}
         entryActions={
           new URLSearchParams(globalThis.location.search).get(
@@ -282,7 +280,9 @@ export const VocabularyFixture = ({
         initialFilter={fixtureFilters[state] ?? 'all'}
         layout="by-place"
         onSelectionNotice={setSelectionNotice}
-        renderStudyAction={(action) => <FixtureStudyAction action={action} />}
+        renderStudyAction={(action) => (
+          <FixtureStudyAction action={action} screenKey={true} />
+        )}
         subject={englishSubject}
       />
     </PageLayout>
