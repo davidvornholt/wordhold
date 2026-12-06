@@ -4,9 +4,12 @@ import type { Mover } from './flight';
 import { endFlight, paintFlight, stepFlight } from './flight';
 import type { Hold } from './hold';
 import { HOLDS } from './hold';
+import type { Tail } from './ink';
+import { tailOf } from './ink';
 import { chooseLeans } from './lean';
 import { glyphOf, kerningOf, SPACE } from './metrics';
 import { hashSeed } from './random';
+import { closeGap, createGap, layGap, openGap } from './tail-gap';
 
 // A standing word: single letters on a rule. How firmly they stand is the
 // hold of the word. Each letter is a spring about the point its foot rests
@@ -18,6 +21,9 @@ export type WordLetter = Mover & {
   readonly index: number;
   // Room before the letter: the spaces that precede it and its kerning.
   readonly gap: number;
+  // The letter's tail below the baseline, and the gap the rule leaves for it.
+  readonly tail: Tail | undefined;
+  readonly tailGap: HTMLElement | undefined;
   // Degrees the letter stands at when at rest, and its angle now.
   lean: number;
   angle: number;
@@ -52,7 +58,20 @@ const RADIANS = Math.PI / 180;
 const SWING_LIMIT = 17;
 const SWING_PAST_LEAN = 4;
 
+// The gap for a letter's tail is open while the letter stands on the rule.
+const paintGap = (letter: WordLetter): void => {
+  if (!letter.tailGap) {
+    return;
+  }
+  if (letter.flight || letter.y !== 0) {
+    closeGap(letter.tailGap);
+  } else {
+    openGap(letter.tailGap, letter.angle, letter.glyph.footLift);
+  }
+};
+
 const paintLetter = (letter: WordLetter): void => {
+  paintGap(letter);
   if (letter.flight) {
     paintFlight(letter, letter.flight);
     return;
@@ -102,6 +121,9 @@ export const layoutWord = (word: WordBody, instant: boolean): void => {
     letter.element.style.marginLeft = before
       ? `calc(${room.toFixed(4)}em + var(--word-loosen, 0em))`
       : `${room.toFixed(4)}em`;
+    if (letter.tailGap && before?.tail) {
+      layGap(letter.tailGap, before.tail.after + room);
+    }
     if (instant) {
       letter.angle = letter.lean;
       letter.spin = 0;
@@ -235,9 +257,13 @@ const buildLetters = (
   text: string,
 ): Array<WordLetter> => {
   const letters: Array<WordLetter> = [];
+  const characters = [...text];
+  const last = characters.length - 1;
   let spaces = 0;
   let before = '';
-  for (const [index, character] of [...text].entries()) {
+  // The letter before, across any spaces, has a tail that ends near this one.
+  let closes = false;
+  for (const [index, character] of characters.entries()) {
     if (character === ' ') {
       spaces += SPACE;
       before = '';
@@ -245,10 +271,22 @@ const buildLetters = (
       const letterElement = document.createElement('i');
       letterElement.className = 'letter';
       letterElement.textContent = character;
-      element.append(letterElement);
+      const glyph = glyphOf(character);
+      const tail = tailOf(character);
+      const tailGap = tail
+        ? createGap(tail, glyph.advance, {
+            first: index === 0,
+            last: index === last,
+            joins: closes && tail.opens,
+          })
+        : undefined;
+      closes = tail?.closes === true;
+      element.append(letterElement, ...(tailGap ? [tailGap] : []));
       letters.push({
         element: letterElement,
-        glyph: glyphOf(character),
+        glyph,
+        tail,
+        tailGap,
         character,
         index,
         gap: spaces + kerningOf(before, character),
@@ -272,9 +310,9 @@ const buildLetters = (
   return letters;
 };
 
-// Stand a word in an element. The element holds nothing but the letters
-// and is hidden from assistive technology: the word's text is given beside
-// it by whoever calls.
+// Stand a word in an element. The element holds nothing but the letters and
+// the gaps for their tails, and is hidden from assistive technology: the
+// word's text is given beside it by whoever calls.
 export const createWord = (
   element: HTMLElement,
   text: string,

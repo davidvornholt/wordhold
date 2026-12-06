@@ -34,7 +34,7 @@ export const WordLine = ({
       words={fits.map((text) => ({ text, hold: 'typed' }))}
     >
       <div className="word-line col-start-1 row-start-1">
-        {children}
+        {/* Before what stands on it, so that the tail of a letter lies over the rule. */}
         <span
           aria-hidden="true"
           className="word-line-rule pointer-events-none overflow-hidden"
@@ -43,6 +43,7 @@ export const WordLine = ({
             <span className="block h-full w-1/4 animate-scan bg-background motion-reduce:hidden" />
           ) : null}
         </span>
+        {children}
       </div>
       {below}
     </WordFit>

@@ -79,7 +79,7 @@ const StandingTitle = ({ text, headingRef }: StandingTitleProps) => {
           {words.map((word) => (
             <span
               aria-hidden="true"
-              className="shelf inline-flex items-end pe-[0.24em] last:pe-[0.1em]"
+              className="shelf inline-flex items-end pe-[0.24em] not-last:[--tail-ends:0] last:pe-[0.1em]"
               key={word.id}
             >
               <StandingWord

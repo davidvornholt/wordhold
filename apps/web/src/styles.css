@@ -202,8 +202,15 @@
   line-height: 1.3;
 }
 
-/* The rule a word stands on, and the thin rule everything else is set on. */
+/*
+ * The rule a word stands on, and the thin rule everything else is set on. A
+ * shelf ends where its word ends, which the tail of a letter at an end of
+ * the word goes by (tail-gap).
+ */
 @utility shelf {
+  --tail-ground: var(--background);
+  --tail-ends: 1;
+
   border-block-end: var(--rule-shelf) solid var(--foreground);
 }
 

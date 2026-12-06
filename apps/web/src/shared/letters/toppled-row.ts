@@ -9,8 +9,9 @@ import {
   startFlight,
   stepFlight,
 } from './flight';
+import { outlineOf } from './ink';
 import type { Glyph } from './metrics';
-import { glyphOf, isNarrow, outlineOf } from './metrics';
+import { glyphOf, isNarrow } from './metrics';
 import type { Push } from './pointer';
 import { clamp, seededRandom } from './random';
 import type { Lying, Outline } from './row';

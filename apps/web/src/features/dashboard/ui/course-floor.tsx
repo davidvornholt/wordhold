@@ -231,8 +231,10 @@ const CourseColumn = ({
     : languageSubtitle(course.name, course.targetLanguage);
   return (
     <li className="flex min-w-0 flex-col sm:flex-[1_1_13rem]">
-      {/* The names of a row stand on one line, whatever their size. */}
-      <div className="@container flex items-end pe-4 sm:h-(--name-room) sm:pe-6">
+      {/* The names of a row stand on one line, whatever their size. They
+          are drawn over the floors of the row, each of which runs across
+          the window, so that the tail of a letter lies over the floor. */}
+      <div className="@container stands-on-rule z-1 flex items-end pe-4 sm:h-(--name-room) sm:pe-6">
         {name}
       </div>
       <div aria-hidden="true" className={ruleClass} />
@@ -311,7 +313,7 @@ export const CourseFloor = ({
     );
   return (
     <div
-      className={`flex flex-col gap-y-8 [--name-room:4.75rem] sm:flex-row sm:flex-wrap sm:gap-y-10 ${bleed ? 'page-column' : ''}`}
+      className={`isolate flex flex-col gap-y-8 [--name-room:4.75rem] sm:flex-row sm:flex-wrap sm:gap-y-10 ${bleed ? 'page-column' : ''}`}
     >
       {shown.map(({ kind, heading, intro, listed }) => (
         <section

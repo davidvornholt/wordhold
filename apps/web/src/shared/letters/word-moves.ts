@@ -3,6 +3,7 @@ import { startFlight } from './flight';
 import type { Hold } from './hold';
 import { HOLDS } from './hold';
 import { clamp, seededRandom } from './random';
+import { widenGap } from './tail-gap';
 import type { WordBody, WordLetter } from './word';
 import { layoutWord, restWord, wordFontSize } from './word';
 
@@ -177,6 +178,9 @@ export const hollowLetters = (
     if (which(letter)) {
       letter.hollow = true;
       letter.element.classList.add('letter-hollow');
+      if (letter.tailGap) {
+        widenGap(letter.tailGap, true);
+      }
     }
   }
 };
@@ -187,6 +191,9 @@ export const fillLetters = (word: WordBody): void => {
     if (letter.hollow) {
       letter.hollow = false;
       letter.element.classList.remove('letter-hollow');
+      if (letter.tailGap) {
+        widenGap(letter.tailGap, false);
+      }
       letter.spin += (letter.index % 2 === 1 ? 1 : -1) * 34;
     }
   }

@@ -4,6 +4,35 @@
  */
 
 /*
+ * A rule gives way around the tail of a letter that stands on it (tail-gap)
+ * or is typed on it (typed-gaps), as an underline does: a piece of the page
+ * lies over the rule there. --tail-air is the air a tail keeps from the
+ * rule. The piece is taller than the rule by --tail-edge above and below,
+ * because the two are put on whole pixels each on its own. Between two
+ * tails, a stretch of the rule shorter than --tail-least would read as a
+ * dash of its own, so it goes too.
+ *
+ * Only a rule a word stands on gives way: a shelf, a word line, or a rule
+ * as thick under what carries stands-on-rule. Each names the color of the
+ * page the rule lies on (--tail-ground), which the piece is painted in.
+ * Anywhere else a tail hangs over what is under it, such as the hairline of
+ * a list row.
+ */
+@layer base {
+  :root {
+    --tail-air: max(0.06em, 3px);
+    --tail-edge: 1px;
+    --tail-least: calc(3 * var(--rule-shelf));
+    /* The outline of a hollow letter. */
+    --hollow-stroke: max(0.05em, 2.2px);
+  }
+}
+
+@utility stands-on-rule {
+  --tail-ground: var(--background);
+}
+
+/*
  * A word. The box of a letter ends at its baseline, so the letters stand
  * on whatever bottom edge the word is set on. The padding lets the pointer
  * reach the tall letters, which rise above that box.
@@ -23,10 +52,14 @@
   cursor: default;
 }
 
-/* The element the engine builds the letters in. */
+/*
+ * The element the engine builds the letters in, and the gaps for their
+ * tails. It keeps the gaps under its letters and over the rule it stands on.
+ */
 @utility word-letters {
   display: inline-flex;
   align-items: flex-end;
+  isolation: isolate;
 }
 
 /*
@@ -46,15 +79,135 @@
 
 /*
  * Hollow: missed, or not sure. The outline grows outwards, so a hollow
- * letter takes that much more room.
+ * letter takes that much more room, and so does the gap for its tail.
  */
 @utility letter-hollow {
-  --hollow-stroke: max(0.05em, 2.2px);
-
   padding: 0 calc(var(--hollow-stroke) * 0.7);
   color: var(--background);
   -webkit-text-stroke: var(--hollow-stroke) var(--foreground);
   paint-order: stroke fill;
+}
+
+/*
+ * The gap a rule leaves for the tail of a letter that stands on it: g, p,
+ * y. The engine puts it after its letter, where it takes no room, says how
+ * wide the letter is and where in it the tail hangs (--tail-width,
+ * --tail-left, --tail-right), and closes the gap while the letter is in the
+ * air. A letter that leans takes its tail along the rule, and the gap goes
+ * with it (--tail-shift).
+ *
+ * What the air around a tail leaves of the rule may be only a stub, and the
+ * gap takes that too. On a shelf, which begins 0.03em before its word and
+ * ends 0.1em after it, that is the rest of the rule beyond a tail at an end
+ * of the word: the engine says which end (--tail-opens, --tail-closes) and
+ * the shelf that it is one (--tail-ends). On any rule it is what is left
+ * between this gap and the gap of the letter before, whose tail ends
+ * --tail-back before this letter: where nothing of a letter stands between
+ * the two (--tail-joins), and where the stretch is shorter than
+ * --tail-least. The end of a gap that takes a stub stays where it is when
+ * the letter leans.
+ */
+@utility tail-gap {
+  --tail-wider: var(--tail-grown, 0px);
+  --tail-box: calc(var(--tail-width) + 1.4 * var(--tail-wider));
+  --tail-from: calc(
+    var(--tail-left) -
+    var(--tail-air) +
+    0.2 *
+    var(--tail-wider)
+  );
+  --tail-to: calc(
+    var(--tail-right) +
+    var(--tail-air) +
+    1.2 *
+    var(--tail-wider)
+  );
+  /* From where this gap begins back into the gap of the letter before. */
+  --tail-reach: calc(
+    var(--tail-back, 100em) +
+    var(--tail-from) +
+    var(--tail-air)
+  );
+  --stub-before: max(
+    0px,
+    var(--tail-ends, 0) *
+    var(--tail-opens, 0) *
+    (var(--tail-from) + 0.06em),
+    var(--tail-joins, 0) *
+    var(--tail-reach),
+    min(
+      var(--tail-reach),
+      (var(--tail-least) + 2 * var(--tail-air) - var(--tail-reach)) *
+      9999
+    )
+  );
+  --stub-after: calc(var(--tail-ends, 0) * var(--tail-closes, 0));
+  /* How far an end of the gap may go with a lean: nowhere if it takes a stub. */
+  --tail-free: max(0px, 100px - var(--stub-before) * 9999);
+  --shift-before: clamp(
+    -1 *
+    var(--tail-free),
+    var(--tail-shift, 0px),
+    var(--tail-free)
+  );
+  --shift-after: calc((1 - var(--stub-after)) * var(--tail-shift, 0px));
+
+  position: relative;
+  z-index: -1;
+  flex: none;
+  inline-size: 0;
+  block-size: 0;
+
+  /* biome-ignore lint/nursery/useLayeredStyles: Tailwind puts a utility, and with it the rules nested in it, in its utilities layer. */
+  &::before {
+    position: absolute;
+    inset-block-start: calc(-1 * var(--tail-edge));
+    inset-inline-start: calc(
+      var(--tail-from) -
+      var(--stub-before) +
+      var(--shift-before) -
+      var(--tail-box)
+    );
+    inset-inline-end: calc(
+      var(--tail-box) -
+      var(--tail-to) -
+      var(--shift-after) -
+      var(--stub-after) *
+      (var(--tail-box) - var(--tail-to) + 0.14em)
+    );
+    block-size: calc(var(--rule-shelf) + 2 * var(--tail-edge));
+    background-color: var(--tail-ground, transparent);
+    content: "";
+    pointer-events: none;
+  }
+}
+
+/* The gap for the tail of a hollow letter. */
+@utility tail-gap-hollow {
+  --tail-grown: var(--hollow-stroke);
+}
+
+/*
+ * What is typed on a word line, set once more as the field sets it and
+ * unseen, to find where its tails hang (typed-tails.tsx).
+ */
+@utility typed-tails {
+  visibility: hidden;
+  letter-spacing: -0.014em;
+}
+
+/*
+ * Lies over the rule under what is typed, with --typed-room beside the
+ * text for a tail that reaches out of it. The engine paints it in the color
+ * of the page where a tail hangs.
+ */
+@utility typed-gaps {
+  --typed-room: 1em;
+
+  position: absolute;
+  inset-block-start: calc(100% - var(--tail-edge));
+  inset-inline: calc(-1 * var(--typed-room));
+  block-size: calc(var(--rule-shelf) + 2 * var(--tail-edge));
 }
 
 /* A letter that stands in no word: one of a toppled row, or fallen. */
@@ -106,6 +259,8 @@
  * line is the size of its letters.
  */
 @utility word-line {
+  --tail-ground: var(--background);
+
   position: relative;
   block-size: 1.2em;
 }

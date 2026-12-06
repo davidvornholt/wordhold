@@ -1,4 +1,5 @@
 import type { ReactNode, RefObject } from 'react';
+import { TypedTails } from '../letters/typed-tails';
 import type { CharacterSet } from '../practice/answer-characters';
 import { CharacterPalette } from './character-palette';
 import {
@@ -176,6 +177,7 @@ const LineField = ({
     padded={characters !== null}
     pending={pending}
   >
+    <TypedTails fieldRef={fieldRef} text={field.value} />
     <span
       aria-hidden="true"
       className={`word-line-stand ${field.value === '' ? '' : 'invisible'}`}

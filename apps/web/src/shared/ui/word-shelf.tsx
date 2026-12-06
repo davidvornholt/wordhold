@@ -26,7 +26,9 @@ type WordShelfProps = {
 export const WordShelf = ({ label, words, listRef }: WordShelfProps) => {
   const labelId = useId();
   return (
-    <div className="shelf flex items-end gap-5 pt-6 sm:gap-7">
+    // The shelf runs on past each of its words, so a tail at the end of a
+    // word takes no more of it than the tail's own gap.
+    <div className="shelf flex items-end gap-5 pt-6 [--tail-ends:0] sm:gap-7">
       <p className="eyebrow pb-1.5 text-sm" id={labelId}>
         {label}
       </p>
