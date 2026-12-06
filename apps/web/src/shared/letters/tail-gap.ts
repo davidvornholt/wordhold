@@ -30,6 +30,7 @@ export const createGap = (
   style.setProperty('--tail-width', `${width.toFixed(3)}em`);
   style.setProperty('--tail-left', `${tail.left.toFixed(3)}em`);
   style.setProperty('--tail-right', `${tail.right.toFixed(3)}em`);
+  style.setProperty('--tail-depth', `${tail.depth.toFixed(3)}em`);
   if (at.first && tail.opens) {
     style.setProperty('--tail-opens', '1');
   }
@@ -53,15 +54,23 @@ export const layGap = (gap: HTMLElement, back: number): void => {
 
 // Open the gap where the tail hangs now. A letter leans by `angle` degrees
 // about its foot, which rests `lift` em above the rule, and that takes its
-// tail along the rule.
+// tail along the rule. A letter `raised` pixels above the rule keeps its
+// gap for as long as its tail still reaches the rule, as it does in the
+// small hop of a word that locks.
 export const openGap = (
   gap: HTMLElement,
   angle: number,
   lift: number,
+  raised: number,
 ): void => {
   const swing = -Math.sin(angle * RADIANS);
   const { style } = gap;
   style.visibility = '';
+  if (raised > 0) {
+    style.setProperty('--tail-raised', `${raised.toFixed(1)}px`);
+  } else {
+    style.removeProperty('--tail-raised');
+  }
   style.setProperty(
     '--tail-shift',
     `calc(${(swing * lift).toFixed(3)}em + ${(swing / 2).toFixed(3)} * var(--rule-shelf))`,
@@ -73,7 +82,7 @@ export const widenGap = (gap: HTMLElement, hollow: boolean): void => {
   gap.classList.toggle('tail-gap-hollow', hollow);
 };
 
-// Close the gap: its letter is in the air, and the rule is whole.
+// Close the gap: its letter is in flight, and the rule is whole.
 export const closeGap = (gap: HTMLElement): void => {
   gap.style.visibility = 'hidden';
 };

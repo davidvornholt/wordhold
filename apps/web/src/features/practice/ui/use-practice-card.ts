@@ -43,7 +43,7 @@ export const usePracticeCard = ({
 }: PracticeCardInput) => {
   const inputRef = useRef<AnswerFieldElement>(null);
   const nextButtonRef = useRef<HTMLButtonElement>(null);
-  const { example, loadExample } = usePreparedExample(
+  const { example, loadExample, preparing } = usePreparedExample(
     item.entryId,
     item.example,
     prepareExamples,
@@ -93,6 +93,7 @@ export const usePracticeCard = ({
     characters: answerCharacters(subject.kind, answerLang),
     dictation,
     example,
+    examplePreparing: preparing,
     inputRef,
     nextButtonRef,
     retype,

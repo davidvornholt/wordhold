@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { PROMPT_DROP } from '../letters/entrance';
 import { StandingTitle } from './standing-title';
 
 const promptSize =
@@ -47,6 +48,7 @@ export const WordCard = ({
     <StandingTitle
       as="h2"
       asText={size === 'sentence'}
+      entrance={PROMPT_DROP}
       id={wordId}
       lang={wordLang}
       text={word}

@@ -148,14 +148,13 @@ export const TermsFeedbackFixture = () => {
       <WordCard
         actions={
           <ContinueActions
-            busy={false}
             feedbackId={feedbackId}
             kind="terms"
             nextButtonRef={nextButtonRef}
             onOverrule={() => undefined}
             overrulable={true}
-            resolution={null}
             retypeMissing={typed.trim() === ''}
+            saving={null}
           />
         }
         instruction="Erkläre den Begriff"

@@ -183,7 +183,9 @@ export const useCardSubmission = ({
         }
         setResult(submitted);
         if (submitted.graded) {
-          await playFeedbackAudio();
+          // The card does not wait for the sound, which may first have to
+          // prepare the example sentence: the learner can move on at once.
+          playFeedbackAudio().catch(() => undefined);
         }
       },
       submissionError,

@@ -11,7 +11,7 @@ import {
   directionLabel,
   isListCourse,
 } from '../../../shared/directions';
-import { PROMPT_DROP } from '../../../shared/letters/entrance';
+import { TITLE_DROP } from '../../../shared/letters/entrance';
 import { StandingWord } from '../../../shared/letters/standing-word';
 import { Button } from '../../../shared/ui/button';
 import { Dialog } from '../../../shared/ui/dialog';
@@ -264,7 +264,7 @@ const EntryTitle = ({
   return (
     <span className="shelf inline-flex items-end ps-[0.03em] pe-[0.1em] pt-[0.3em] font-normal text-[2.75rem] tracking-normal sm:text-[3.5rem]">
       <StandingWord
-        entrance={PROMPT_DROP}
+        entrance={TITLE_DROP}
         hold={standing.hold}
         hollow={standing.hollow}
         lang={subject.targetLanguage}

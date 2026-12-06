@@ -156,7 +156,11 @@ export const revealMissed = ({
   );
   const word = standMissed(element, right, hold, new Set(from.keys()));
   const size = wordFontSize(word);
-  const origin = (element.offsetParent ?? element).getBoundingClientRect();
+  // Where the word begins. Its letters may not begin there yet: the text
+  // that kept their room goes once they are built (word-ghost).
+  const start =
+    (element.offsetParent ?? element).getBoundingClientRect().left -
+    element.offsetLeft;
   for (const letter of word.letters) {
     const stood = answer.letters.get(from.get(letter.index) ?? -1);
     if (stood) {
@@ -165,7 +169,7 @@ export const revealMissed = ({
         x:
           stood.left +
           centerX * answer.size -
-          (origin.left + letter.element.offsetLeft + centerX * size),
+          (start + letter.element.offsetLeft + centerX * size),
         y: -centerY * (answer.size - size),
         scale: answer.size / size,
         duration: 0.14,

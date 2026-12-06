@@ -167,9 +167,9 @@ export const PracticeFeedbackFixture = ({
         }
         aside={
           <FeedbackExample
-            busy={false}
             example={item.example}
             kind="language"
+            preparing={false}
             sentence={null}
             targetLanguage="en"
           />

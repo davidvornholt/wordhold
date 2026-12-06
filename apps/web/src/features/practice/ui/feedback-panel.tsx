@@ -130,9 +130,10 @@ const JudgeNotes = ({
 );
 
 type FeedbackExampleProps = {
-  readonly busy: boolean;
   readonly example: PreparedExampleSentence | null;
   readonly kind: CourseKind;
+  // The example has been asked for and has not come yet.
+  readonly preparing: boolean;
   readonly sentence: SoundControl | null;
   readonly targetLanguage: LanguageCode;
 };
@@ -141,9 +142,9 @@ type FeedbackExampleProps = {
 // below it slides down rather than jumping when a sentence prepared late
 // arrives.
 export const FeedbackExample = ({
-  busy,
   example,
   kind,
+  preparing,
   sentence,
   targetLanguage,
 }: FeedbackExampleProps) => {
@@ -158,7 +159,7 @@ export const FeedbackExample = ({
       </Unfold>
     );
   }
-  return kind === 'language' && busy ? (
+  return kind === 'language' && preparing ? (
     <p className="text-muted-foreground">Beispielsatz wird vorbereitet …</p>
   ) : null;
 };

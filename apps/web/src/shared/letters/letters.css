@@ -92,9 +92,11 @@
  * The gap a rule leaves for the tail of a letter that stands on it: g, p,
  * y. The engine puts it after its letter, where it takes no room, says how
  * wide the letter is and where in it the tail hangs (--tail-width,
- * --tail-left, --tail-right), and closes the gap while the letter is in the
- * air. A letter that leans takes its tail along the rule, and the gap goes
- * with it (--tail-shift).
+ * --tail-left, --tail-right, and --tail-depth under the baseline), and
+ * closes the gap while the letter is in flight. A letter that leans takes
+ * its tail along the rule, and the gap goes with it (--tail-shift). A
+ * letter raised above the rule (--tail-raised) keeps its gap until its tail
+ * no longer reaches the rule.
  *
  * What the air around a tail leaves of the rule may be only a stub, and the
  * gap takes that too. On a shelf, which begins 0.03em before its word and
@@ -175,7 +177,14 @@
       var(--stub-after) *
       (var(--tail-box) - var(--tail-to) + 0.14em)
     );
-    block-size: calc(var(--rule-shelf) + 2 * var(--tail-edge));
+    block-size: clamp(
+      0px,
+      (var(--tail-depth) - var(--tail-raised, 0px)) *
+      9999,
+      var(--rule-shelf) +
+      2 *
+      var(--tail-edge)
+    );
     background-color: var(--tail-ground, transparent);
     content: "";
     pointer-events: none;
@@ -256,13 +265,18 @@
  * The line an answer is typed on and stands on, as wide as its column. The
  * baseline of the letters is 1em below the top of the line, the rule lies
  * under it, and the room below is for the descenders. The font size of the
- * line is the size of its letters.
+ * line is the size of its letters. A long answer is set smaller than the
+ * line's limit, and the line then keeps the room it has at that limit, with
+ * its rule in the same place, so nothing under it moves while the answer is
+ * typed.
  */
 @utility word-line {
   --tail-ground: var(--background);
+  --line-shrunk: calc(var(--word-max, 1em) - 1em);
 
   position: relative;
   block-size: 1.2em;
+  margin-block: var(--line-shrunk) calc(0.2 * var(--line-shrunk));
 }
 
 /*

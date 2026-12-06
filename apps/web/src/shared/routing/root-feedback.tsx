@@ -1,6 +1,6 @@
 import type { ErrorComponentProps } from '@tanstack/react-router';
 import { type ReactNode, useEffect } from 'react';
-import { PROMPT_DROP } from '../letters/entrance';
+import { TITLE_DROP } from '../letters/entrance';
 import { StandingWord } from '../letters/standing-word';
 import { actionClass } from '../ui/action-styles';
 import { AppShell } from '../ui/app-shell';
@@ -68,7 +68,7 @@ const NotFoundPage = () => (
         className="shelf inline-flex items-end ps-[0.03em] pe-[0.1em]"
       >
         <StandingWord
-          entrance={PROMPT_DROP}
+          entrance={TITLE_DROP}
           hold="held"
           hollow={true}
           silent={true}

@@ -74,6 +74,12 @@ export const PracticeSessionFixture = ({
   const fixtureSearch = new URLSearchParams(globalThis.location.search);
   const lateExample = fixtureSearch.get('late-example') === 'true';
   const deferredExample = fixtureSearch.get('deferred-example') === 'true';
+  // How long the server takes to answer, in milliseconds.
+  const latency = Number(fixtureSearch.get('latency') ?? '0');
+  const afterLatency = <Value,>(value: Value): Promise<Value> =>
+    new Promise((resolve) => {
+      globalThis.setTimeout(() => resolve(value), latency);
+    });
   const deferredRef = useRef<DeferredExamples | null>(null);
   const [showSession, setShowSession] = useState(true);
   let activeItems: ReadonlyArray<FixtureCard> = sessionItems ?? items;
@@ -132,7 +138,9 @@ export const PracticeSessionFixture = ({
             'dashboard',
           )}
           session={session}
-          submit={(input) => gradeFixtureAnswer(activeItems, input)}
+          submit={async (input) =>
+            afterLatency(await gradeFixtureAnswer(activeItems, input))
+          }
           subject={subject}
         />
       ) : null}

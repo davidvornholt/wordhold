@@ -8,12 +8,22 @@ export const dropInTurn = (position: number): DropIn => ({
   kick: 26,
 });
 
-// The word a card asks for is being read at once, so its letters land
-// nearly together and stand still.
-export const PROMPT_DROP: DropIn = {
+// The title of a page is being read at once, so its letters land nearly
+// together and stand still.
+export const TITLE_DROP: DropIn = {
   delay: 0,
   stagger: 0.008,
   height: 0.6,
+  kick: 0,
+};
+
+// The word a card asks for comes with every card of a round, and the eye
+// waits for it. Its letters only settle onto the shelf: from under the line
+// above the word, and within a tenth of a second.
+export const PROMPT_DROP: DropIn = {
+  delay: 0,
+  stagger: 0.004,
+  height: 0.16,
   kick: 0,
 };
 

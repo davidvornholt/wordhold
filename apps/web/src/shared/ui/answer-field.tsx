@@ -142,9 +142,10 @@ const PageField = ({
 };
 
 // The words "Deine Antwort" on an empty line, small beside the tall cursor,
-// so the line itself stays what the eye lands on.
+// so the line itself stays what the eye lands on. They come a moment after
+// the line, when the answer of the card before has sunk behind its rule.
 const linePlaceholder =
-  'inline-block whitespace-nowrap font-word text-[max(0.3em,1.25rem)] text-muted-foreground leading-[0.66]';
+  'inline-block animate-appear whitespace-nowrap font-word text-[max(0.3em,1.25rem)] text-muted-foreground leading-[0.66] [animation-delay:var(--motion-fast)]';
 
 type LineFieldProps = Omit<AnswerFieldProps, 'multiline' | 'wraps'>;
 

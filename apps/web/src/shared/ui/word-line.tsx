@@ -14,12 +14,12 @@ type WordLineProps = {
   readonly below?: ReactNode;
 };
 
+// Smaller than the word the card asks for, which stands above the line.
 const lineSize =
-  '[--word-max:3.625rem] [--word-min:1.75rem] sm:[--word-max:clamp(5.375rem,17svh,8.75rem)]';
+  '[--word-max:2.5rem] [--word-min:1.75rem] sm:[--word-max:clamp(3rem,9.5svh,4.75rem)]';
 
-// The line an answer is typed on and then stands on: letters as large as
-// the screen allows on a thick rule. A long answer is set smaller so that
-// it fits the line.
+// The line an answer is typed on and then stands on: standing letters on a
+// thick rule. A long answer is set smaller so that it fits the line.
 export const WordLine = ({
   fits,
   pending = false,

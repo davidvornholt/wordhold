@@ -1,7 +1,8 @@
-import { PROMPT_DROP } from '../letters/entrance';
+import { TITLE_DROP } from '../letters/entrance';
 import { StandingWord } from '../letters/standing-word';
 import { useIsNarrow } from '../letters/use-is-narrow';
 import { WordFit } from '../letters/word-fit';
+import type { DropIn } from '../letters/word-moves';
 
 const wordBreaks = /\s+/u;
 // A title up to this long stands on one shelf, on a phone and elsewhere.
@@ -56,6 +57,8 @@ type StandingTitleProps = {
   // as a short one. 'whole': it stands on one shelf, smaller if need be,
   // and is text where even that does not fit.
   readonly standing?: Standing;
+  // How the standing letters come onto their shelf.
+  readonly entrance?: DropIn;
 };
 
 // What a page or a card is about. A word or a short phrase stands on a
@@ -71,6 +74,7 @@ export const StandingTitle = ({
   textSize,
   asText = false,
   standing = 'words',
+  entrance = TITLE_DROP,
 }: StandingTitleProps) => {
   const narrow = useIsNarrow();
   const pieces = asText ? null : standingPieces(text, narrow, standing);
@@ -102,7 +106,7 @@ export const StandingTitle = ({
             key={position}
           >
             <StandingWord
-              entrance={PROMPT_DROP}
+              entrance={entrance}
               hold="held"
               silent={true}
               text={piece}

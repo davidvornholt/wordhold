@@ -58,15 +58,22 @@ const RADIANS = Math.PI / 180;
 const SWING_LIMIT = 17;
 const SWING_PAST_LEAN = 4;
 
-// The gap for a letter's tail is open while the letter stands on the rule.
+// The gap for a letter's tail is open while the tail reaches the rule: the
+// letter stands on it, or is raised above it by less than its tail hangs
+// under it.
 const paintGap = (letter: WordLetter): void => {
   if (!letter.tailGap) {
     return;
   }
-  if (letter.flight || letter.y !== 0) {
+  if (letter.flight) {
     closeGap(letter.tailGap);
   } else {
-    openGap(letter.tailGap, letter.angle, letter.glyph.footLift);
+    openGap(
+      letter.tailGap,
+      letter.angle,
+      letter.glyph.footLift,
+      Math.max(0, -letter.y),
+    );
   }
 };
 

@@ -5,9 +5,10 @@ import { Button } from '../../../shared/ui/button';
 import type { WrongAnswerResolution } from '../schemas/submission-schema';
 
 type CheckActionsProps = {
-  // Neither checking nor skipping can start: the card is saving, or a
-  // recording is still being written out.
+  // Neither checking nor skipping can start: the card has been waiting for
+  // the server for a while, or a recording is still being written out.
   readonly blocked: boolean;
+  // That wait is for the answer to be checked, or for the skip to be stored.
   readonly checking: boolean;
   readonly empty: boolean;
   readonly nextButtonRef: RefObject<HTMLButtonElement | null>;
@@ -60,67 +61,64 @@ const overruleLabels = {
 } as const;
 
 type ContinueActionsProps = {
-  readonly busy: boolean;
   readonly feedbackId: string;
   readonly kind: CourseKind;
   readonly nextButtonRef: RefObject<HTMLButtonElement | null>;
   // The answer was rejected and is not stored yet, so it can be overruled.
   readonly overrulable: boolean;
   readonly onOverrule: () => void;
-  readonly resolution: Exclude<WrongAnswerResolution, 'defer'> | null;
   // A missed answer has to be written out before the card moves on.
   readonly retypeMissing: boolean;
+  // How the rejected answer is being stored, once that has taken a while:
+  // as wrong ("again") or overruled ("hard").
+  readonly saving: Exclude<WrongAnswerResolution, 'defer'> | null;
 };
 
 // After the verdict: move on, or first count a rejected answer as right. A
 // recited text is never held back for overruling.
 export const ContinueActions = ({
-  busy,
   feedbackId,
   kind,
   nextButtonRef,
   overrulable,
   onOverrule,
-  resolution,
   retypeMissing,
-}: ContinueActionsProps) => {
-  const saving = busy || resolution !== null;
-  return (
-    <ActionBar
-      primary={
+  saving,
+}: ContinueActionsProps) => (
+  <ActionBar
+    primary={
+      <Button
+        aria-describedby={feedbackId}
+        disabled={saving !== null || retypeMissing}
+        enter={true}
+        ref={nextButtonRef}
+        type="submit"
+      >
+        {saving === 'again' ? 'Wird gespeichert …' : 'Weiter'}
+      </Button>
+    }
+    secondary={
+      overrulable && kind !== 'texts' ? (
         <Button
-          aria-describedby={feedbackId}
-          disabled={saving || retypeMissing}
-          enter={true}
-          ref={nextButtonRef}
-          type="submit"
+          disabled={saving !== null}
+          onClick={onOverrule}
+          title={overruleLabels[kind].consequence}
+          variant="quiet"
         >
-          {resolution === 'again' ? 'Wird gespeichert …' : 'Weiter'}
-        </Button>
-      }
-      secondary={
-        overrulable && kind !== 'texts' ? (
-          <Button
-            disabled={saving}
-            onClick={onOverrule}
-            title={overruleLabels[kind].consequence}
-            variant="quiet"
-          >
-            {resolution === 'hard' ? (
-              'Wird gespeichert …'
-            ) : (
-              // The question is set apart from the link's underline, which
-              // an inline block does not take on.
-              <span>
-                <span className="me-[0.3em] inline-block font-normal">
-                  {`${overruleLabels[kind].question} `}
-                </span>
-                Als richtig werten
+          {saving === 'hard' ? (
+            'Wird gespeichert …'
+          ) : (
+            // The question is set apart from the link's underline, which
+            // an inline block does not take on.
+            <span>
+              <span className="me-[0.3em] inline-block font-normal">
+                {`${overruleLabels[kind].question} `}
               </span>
-            )}
-          </Button>
-        ) : null
-      }
-    />
-  );
-};
+              Als richtig werten
+            </span>
+          )}
+        </Button>
+      ) : null
+    }
+  />
+);

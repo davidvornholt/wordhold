@@ -39,6 +39,7 @@ import { useFall } from '../../../shared/ui/fall-context';
 import { faultClass } from '../../../shared/ui/fault-styles';
 import { SoundButton } from '../../../shared/ui/sound-button';
 import { SpellingPitfallNote } from '../../../shared/ui/spelling-pitfall-note';
+import { useLingering } from '../../../shared/ui/use-lingering';
 import { WordCard } from '../../../shared/ui/word-card';
 import type { LearnItem } from '../schemas/learning-models';
 import {
@@ -127,8 +128,8 @@ const missMessage = (
   }
 };
 
-const actionLabelFor = (busy: boolean, saveFailed: boolean): string => {
-  if (busy) {
+const actionLabelFor = (saving: boolean, saveFailed: boolean): string => {
+  if (saving) {
     return 'Wird gespeichert …';
   }
   return saveFailed ? 'Erneut versuchen' : 'Weiter';
@@ -338,6 +339,9 @@ export const LearnEntry = ({
   const promptId = useId();
   const { kind, targetLanguage } = subject;
   const copy = useCopy({ item, subject, onLearned });
+  // The key says that the copy is being saved only once that lasts. Until
+  // then it stays as it is, and the card refuses a second copy itself.
+  const saving = useLingering(copy.busy);
   const audio = useLearnAudio({ item, pending: examplePending });
   return (
     <form aria-busy={copy.busy} onSubmit={copy.onSubmit}>
@@ -346,11 +350,11 @@ export const LearnEntry = ({
           <ActionBar
             primary={
               <Button
-                disabled={copy.busy || copy.typed.trim() === ''}
+                disabled={saving || copy.typed.trim() === ''}
                 enter={true}
                 type="submit"
               >
-                {actionLabelFor(copy.busy, copy.saveFailed)}
+                {actionLabelFor(saving, copy.saveFailed)}
               </Button>
             }
             secondary={null}

@@ -1,4 +1,5 @@
 import { type ReactNode, useId, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import {
   type CourseSubject,
   isListCourse,
@@ -10,6 +11,7 @@ import { shownPitfalls } from '../../../shared/pitfalls/pitfall-model';
 import { foreignPromptLanguage } from '../../../shared/practice/card-texts';
 import { useFall } from '../../../shared/ui/fall-context';
 import { RelationQuestion } from '../../../shared/ui/relation-question';
+import { useLingering } from '../../../shared/ui/use-lingering';
 import { WordCard } from '../../../shared/ui/word-card';
 import { AnswerEntry, RetypeLine } from './answer-entry';
 import { CheckActions, ContinueActions } from './card-actions';
@@ -54,33 +56,36 @@ type CardPracticeProps = PracticeCardInput & {
 type Card = ReturnType<typeof usePracticeCard>;
 
 // The card's one key and what stands beside it: checking while the answer is
-// open, moving on once it is judged.
+// open, moving on once it is judged. They say that the card waits for the
+// server only once that wait lasts (`waiting`). Until then they stay as they
+// are, and the card itself refuses a second answer.
 const CardActions = ({
   card,
   feedbackId,
   kind,
+  waiting,
 }: {
   readonly card: Card;
   readonly feedbackId: string;
   readonly kind: CourseSubject['kind'];
+  readonly waiting: boolean;
 }) => {
   const { dictating, nextButtonRef, retype, skip, skipping, submission } = card;
-  const { busy, resolution, result } = submission;
+  const { resolution, result } = submission;
   if (result === null) {
     return (
       <CheckActions
-        blocked={busy || dictating}
-        checking={busy && !skipping}
+        blocked={waiting || dictating}
+        checking={waiting && !skipping}
         empty={submission.answer.trim() === ''}
         nextButtonRef={nextButtonRef}
         onSkip={skip}
-        skipping={skipping}
+        skipping={waiting && skipping}
       />
     );
   }
   return (
     <ContinueActions
-      busy={busy}
       feedbackId={feedbackId}
       kind={kind}
       nextButtonRef={nextButtonRef}
@@ -88,8 +93,8 @@ const CardActions = ({
         submission.resolveWrongAnswer('hard').catch(() => undefined);
       }}
       overrulable={result.graded && !result.stored}
-      resolution={resolution}
       retypeMissing={retype.required && retype.empty}
+      saving={waiting ? resolution : null}
     />
   );
 };
@@ -153,7 +158,9 @@ const Judged = ({
 // One card, answered and continued in one form: Enter checks the answer,
 // and once judged, writes the missed one out or moves on. The one key does
 // both, so the hand stays in place. As the card moves on, the word that
-// stands on its line sinks behind the rule and the floor is swept.
+// stands on its line sinks behind the rule and the floor is swept. The next
+// card is drawn at once, so that the word that sinks is never seen beside
+// the one it is a copy of.
 export const CardPractice = ({ repeated, ...input }: CardPracticeProps) => {
   const { item, subject } = input;
   const { kind, targetLanguage } = subject;
@@ -170,25 +177,30 @@ export const CardPractice = ({ repeated, ...input }: CardPracticeProps) => {
         sinkWord(stood);
       }
       fall?.clear();
-      input.onNext(resolved);
+      flushSync(() => input.onNext(resolved));
     },
   });
   const { submission } = card;
-  const { result, busy, resolution } = submission;
-  const checking = busy && !card.skipping;
+  const { result, busy } = submission;
+  const waiting = useLingering(busy);
 
   return (
     <form aria-busy={busy} onSubmit={card.onSubmit} ref={formRef}>
       <WordCard
         actions={
-          <CardActions card={card} feedbackId={feedbackId} kind={kind} />
+          <CardActions
+            card={card}
+            feedbackId={feedbackId}
+            kind={kind}
+            waiting={waiting}
+          />
         }
         aside={
           result?.graded ? (
             <FeedbackExample
-              busy={busy || resolution !== null}
               example={card.example}
               kind={kind}
+              preparing={card.examplePreparing}
               sentence={card.audio.sentence}
               targetLanguage={targetLanguage}
             />
@@ -205,7 +217,7 @@ export const CardPractice = ({ repeated, ...input }: CardPracticeProps) => {
             answerLanguage={card.answerLang}
             busy={busy}
             characters={card.characters}
-            checking={checking}
+            checking={waiting && !card.skipping}
             dictation={card.dictation}
             inputRef={card.inputRef}
             kind={kind}

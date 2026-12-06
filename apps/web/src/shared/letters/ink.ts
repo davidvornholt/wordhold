@@ -164,6 +164,8 @@ export type Tail = {
   readonly right: number;
   // How far before the end of the letter's box the tail ends.
   readonly after: number;
+  // How far under the baseline the tail hangs.
+  readonly depth: number;
   // Nothing of the letter stands before its tail, or after it: a g is all
   // tail below the baseline, a p has its bowl after its tail and a q before
   // it. Beside such a tail the rule would go on only as a stub, to the end
@@ -211,6 +213,7 @@ const measureTail = (character: string): Tail | undefined => {
     left: tailLeft,
     right: tailRight,
     after,
+    depth: glyph.bottom,
     opens: tailLeft <= STUB,
     closes: after <= STUB,
   };
