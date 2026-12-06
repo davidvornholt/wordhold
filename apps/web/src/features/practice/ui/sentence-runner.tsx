@@ -79,20 +79,6 @@ const railDescription = (
     : processed;
 };
 
-const railProgress = (
-  round: SentenceRound,
-  roundSize: number,
-  repeated: boolean,
-): string =>
-  repeated
-    ? `${round.repeat.length} noch einmal`
-    : `${round.asked.length} von ${roundSize}`;
-
-const railDetail = (round: SentenceRound, repeated: boolean): string | null =>
-  !repeated && round.repeat.length > 0
-    ? `${round.repeat.length} für die Nachrunde`
-    : null;
-
 // The round's sentences are prepared one after the other while the learner
 // translates, as in card practice. A word whose example could not be
 // prepared, or has no German side, leaves the round once that is known.
@@ -136,10 +122,11 @@ export const SentenceRunner = ({
   return (
     <>
       <CardRail
+        again={round.repeat.length}
         description={railDescription(round, items.length, next.repeated)}
-        detail={railDetail(round, next.repeated)}
+        done={round.asked.length}
         label={next.repeated ? 'Nachrunde' : null}
-        progress={railProgress(round, items.length, next.repeated)}
+        total={items.length}
       />
       {prompt === null ? (
         <PreparingSentence targetLanguage={targetLanguage} />

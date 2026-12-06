@@ -49,8 +49,9 @@ test('the answer line gives way to the tails of what is typed', async ({
 
   await answer.fill('happy');
   await expect(gaps).toHaveCSS('background-image', gapsPainted);
-  // The answer is set once more to find its tails. Only the field is read.
-  await expect(page.locator('[aria-hidden="true"] .typed-tails')).toHaveText(
+  // The line draws the answer itself to know its tails. Only the field is
+  // read.
+  await expect(page.locator('[aria-hidden="true"] .typed-text')).toHaveText(
     'happy',
   );
   await expect(answer).toHaveValue('happy');

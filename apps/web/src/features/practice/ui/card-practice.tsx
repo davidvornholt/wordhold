@@ -9,6 +9,7 @@ import { germanLabels } from '../../../shared/languages';
 import { sinkWord } from '../../../shared/letters/sink';
 import { shownPitfalls } from '../../../shared/pitfalls/pitfall-model';
 import { foreignPromptLanguage } from '../../../shared/practice/card-texts';
+import { CharacterPalette } from '../../../shared/ui/character-palette';
 import { useFall } from '../../../shared/ui/fall-context';
 import { RelationQuestion } from '../../../shared/ui/relation-question';
 import { useLingering } from '../../../shared/ui/use-lingering';
@@ -119,7 +120,7 @@ const Judged = ({
   repeated,
   result,
 }: JudgedProps) => {
-  const { answerLang, audio, characters, inputRef, retype, submission } = card;
+  const { answerLang, audio, inputRef, retype, submission } = card;
   const busy = submission.busy || submission.resolution !== null;
   const attempt = submission.skipped ? '' : (submission.submittedAnswer ?? '');
   return (
@@ -136,7 +137,6 @@ const Judged = ({
           <RetypeLine
             attempt={attempt}
             busy={submission.busy}
-            characters={characters}
             hintId={`${promptId}-retype-hint`}
             inputRef={inputRef}
             kind={kind}
@@ -208,6 +208,17 @@ export const CardPractice = ({ repeated, ...input }: CardPracticeProps) => {
         }
         body={isListCourse(kind) ? 'page' : 'line'}
         instruction={practiceInstruction(item.direction, subject, repeated)}
+        tools={
+          // Only while there is a field to write in: the answer's, or the
+          // one a missed answer is written out on.
+          result === null || card.retype.field !== null ? (
+            <CharacterPalette
+              characters={card.characters}
+              disabled={busy}
+              fieldRef={card.inputRef}
+            />
+          ) : null
+        }
         word={item.prompt}
         wordId={promptId}
         wordLang={foreignPromptLanguage(item.direction, targetLanguage)}
@@ -216,7 +227,6 @@ export const CardPractice = ({ repeated, ...input }: CardPracticeProps) => {
           <AnswerEntry
             answerLanguage={card.answerLang}
             busy={busy}
-            characters={card.characters}
             checking={waiting && !card.skipping}
             dictation={card.dictation}
             inputRef={card.inputRef}

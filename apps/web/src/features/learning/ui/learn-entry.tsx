@@ -35,6 +35,7 @@ import {
   type AnswerFieldElement,
 } from '../../../shared/ui/answer-field';
 import { Button } from '../../../shared/ui/button';
+import { CharacterPalette } from '../../../shared/ui/character-palette';
 import { useFall } from '../../../shared/ui/fall-context';
 import { faultClass } from '../../../shared/ui/fault-styles';
 import { SoundButton } from '../../../shared/ui/sound-button';
@@ -302,7 +303,6 @@ const CopyField = ({
         aria-describedby={
           copied || templateShown ? `${promptId} ${hintId}` : promptId
         }
-        characters={answerCharacters(kind, answerLang)}
         disabled={copy.busy}
         fieldRef={copy.inputRef}
         fits={answer}
@@ -375,6 +375,16 @@ export const LearnEntry = ({
           kind === 'language'
             ? directionLabel(item.direction, subject)
             : copyLabels[kind].field
+        }
+        tools={
+          <CharacterPalette
+            characters={answerCharacters(
+              kind,
+              answerLanguage(item.direction, targetLanguage),
+            )}
+            disabled={copy.busy}
+            fieldRef={copy.inputRef}
+          />
         }
         word={cardPrompt(item)}
         wordId={promptId}

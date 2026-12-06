@@ -74,8 +74,8 @@ type WordFitProps = {
   // word may take a line of its own, so only the widest has to fit.
   readonly fit?: Fit;
   readonly as?: 'div' | 'li' | 'span';
-  // Sets the largest size of the letters as --word-max, the smallest, if
-  // any, as --word-min, and as --word-pad what else takes room on the line.
+  // Sets the largest size of the letters as --word-max and the smallest, if
+  // any, as --word-min.
   readonly className?: string;
   readonly children: ReactNode;
 };

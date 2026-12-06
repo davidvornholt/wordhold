@@ -1,14 +1,14 @@
-import { GRAVITY, prefersReducedMotion, wake } from './engine';
+import { prefersReducedMotion, wake } from './engine';
 import { startFlight } from './flight';
 import type { Hold } from './hold';
 import { HOLDS } from './hold';
 import { clamp, seededRandom } from './random';
 import { widenGap } from './tail-gap';
 import type { WordBody, WordLetter } from './word';
-import { layoutWord, restWord, wordFontSize } from './word';
+import { layoutWord, wordFontSize } from './word';
 
-// What a standing word can be made to do: stand more or less firmly, lock,
-// drop onto its rule, take a push, and show letters hollow.
+// What a standing word can be made to do: stand more or less firmly, drop
+// onto its rule, take a push, hop, and show letters hollow.
 
 const HARDEST_PUSH = 190;
 
@@ -22,26 +22,6 @@ const changeHold = (word: WordBody, hold: Hold): void => {
 // Change how firmly the word stands; the letters swing to their new places.
 export const setHold = (word: WordBody, hold: Hold): void => {
   changeHold(word, hold);
-  wake(word);
-};
-
-// Lock: one after another the letters hop, straighten in the air and land
-// tight.
-export const lockWord = (word: WordBody, hold: Hold): void => {
-  changeHold(word, hold);
-  if (prefersReducedMotion()) {
-    restWord(word);
-    return;
-  }
-  const speed = Math.sqrt(2 * GRAVITY * 0.05 * wordFontSize(word));
-  const stagger = Math.min(0.012, 0.13 / Math.max(1, word.letters.length));
-  for (const [position, letter] of word.letters.entries()) {
-    letter.delay = position * stagger + 1e-4;
-    letter.y = -0.01;
-    letter.fallSpeed = -speed;
-    letter.kick = 0;
-    letter.straightens = true;
-  }
   wake(word);
 };
 

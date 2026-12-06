@@ -4,7 +4,6 @@ import { isListCourse } from '../../../shared/directions';
 import { standsOnOneLine } from '../../../shared/letters/line-size';
 import { RevealedWord } from '../../../shared/letters/revealed-word';
 import { useIsNarrow } from '../../../shared/letters/use-is-narrow';
-import type { CharacterSet } from '../../../shared/practice/answer-characters';
 import {
   AnswerField,
   type AnswerFieldElement,
@@ -37,7 +36,6 @@ const answerPlaceholders = {
 type AnswerEntryProps = {
   readonly answerLanguage: LanguageCode;
   readonly busy: boolean;
-  readonly characters: CharacterSet | null;
   readonly dictation: Dictation;
   readonly inputRef: RefObject<AnswerFieldElement | null>;
   readonly kind: CourseKind;
@@ -57,7 +55,6 @@ type AnswerEntryProps = {
 export const AnswerEntry = ({
   answerLanguage,
   busy,
-  characters,
   dictation,
   inputRef,
   kind,
@@ -71,7 +68,6 @@ export const AnswerEntry = ({
     <AnswerField
       aria-describedby={promptId}
       aria-label="Deine Antwort"
-      characters={characters}
       disabled={busy}
       fieldRef={inputRef}
       multiline={isListCourse(kind)}
@@ -101,7 +97,6 @@ type RetypeLineProps = {
   // when the card was given up.
   readonly attempt: string;
   readonly busy: boolean;
-  readonly characters: CharacterSet | null;
   readonly hintId: string;
   readonly inputRef: RefObject<AnswerFieldElement | null>;
   readonly kind: CourseKind;
@@ -127,7 +122,6 @@ const sourceLabels = {
 export const RetypeLine = ({
   attempt,
   busy,
-  characters,
   hintId,
   inputRef,
   kind,
@@ -160,7 +154,6 @@ export const RetypeLine = ({
       <AnswerField
         aria-describedby={`${promptId} ${hintId}`}
         aria-label="Schreib die Antwort ab"
-        characters={characters}
         disabled={busy}
         fieldRef={inputRef}
         fits={retype.template}

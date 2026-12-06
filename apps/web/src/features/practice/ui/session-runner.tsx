@@ -72,16 +72,6 @@ const railDescription = (queue: SessionQueue): string => {
     : processed;
 };
 
-const railProgress = (queue: SessionQueue): string =>
-  queue.phase === 'after-round'
-    ? `${queue.pending.length} noch einmal`
-    : `${queue.sectionProcessed} von ${queue.sectionTotal}`;
-
-const railDetail = (queue: SessionQueue): string | null =>
-  queue.phase !== 'after-round' && queue.repeatCards.length > 0
-    ? `${queue.repeatCards.length} für die Nachrunde`
-    : null;
-
 // The first section goes without a name; only a later one or the
 // after-round says where the round is.
 const railLabel = (queue: SessionQueue): string | null => {
@@ -165,10 +155,11 @@ export const SessionRunner = ({
       }
     >
       <CardRail
+        again={queue.repeatCards.length}
         description={railDescription(queue)}
-        detail={railDetail(queue)}
+        done={queue.sectionProcessed}
         label={railLabel(queue)}
-        progress={railProgress(queue)}
+        total={queue.sectionTotal}
       />
       {queue.phase === 'checkpoint' || card === undefined ? (
         <SectionCheckpoint

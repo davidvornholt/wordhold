@@ -16,6 +16,7 @@ import {
   type AnswerFieldElement,
 } from '../../../shared/ui/answer-field';
 import { Button } from '../../../shared/ui/button';
+import { CharacterPalette } from '../../../shared/ui/character-palette';
 import { WordCard } from '../../../shared/ui/word-card';
 import { CheckActions } from './card-actions';
 import { SentenceFeedback } from './sentence-feedback';
@@ -171,6 +172,15 @@ export const SentenceCard = ({
           repeated ? ' · Noch einmal' : ''
         }`}
         size="sentence"
+        tools={
+          outcome === null ? (
+            <CharacterPalette
+              characters={answerCharacters('language', targetLanguage)}
+              disabled={busy}
+              fieldRef={inputRef}
+            />
+          ) : null
+        }
         word={prompt.sentence}
         wordId={promptId}
         wordLang={undefined}
@@ -181,11 +191,6 @@ export const SentenceCard = ({
           <AnswerField
             aria-describedby={`${promptId} ${hintId}`}
             aria-label="Deine Übersetzung"
-            characters={
-              outcome === null
-                ? answerCharacters('language', targetLanguage)
-                : null
-            }
             disabled={busy || outcome !== null}
             fieldRef={inputRef}
             judged={outcome !== null}

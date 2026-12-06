@@ -1,15 +1,4 @@
-import type { RefObject } from 'react';
-import { useEffect, useRef } from 'react';
 import { tailOf } from './ink';
-import { lettersLoaded, whenLettersReady } from './metrics';
-import { useIsNarrow } from './use-is-narrow';
-
-type TypedTailsProps = {
-  // What is typed in the field.
-  readonly text: string;
-  // The field it is typed in, which lies over this.
-  readonly fieldRef: RefObject<HTMLElement | null>;
-};
 
 // A stretch of the rule that gives way, from the start of the text.
 type Gap = { readonly from: string; to: string };
@@ -96,29 +85,17 @@ const gapsOf = (hanging: ReadonlyArray<Hanging>): ReadonlyArray<Gap> => {
   return gaps;
 };
 
-type Drawn = {
-  // The text, set once more and unseen.
-  readonly copy: HTMLElement;
-  // What lies over the rule.
-  readonly cover: HTMLElement;
-};
-
-// Set the text once more and paint the rule over wherever a tail hangs.
-const layGaps = (
-  { copy, cover }: Drawn,
-  text: string,
-  field: HTMLElement | null,
-): void => {
-  copy.textContent = text;
-  const size = Number.parseFloat(getComputedStyle(copy).fontSize);
-  // A text too long for the field scrolls in it, where this cannot follow.
-  const scrolls = field !== null && field.scrollWidth > field.clientWidth;
+// Paint the rule over wherever a tail of the drawn text hangs: `drawn` is
+// the element the text is set in, and `cover` what lies over the rule.
+export const layGaps = (drawn: HTMLElement, cover: HTMLElement): void => {
+  const text = drawn.textContent ?? '';
+  const size = Number.parseFloat(getComputedStyle(drawn).fontSize);
   const gaps =
-    copy.firstChild && size > 0 && !scrolls
+    drawn.firstChild && size > 0
       ? gapsOf(
           hangingTails(
-            copy.firstChild,
-            copy.getBoundingClientRect().left,
+            drawn.firstChild,
+            drawn.getBoundingClientRect().left,
             text,
             size,
           ),
@@ -139,50 +116,3 @@ const layGaps = (
       ? 'none'
       : `linear-gradient(to right,${stops.join(',')})`;
 };
-
-const Tails = ({ text, fieldRef }: TypedTailsProps) => {
-  const copyRef = useRef<HTMLSpanElement>(null);
-  const coverRef = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const copy = copyRef.current;
-    const cover = coverRef.current;
-    if (!(copy && cover)) {
-      return;
-    }
-    const lay = () => layGaps({ copy, cover }, text, fieldRef.current);
-    if (lettersLoaded(text)) {
-      lay();
-      return;
-    }
-    let live = true;
-    whenLettersReady(text, () => {
-      if (live) {
-        lay();
-      }
-    });
-    return () => {
-      live = false;
-    };
-  }, [text, fieldRef]);
-
-  return (
-    <span aria-hidden="true" className="word-line-stand pointer-events-none">
-      <span className="word">
-        <span className="typed-tails select-none" ref={copyRef} />
-        <span className="typed-gaps" ref={coverRef} />
-      </span>
-    </span>
-  );
-};
-
-// The rule of a word line gives way around the tails of what is typed on
-// it, as it does around the tails of a standing word (tail-gap in
-// letters.css). The field cannot say where it draws a letter, so the same
-// text is set under it once more, unseen, and a cover between the rule and
-// the field is painted in the color of the page wherever a tail hangs. The
-// letters are narrower on a phone, where their tails hang elsewhere, so it
-// is laid again when the window becomes one.
-export const TypedTails = (props: TypedTailsProps) => (
-  <Tails key={useIsNarrow() ? 'narrow' : 'wide'} {...props} />
-);

@@ -18,7 +18,7 @@ export const fittedSize = (
 ): number => {
   const probe = document.createElement('span');
   probe.style.cssText =
-    'position:absolute;visibility:hidden;font-size:var(--word-max,6rem);width:calc(100cqi - var(--word-pad,0px));height:var(--word-min,0px)';
+    'position:absolute;visibility:hidden;font-size:var(--word-max,6rem);width:100cqi;height:var(--word-min,0px)';
   line.append(probe);
   const style = getComputedStyle(probe);
   const largest = Number.parseFloat(style.fontSize);

@@ -13,8 +13,6 @@ type CharacterGroup = {
 export type CharacterSet = {
   // Names the open or closed choice this browser remembers for the set.
   readonly key: string;
-  // Shown on the toggle as a sample of what the palette holds.
-  readonly sample: string;
   readonly groups: ReadonlyArray<CharacterGroup>;
 };
 
@@ -40,7 +38,6 @@ const marked = (
 // Formulas and units need characters that phone keyboards do not offer.
 const formulaCharacters: CharacterSet = {
   key: 'formulas',
-  sample: 'x²',
   groups: [
     { label: 'Tiefgestellt', characters: digits('₀₁₂₃₄₅₆₇₈₉', 'tiefgestellt') },
     {
@@ -73,7 +70,6 @@ const formulaCharacters: CharacterSet = {
 // the rest, and a missing accent fails an answer's spelling.
 const spanishCharacters: CharacterSet = {
   key: 'es',
-  sample: 'ñ',
   groups: [
     {
       label: 'Spanische Zeichen',
@@ -89,7 +85,6 @@ const spanishCharacters: CharacterSet = {
 
 const frenchCharacters: CharacterSet = {
   key: 'fr',
-  sample: 'é',
   groups: [
     {
       label: 'Französische Zeichen',

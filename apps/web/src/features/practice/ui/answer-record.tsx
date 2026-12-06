@@ -1,6 +1,5 @@
 import type { CourseKind, LanguageCode } from '@wordhold/db/schema/courses';
 import { normalizeAnswerForComparison } from '../../../shared/grading/normalize';
-import { holdUntil } from '../../../shared/letters/hold';
 import { standsOnOneLine } from '../../../shared/letters/line-size';
 import { StandingWord } from '../../../shared/letters/standing-word';
 import { useIsNarrow } from '../../../shared/letters/use-is-narrow';
@@ -40,20 +39,15 @@ type RecordProps = {
   readonly submittedAnswer: string;
 };
 
-// A word that was typed, standing where it was typed. A right answer locks
-// into the hold its card now has: the letters hop and land as firmly as the
-// card is remembered. An answer that could not be checked stays as typed.
+// A word that was typed, standing where and as it was typed. Nothing about
+// it moves when it is judged: a right word holds. How firmly its card is
+// now remembered is said under it, and shown once it stands on the shelf of
+// practised words.
 const StandingAnswer = ({
   answerLanguage,
-  result,
   submittedAnswer,
-}: Omit<RecordProps, 'kind'>) => {
+}: Pick<RecordProps, 'answerLanguage' | 'submittedAnswer'>) => {
   const narrow = useIsNarrow();
-  const spoken = (
-    <span className="sr-only">
-      Deine Antwort: <span lang={answerLanguage}>{submittedAnswer}</span>
-    </span>
-  );
   if (!standsOnOneLine(submittedAnswer, narrow)) {
     return (
       <p className={lineTextClass}>
@@ -62,10 +56,11 @@ const StandingAnswer = ({
       </p>
     );
   }
-  const locks = result.graded && result.stored;
   return (
     <div>
-      {spoken}
+      <span className="sr-only">
+        Deine Antwort: <span lang={answerLanguage}>{submittedAnswer}</span>
+      </span>
       <WordLine fits={[submittedAnswer]}>
         <span
           aria-hidden="true"
@@ -73,10 +68,7 @@ const StandingAnswer = ({
           data-answer-word=""
         >
           <StandingWord
-            entrance={locks ? 'lock' : undefined}
-            hold={
-              locks ? holdUntil(result.schedule.dueAt, new Date()) : 'typed'
-            }
+            hold="typed"
             lang={answerLanguage}
             silent={true}
             text={submittedAnswer}
@@ -105,7 +97,6 @@ export const AnswerRecord = ({
     return (
       <StandingAnswer
         answerLanguage={answerLanguage}
-        result={result}
         submittedAnswer={submittedAnswer}
       />
     );

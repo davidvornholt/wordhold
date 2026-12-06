@@ -26,6 +26,10 @@ type WordCardProps = {
   // What comes with the answer without being part of the verdict, such as
   // the word in a sentence. It stands beside the key where there is room.
   readonly aside?: ReactNode;
+  // What helps to write the answer, such as characters the keyboard lacks.
+  // It stands under the key, so that nothing above it moves when it comes,
+  // opens or goes.
+  readonly tools?: ReactNode;
 };
 
 // One card of a round: the word asked for on its shelf, the line the answer
@@ -42,6 +46,7 @@ export const WordCard = ({
   children,
   actions,
   aside,
+  tools,
 }: WordCardProps) => (
   <div className="flex flex-col">
     <p className="eyebrow">{instruction}</p>
@@ -67,5 +72,6 @@ export const WordCard = ({
       {actions}
       {aside}
     </div>
+    <div className="mt-4 empty:hidden sm:mt-6">{tools}</div>
   </div>
 );

@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Hold } from './hold';
 import { whenLettersReady } from './metrics';
 import { makePushable } from './pointer';
+import { drawShelfIn } from './shelf-rule';
 import { useIsNarrow } from './use-is-narrow';
 import type { WordBody } from './word';
 import { createWord, removeWord } from './word';
@@ -10,7 +11,6 @@ import {
   dropWordIn,
   fillLetters,
   hollowLetters,
-  lockWord,
   pushWordAt,
   setHold,
 } from './word-moves';
@@ -26,8 +26,8 @@ type StandingWordProps = {
   // once it is.
   readonly hollow?: boolean;
   // How the letters come in when the word is first shown: they drop onto
-  // the rule, or they stand as just typed and lock into their hold.
-  readonly entrance?: DropIn | 'lock' | undefined;
+  // the rule. Without it they stand at once.
+  readonly entrance?: DropIn | undefined;
   readonly className?: string | undefined;
   // The text is given to assistive technology by something else nearby.
   readonly silent?: boolean;
@@ -53,15 +53,13 @@ const Letters = ({
   const [built, setBuilt] = useState(false);
 
   const stand = useEffectEvent((element: HTMLElement): WordBody => {
-    const locks = entrance === 'lock';
-    const word = createWord(element, text, locks ? 'typed' : hold, { compact });
+    const word = createWord(element, text, hold, { compact });
     if (hollow) {
       hollowLetters(word, () => true);
     }
-    if (locks) {
-      lockWord(word, hold);
-    } else if (entrance) {
+    if (entrance) {
       dropWordIn(word, entrance);
+      drawShelfIn(element, entrance, word.letters.length);
     }
     onStand?.(word);
     return word;
@@ -123,6 +121,9 @@ const Letters = ({
   return (
     <span
       className={className === undefined ? 'word' : `word ${className}`}
+      // A shelf draws its rule once the letters are built (shelf in
+      // styles.css).
+      data-unbuilt={built ? undefined : ''}
       lang={lang}
       ref={wrapperRef}
     >

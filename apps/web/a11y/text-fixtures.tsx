@@ -147,8 +147,9 @@ export const TextsPracticeFixture = () => (
   <FocusLayout exit={backControl} title={title}>
     <CardRail
       description="0 von 1 Karte bearbeitet"
+      done={0}
       label={null}
-      progress="0 von 1"
+      total={1}
     />
     <CardPractice
       item={practiceItem}

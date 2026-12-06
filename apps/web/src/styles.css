@@ -206,12 +206,34 @@
  * The rule a word stands on, and the thin rule everything else is set on. A
  * shelf ends where its word ends, which the tail of a letter at an end of
  * the word goes by (tail-gap).
+ *
+ * The rule of a shelf comes with the letters of its word. Its bottom border
+ * only keeps the room, and the rule is painted there as a background, which
+ * can be as long as it has been drawn. While the letters of the word are not
+ * built yet (data-unbuilt in standing-word.tsx), the rule is not drawn. As
+ * the letters drop in, the engine draws it from the left (shelf-rule.ts). On paper, where backgrounds are left out, the border is
+ * the rule.
  */
 @utility shelf {
   --tail-ground: var(--background);
   --tail-ends: 1;
 
-  border-block-end: var(--rule-shelf) solid var(--foreground);
+  border-block-end: var(--rule-shelf) solid transparent;
+  background-image: linear-gradient(var(--foreground) 0 0);
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 100% var(--rule-shelf);
+  background-origin: border-box;
+
+  /* biome-ignore lint/nursery/useLayeredStyles: Tailwind puts a utility, and with it the rules nested in it, in its utilities layer. */
+  &:has(> .word[data-unbuilt]) {
+    background-size: 0 var(--rule-shelf);
+  }
+
+  @media print {
+    border-block-end-color: var(--foreground);
+    background-image: none;
+  }
 }
 
 @utility rule {

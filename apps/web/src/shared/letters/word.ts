@@ -30,8 +30,6 @@ export type WordLetter = Mover & {
   // Seconds until the letter starts to move.
   delay: number;
   kick: number;
-  // Straightens in the air, as a word does that locks.
-  straightens: boolean;
   hollow: boolean;
 };
 
@@ -143,20 +141,12 @@ export const layoutWord = (word: WordBody, instant: boolean): void => {
 const stepDrop = (letter: WordLetter, seconds: number): void => {
   letter.fallSpeed += GRAVITY * seconds;
   letter.y += letter.fallSpeed * seconds;
-  if (letter.straightens) {
-    letter.angle += (letter.lean - letter.angle) * Math.min(1, seconds * 45);
-  }
   if (letter.y < 0) {
     return;
   }
   letter.y = 0;
   letter.fallSpeed = 0;
   letter.spin += letter.kick;
-  if (letter.straightens) {
-    letter.straightens = false;
-    letter.angle = letter.lean;
-    letter.spin = 0;
-  }
 };
 
 // How far a neighbor is from its rest, if it stands and can pull.
@@ -249,7 +239,6 @@ export const restWord = (word: WordBody): void => {
     letter.y = 0;
     letter.fallSpeed = 0;
     letter.delay = 0;
-    letter.straightens = false;
     letter.angle = letter.lean;
     letter.spin = 0;
     letter.pivot = 0;
@@ -307,7 +296,6 @@ const buildLetters = (
         angle: 0,
         delay: 0,
         kick: 0,
-        straightens: false,
         hollow: false,
       });
       spaces = 0;

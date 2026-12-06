@@ -78,8 +78,9 @@ export const LearnPass = ({
     items.length === 0 ? null : (
       <CardRail
         description={`${index} von ${items.length} ${items.length === 1 ? nouns.singular : nouns.dativePlural} kennengelernt${shownDirection === null ? '' : ` · ${shownDirection}`}`}
+        done={index}
         label={null}
-        progress={`${index} von ${items.length}`}
+        total={items.length}
       />
     );
   if (item === undefined) {

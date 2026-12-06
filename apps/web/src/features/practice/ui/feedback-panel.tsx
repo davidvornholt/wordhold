@@ -175,7 +175,10 @@ type VerdictProps = Pick<
 };
 
 // The verdict under the line: what the answer was worth and when the card
-// returns, then the missed attempt struck through and the word to listen to.
+// returns, then the missed attempt struck through, the word to listen to,
+// and for a missed word what to do next or what the last copy got wrong.
+// Where there is room it is one row, as tall as the row kept free for it
+// before the answer was checked, so the key under it keeps its place.
 const Verdict = ({
   answerLanguage,
   heading,
@@ -186,35 +189,29 @@ const Verdict = ({
 }: VerdictProps) => {
   const timeZone = useOwnerTimeZone();
   return (
-    <>
-      <p className="flex min-h-9 animate-appear flex-wrap items-center gap-x-5 text-[1.0625rem] sm:text-lg">
-        <span>
-          <span className="font-bold">{heading}</span>
-          {result.graded && result.stored ? (
-            <ReturnNote result={result} timeZone={timeZone} />
-          ) : null}
-        </span>
-        {missed === null ? null : (
-          <StruckAttempt
-            answerLanguage={answerLanguage}
-            expected={result.expectedAnswer}
-            submittedAnswer={submittedAnswer}
-          />
-        )}
-        {word === null ? null : (
-          <SoundButton label="Wort anhören" sound={word} />
-        )}
+    <div className="flex min-h-9 animate-appear flex-wrap items-center gap-x-5 text-[1.0625rem] sm:text-lg">
+      <p>
+        <span className="font-bold">{heading}</span>
+        {result.graded && result.stored ? (
+          <ReturnNote result={result} timeZone={timeZone} />
+        ) : null}
       </p>
       {missed === null ? null : (
+        <StruckAttempt
+          answerLanguage={answerLanguage}
+          expected={result.expectedAnswer}
+          submittedAnswer={submittedAnswer}
+        />
+      )}
+      {word === null ? null : <SoundButton label="Wort anhören" sound={word} />}
+      {missed === null ? null : (
         <p
-          className={
-            missed.message === null ? 'text-muted-foreground' : 'font-[650]'
-          }
+          className={`text-base ${missed.message === null ? 'text-muted-foreground' : 'font-[650]'}`}
         >
           {missed.message ?? 'Einmal abschreiben, dann geht es weiter.'}
         </p>
       )}
-    </>
+    </div>
   );
 };
 
@@ -274,7 +271,9 @@ export const FeedbackPanel = ({
   const recorded = !missedWord && recitation === null;
 
   return (
-    <div className="flex flex-col">
+    // The verdict stands as far under the line a word is copied on as under
+    // an answer that stands, so the key under it keeps its place.
+    <div className={`flex flex-col ${missedWord ? 'gap-2' : ''}`}>
       {missedWord ? retype : null}
       <div
         aria-busy={busy}
