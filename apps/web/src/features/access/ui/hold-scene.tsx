@@ -3,17 +3,17 @@ import { dropInTurn } from '../../../shared/letters/entrance';
 import { pourDelay } from '../../../shared/letters/heap-plan';
 import { LetterHeap } from '../../../shared/letters/letter-heap';
 import { StandingWord } from '../../../shared/letters/standing-word';
+import { useFallenRow } from '../../../shared/letters/use-fallen-row';
 import { useIdleRock } from '../../../shared/letters/use-idle-rock';
-import { useLooseHeap } from '../../../shared/letters/use-loose-heap';
 import type { WordBody } from '../../../shared/letters/word';
 import { WordFit } from '../../../shared/letters/word-fit';
 import { pushWord } from '../../../shared/letters/word-moves';
 
 // What Wordhold is for, as the one word that stands here: to keep a word.
 const kept = 'behalten';
-// What lies beside it are the letters of a word that did not hold.
+// Beside it lies a word that did not hold: it has fallen over, letter by
+// letter, and can still be read.
 const lost = 'vergessen';
-const lostSeed = 7;
 
 // How hard the word is shaken when signing in did not work.
 const shake = 1;
@@ -29,14 +29,14 @@ type HoldSceneProps = {
 
 // The idea of Wordhold, shown rather than explained: a word holds when its
 // letters stay together. One word stands on the floor that runs across the
-// window, still loosely, and rocks when the pointer passes. Beside it lie
-// the letters of a word that fell apart. While signing in is under way the
-// standing word locks. It says nothing that the page does not also say in
-// text, so it is hidden from assistive technology.
+// window, still loosely, and rocks when the pointer passes. Beside it lies a
+// word that did not hold and fell over. While signing in is under way the
+// standing word locks. The page says in text what the scene shows, so the
+// scene is hidden from assistive technology.
 export const HoldScene = ({ holding, failures }: HoldSceneProps) => {
   const report = useIdleRock();
   const wordRef = useRef<WordBody | undefined>(undefined);
-  const { placeRef, planned, narrow } = useLooseHeap(lost, lostSeed);
+  const { placeRef, planned, narrow } = useFallenRow(lost);
 
   useEffect(() => {
     if (failures > 0 && wordRef.current) {
@@ -68,7 +68,7 @@ export const HoldScene = ({ holding, failures }: HoldSceneProps) => {
           </WordFit>
         </div>
         <div
-          className="h-21 min-w-0 sm:h-[min(11rem,20svh)] sm:flex-1"
+          className="h-14 min-w-0 sm:h-[min(11rem,20svh)] sm:flex-1"
           ref={placeRef}
           // biome-ignore lint/nursery/noInlineStyles: On a phone the room is as high as these letters lie, which the stylesheet cannot know.
           style={narrow && planned ? { blockSize: planned.room } : undefined}

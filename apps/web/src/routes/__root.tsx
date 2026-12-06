@@ -20,7 +20,8 @@ import { redirectUnauthorizedRoute } from '../shared/routing/root-guard';
 import { usesFocusShell } from '../shared/routing/shell';
 import { AppShell } from '../shared/ui/app-shell';
 import { listenForEnterKey } from '../shared/ui/enter-key';
-import { wordmarkClass } from '../shared/ui/shell-styles';
+import { wordmarkLinkClass } from '../shared/ui/shell-styles';
+import { Wordmark } from '../shared/ui/wordmark';
 import appCss from '../styles.css?url';
 
 type RootDocumentProps = {
@@ -61,8 +62,8 @@ const RootLayout = () => {
   return (
     <AppShell
       home={
-        <Link className={wordmarkClass} to="/">
-          Wordhold
+        <Link className={wordmarkLinkClass} to="/">
+          <Wordmark />
         </Link>
       }
     >

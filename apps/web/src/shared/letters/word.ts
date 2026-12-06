@@ -313,3 +313,19 @@ export const removeWord = (word: WordBody): void => {
 
 export const wordFontSize = (word: WordBody): number =>
   Number.parseFloat(getComputedStyle(word.element).fontSize);
+
+// Stand every letter exactly where a text node draws its character. The
+// letters are spaced by what was measured at a large size, and at a small
+// size a browser may round the widths of letters, so they would stand a
+// fraction of a pixel beside text they take over from.
+export const standWhereDrawn = (word: WordBody, text: Node): void => {
+  const drawn = document.createRange();
+  let edge = word.element.getBoundingClientRect().left;
+  for (const letter of word.letters) {
+    drawn.setStart(text, letter.index);
+    drawn.setEnd(text, letter.index + 1);
+    const { left } = drawn.getBoundingClientRect();
+    letter.element.style.marginLeft = `${(left - edge).toFixed(3)}px`;
+    edge = left + letter.element.getBoundingClientRect().width;
+  }
+};

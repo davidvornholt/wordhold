@@ -17,9 +17,9 @@ type LetterHeapProps = {
   readonly name?: string;
 };
 
-// A heap of loose letters on the bottom edge of its element. It says
-// nothing that can be read, so it is hidden from assistive technology:
-// what it stands for is written beside it.
+// Loose letters on the bottom edge of its element. A pile says nothing that
+// can be read and a row only what the page says beside it, so they are
+// hidden from assistive technology.
 export const LetterHeap = ({
   plan,
   pour,
@@ -48,9 +48,7 @@ export const LetterHeap = ({
       }
       const built = createHeap(target, plan);
       heap = built;
-      undoPush = makePushable(target, (clientX, clientY, speed) =>
-        pushHeapAt(built, clientX, clientY, speed),
-      );
+      undoPush = makePushable(target, (push) => pushHeapAt(built, push));
       if (pourDelay === undefined) {
         return;
       }

@@ -202,7 +202,8 @@
         "apps/web/src/shared/routing/root-feedback.tsx",
         "apps/web/src/shared/ui/app-shell.tsx",
         "apps/web/src/shared/ui/fallen-word.tsx",
-        "apps/web/src/shared/ui/shell-styles.ts"
+        "apps/web/src/shared/ui/shell-styles.ts",
+        "apps/web/src/shared/ui/wordmark.tsx"
       ],
       "linter": {
         "rules": {

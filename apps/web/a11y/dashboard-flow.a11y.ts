@@ -23,7 +23,10 @@ test('the overview opens with today, one primary action and the week', async ({
   await expect(week.getByText('Heute: geübt')).toBeAttached();
   await expect(page.getByText('4 Tage in Folge')).toBeVisible();
   await expect(page.getByText('9 von 18 sicher')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Wordhold' })).toBeVisible();
+  // The wordmark is read once, though its letters stand over its text.
+  await expect(
+    page.getByRole('link', { name: 'Wordhold', exact: true }),
+  ).toBeVisible();
   await expect(page.getByText('Angemeldet als David')).toBeVisible();
   assertNoAccessibilityViolations(await scanWcag22AaViolations(page));
 });

@@ -1,6 +1,7 @@
 import { OwnerTimeZoneContext } from '../src/shared/dates/owner-time-zone';
 import { AppShell } from '../src/shared/ui/app-shell';
-import { wordmarkClass } from '../src/shared/ui/shell-styles';
+import { wordmarkLinkClass } from '../src/shared/ui/shell-styles';
+import { Wordmark } from '../src/shared/ui/wordmark';
 import {
   DeviceFixture,
   JoinFixture,
@@ -344,8 +345,8 @@ export const FixtureApp = () => {
       ) : (
         <AppShell
           home={
-            <a className={wordmarkClass} href="/?state=dashboard">
-              Wordhold
+            <a className={wordmarkLinkClass} href="/?state=dashboard">
+              <Wordmark />
             </a>
           }
         >

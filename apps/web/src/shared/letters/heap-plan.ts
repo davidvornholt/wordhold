@@ -1,5 +1,5 @@
-import type { HeapPlan } from './heap';
-import { heapHeight } from './heap';
+import type { PilePlan } from './heap';
+import { heapExtent } from './heap';
 import type { PileStyle } from './pile';
 import { clamp } from './random';
 
@@ -22,7 +22,7 @@ export type HeapRoom = {
 };
 
 export type PlannedHeap = {
-  readonly plan: HeapPlan;
+  readonly plan: PilePlan;
   // How high the room above the floor is that the heap lies in, in pixels,
   // which on a phone is as much as this heap needs.
   readonly room: number;
@@ -54,7 +54,7 @@ const footprint = (count: number): number => {
   return count < 2 ? width : Math.max(width, 1.75);
 };
 
-const planAt = (wish: HeapWish, seed: number, size: number): HeapPlan => ({
+const planAt = (wish: HeapWish, seed: number, size: number): PilePlan => ({
   characters: wish.characters,
   size,
   floorWidth: size * footprint(wish.characters.length),
@@ -72,7 +72,7 @@ const lowest = (wish: HeapWish): { seed: number; height: number } => {
     wish.characters.length <= SMALL_HEAP ? SEEDS_TRIED_SMALL : SEEDS_TRIED;
   for (let attempt = 0; attempt < tries; attempt += 1) {
     const seed = wish.seed + attempt;
-    const height = heapHeight(planAt(wish, seed, PACKED_AT)) / PACKED_AT;
+    const height = heapExtent(planAt(wish, seed, PACKED_AT)).height / PACKED_AT;
     if (height < best.height) {
       best = { seed, height };
     }
@@ -128,7 +128,7 @@ export const planHeaps = (
 // seconds after the page opened.
 export const pourDelay = (position: number): number => 0.3 + position * 0.14;
 
-const samePlan = (one: HeapPlan, other: HeapPlan): boolean =>
+const samePlan = (one: PilePlan, other: PilePlan): boolean =>
   one.size === other.size &&
   one.seed === other.seed &&
   one.floorWidth === other.floorWidth &&

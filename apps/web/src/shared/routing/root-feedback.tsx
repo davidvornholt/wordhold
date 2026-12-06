@@ -8,7 +8,8 @@ import { Button } from '../ui/button';
 import { EnterGlyph } from '../ui/enter-glyph';
 import { listenForEnterKey } from '../ui/enter-key';
 import { FallenWord } from '../ui/fallen-word';
-import { wordmarkClass } from '../ui/shell-styles';
+import { wordmarkLinkClass } from '../ui/shell-styles';
+import { Wordmark } from '../ui/wordmark';
 import { isMissingRecordError, retryRoute } from './root-feedback-state';
 
 // What the letters of these pages are set from: the page that is not there.
@@ -47,8 +48,8 @@ const Bare = ({ children }: { readonly children: ReactNode }) => {
   return (
     <AppShell
       home={
-        <a className={wordmarkClass} href="/">
-          Wordhold
+        <a className={wordmarkLinkClass} href="/">
+          <Wordmark />
         </a>
       }
     >

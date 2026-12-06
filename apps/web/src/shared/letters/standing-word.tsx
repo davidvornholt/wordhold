@@ -85,7 +85,7 @@ const Letters = ({
       }
       const word = stand(element);
       bodyRef.current = word;
-      undoPush = makePushable(outer, (clientX, _clientY, speed) =>
+      undoPush = makePushable(outer, ({ clientX, speed }) =>
         pushWordAt(word, clientX, speed),
       );
       setBuilt(true);

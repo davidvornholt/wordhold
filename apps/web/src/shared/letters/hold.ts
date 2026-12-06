@@ -2,7 +2,7 @@
 // how many letters of the word tip, how tightly the word is set, and the
 // spring a pushed letter swings on.
 
-export type Hold = 'typed' | 'shaky' | 'settling' | 'firm' | 'held';
+export type Hold = 'typed' | 'mark' | 'shaky' | 'settling' | 'firm' | 'held';
 
 export type HoldSpring = {
   // Degrees. Above zero, a few letters of the word come loose and tip.
@@ -51,6 +51,17 @@ export const HOLDS: Readonly<Record<Hold, HoldSpring>> = {
     frequency: 10,
     dampingRatio: 1,
     gain: 0,
+  }),
+  // The name of the app in the top bar: set like the text it replaces,
+  // straight, and it gives to a push and settles soon. It is small, so a
+  // pointer is past each letter within a move or two, and each of those
+  // pushes harder than it would push a large word.
+  mark: spring({
+    lean: 0,
+    tracking: -0.02,
+    frequency: 2.8,
+    dampingRatio: 0.32,
+    gain: 2.5,
   }),
   // Remembered for under two days, or missed several times.
   shaky: spring({
