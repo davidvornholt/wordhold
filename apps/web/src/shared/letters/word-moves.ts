@@ -1,4 +1,5 @@
 import { GRAVITY, prefersReducedMotion, wake } from './engine';
+import { startFlight } from './flight';
 import type { Hold } from './hold';
 import { HOLDS } from './hold';
 import { clamp, seededRandom } from './random';
@@ -124,6 +125,47 @@ export const pushWordAt = (
       );
     }
   }
+};
+
+// How high a word hops, in em, for how many seconds it is in the air, and
+// how hard its letters rock when they land, scaled by the word's hold. The
+// hop is slower than a fall is here, so that it reads as a jump and not as a
+// twitch.
+const HOP_HEIGHT = 0.4;
+const HOP_SECONDS = 0.24;
+const HOP_KICK = 45;
+
+const isOffRule = (letter: WordLetter): boolean =>
+  letter.flight !== undefined || letter.y < 0 || letter.delay > 0;
+
+// The whole word hops: its letters leave the rule together, straighten in
+// the air and land together. They all rock the same way from the landing,
+// to the right when `sway` is above zero, so the word sways as one instead
+// of trembling. A word that holds does not hop, and neither does one with a
+// letter in the air.
+export const hopWord = (word: WordBody, sway: number): void => {
+  const { gain } = HOLDS[word.hold];
+  if (gain === 0 || prefersReducedMotion() || word.letters.some(isOffRule)) {
+    return;
+  }
+  const height = HOP_HEIGHT * wordFontSize(word);
+  const random = seededRandom(word.seed + 31);
+  for (const letter of word.letters) {
+    // Thrown from its own place, a letter is back on it when the flight
+    // ends, and under this gravity it is `height` high halfway.
+    startFlight(letter, {
+      x: 0,
+      y: 0,
+      angle: letter.angle,
+      toAngle: letter.lean,
+      duration: HOP_SECONDS,
+      gravity: (8 * height) / HOP_SECONDS ** 2,
+      kick: Math.sign(sway) * HOP_KICK * gain * (0.7 + 0.3 * random()),
+      visible: true,
+    });
+  }
+  word.settling = 1;
+  wake(word);
 };
 
 // Draw letters hollow: missed, or not sure.
