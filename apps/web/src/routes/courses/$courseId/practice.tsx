@@ -27,6 +27,7 @@ import { SessionRunner } from '../../../features/practice/ui/session-runner';
 import { SessionStart } from '../../../features/practice/ui/session-start';
 import { countNoun } from '../../../shared/format/count';
 import { readyCardsInNextSection } from '../../../shared/practice/session-policy';
+import { notFoundOnMissingRecord } from '../../../shared/routing/missing-record';
 import { focusShell } from '../../../shared/routing/shell';
 import { itemsInNextSection } from '../../../shared/session/section-policy';
 import { ActionLink } from '../../../shared/ui/action-link';
@@ -137,6 +138,7 @@ const PracticeScreen = () => {
 };
 
 export const Route = createFileRoute('/courses/$courseId/practice')({
+  onError: notFoundOnMissingRecord,
   staticData: focusShell,
   validateSearch: parsePracticeSearch,
   loaderDeps: ({ search }) => ({

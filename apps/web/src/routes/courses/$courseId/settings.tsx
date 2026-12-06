@@ -14,6 +14,7 @@ import { DirectionSettings } from '../../../features/courses/ui/direction-settin
 import { SubjectSettings } from '../../../features/courses/ui/subject-settings';
 import { getCourse, listCourses } from '../../../features/import/server-fns';
 import { isListCourse } from '../../../shared/directions';
+import { notFoundOnMissingRecord } from '../../../shared/routing/missing-record';
 import { BackLink } from '../../../shared/ui/back-link';
 import { PageLayout } from '../../../shared/ui/page-layout';
 
@@ -73,6 +74,7 @@ const CourseSettingsScreen = () => {
 };
 
 export const Route = createFileRoute('/courses/$courseId/settings')({
+  onError: notFoundOnMissingRecord,
   loader: async ({ params }) => {
     const [course, courses, directions, bibles] = await Promise.all([
       getCourse({ data: params.courseId }),
