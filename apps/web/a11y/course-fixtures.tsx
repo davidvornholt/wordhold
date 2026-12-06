@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type {
   CourseOutline,
   DirectionProgress,
@@ -15,7 +14,7 @@ import { countNoun } from '../src/shared/format/count';
 import { itemsInNextSection } from '../src/shared/session/section-policy';
 import { Button } from '../src/shared/ui/button';
 import { BesideKey, KeyLabel } from '../src/shared/ui/key-label';
-import { LetterFloor } from '../src/shared/ui/letter-floor';
+import { PageFloor } from '../src/shared/ui/page-floor';
 import { PageLayout } from '../src/shared/ui/page-layout';
 import { pageSummaryClass, rowLinkClass } from '../src/shared/ui/page-styles';
 import {
@@ -121,10 +120,6 @@ export const CourseFixture = ({
             ? null
             : fixtureControl('Seite fotografieren', 'import', 'quiet')
         }
-        heap={{
-          name: 'english-a2',
-          language: englishSubject.targetLanguage,
-        }}
         languageLabel="Englisch"
         outline={outline}
         primaryAction={coursePrimaryAction(noVocabulary, practiceAvailable)}
@@ -190,29 +185,13 @@ const fixtureDirectionKey = (
   </Button>
 );
 
-// What is not learned yet in a book or unit lies on its page's floor.
-export const FixtureFloor = ({
-  place,
-}: {
-  readonly place: { readonly id: string; readonly unintroduced: number };
-}) => (
-  <LetterFloor
-    language={englishSubject.targetLanguage}
-    loose={place.unintroduced}
-    name={place.id}
-  />
-);
-
 // A book's or unit's learning paths, with its actions as fixture controls.
 export const FixtureDirectionPlan = ({
   progress,
-  floor,
 }: {
   readonly progress: WordProgress;
-  readonly floor: ReactNode;
 }) => (
   <DirectionPlan
-    floor={floor}
     progress={progress}
     renderLearnAction={(direction, variant) => {
       const label = `${countNoun(itemsInNextSection(direction.unintroduced), 'Vokabel', 'Vokabeln')} kennenlernen`;
@@ -277,12 +256,9 @@ export const UnitFixture = ({ state = 'mixed' }: UnitFixtureProps) => {
         {`${currentBook.name} · ${progressSummary(unit, timeZone)}`}
       </p>
       {unit.directions.length === 0 ? (
-        <FixtureFloor place={unit} />
+        <PageFloor />
       ) : (
-        <FixtureDirectionPlan
-          floor={<FixtureFloor place={unit} />}
-          progress={unit}
-        />
+        <FixtureDirectionPlan progress={unit} />
       )}
       <FixturePlaceVocabulary
         book={currentBook}

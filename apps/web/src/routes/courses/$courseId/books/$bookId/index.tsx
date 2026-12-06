@@ -26,7 +26,7 @@ import { isListCourse } from '../../../../../shared/directions';
 import { ActionLink } from '../../../../../shared/ui/action-link';
 import { BackLink } from '../../../../../shared/ui/back-link';
 import { faultClass } from '../../../../../shared/ui/fault-styles';
-import { LetterFloor } from '../../../../../shared/ui/letter-floor';
+import { PageFloor } from '../../../../../shared/ui/page-floor';
 import { PageLayout } from '../../../../../shared/ui/page-layout';
 import { rowLinkClass } from '../../../../../shared/ui/page-styles';
 import {
@@ -122,17 +122,6 @@ const BookScreen = () => {
   const place = { courseId: course.id, bookId: book.id };
   const wordPlace = { bookId: book.id, unitId: null };
   const showWords = book.entries > 0 || units.length === 0 || arrivedWithWords;
-  // What is not learned yet anywhere in the book lies on its floor.
-  const floor = (
-    <LetterFloor
-      language={course.targetLanguage}
-      loose={[book, ...units].reduce(
-        (total, part) => total + part.unintroduced,
-        0,
-      )}
-      name={book.id}
-    />
-  );
   return (
     <PageLayout backControl={backControl} title={book.name}>
       <EditableBook
@@ -156,11 +145,10 @@ const BookScreen = () => {
         units={units}
       >
         {book.entries === 0 || book.directions.length === 0 ? (
-          floor
+          <PageFloor />
         ) : (
           <PlaceDirectionPlan
             courseId={course.id}
-            floor={floor}
             place={wordPlace}
             progress={book}
             subject={course}

@@ -7,7 +7,7 @@ import {
 } from '../../../shared/directions';
 import { countNoun } from '../../../shared/format/count';
 import { Callout } from '../../../shared/ui/callout';
-import { LetterFloor } from '../../../shared/ui/letter-floor';
+import { PageFloor } from '../../../shared/ui/page-floor';
 import {
   bodyTextClass,
   pageSummaryClass,
@@ -62,8 +62,8 @@ const unlearnedText = (cards: ExamDetail['cards']): string =>
     .filter((sentence): sentence is string => sentence !== null)
     .join(' ');
 
-// A test's page: the key that starts a round, then the floor, on which the
-// cards lie that no round asks yet, then how the rounds went.
+// A test's page: the key that starts a round, then the floor, then the cards
+// no round asks yet and how the rounds went.
 export const ExamOverview = ({
   exam,
   subject,
@@ -74,11 +74,7 @@ export const ExamOverview = ({
   <>
     <p className={pageSummaryClass}>{examSummary(exam, subject)}</p>
     {keyAction}
-    <LetterFloor
-      language={subject.targetLanguage}
-      loose={exam.cards.unlearned}
-      name={exam.id}
-    />
+    <PageFloor />
     <div className={`flex flex-col gap-11 ${bodyTextClass}`}>
       {exam.cards.unlearned === 0 ? null : (
         <Callout className="max-w-[62ch]" tone="neutral">

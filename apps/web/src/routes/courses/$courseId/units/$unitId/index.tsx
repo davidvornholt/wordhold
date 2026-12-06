@@ -11,7 +11,7 @@ import { useOwnerTimeZone } from '../../../../../shared/dates/owner-time-zone';
 import { isListCourse } from '../../../../../shared/directions';
 import { BackLink } from '../../../../../shared/ui/back-link';
 import { faultClass } from '../../../../../shared/ui/fault-styles';
-import { LetterFloor } from '../../../../../shared/ui/letter-floor';
+import { PageFloor } from '../../../../../shared/ui/page-floor';
 import { PageLayout } from '../../../../../shared/ui/page-layout';
 import { pageSummaryClass } from '../../../../../shared/ui/page-styles';
 import { wordLocation } from '../../../../../shared/vocabulary/book-name';
@@ -60,14 +60,6 @@ const UnitScreen = () => {
   }
 
   const place = { bookId: unit.bookId, unitId: unit.id };
-  // What is not learned yet in the unit lies on its floor.
-  const floor = (
-    <LetterFloor
-      language={course.targetLanguage}
-      loose={unit.unintroduced}
-      name={unit.id}
-    />
-  );
   return (
     <PageLayout backControl={backControl} title={unit.name}>
       <p className={pageSummaryClass}>
@@ -76,11 +68,10 @@ const UnitScreen = () => {
           : `${book.name} · ${progressSummary(unit, timeZone)}`}
       </p>
       {unit.directions.length === 0 ? (
-        floor
+        <PageFloor />
       ) : (
         <PlaceDirectionPlan
           courseId={course.id}
-          floor={floor}
           place={place}
           progress={unit}
           subject={course}

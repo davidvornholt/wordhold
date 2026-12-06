@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import { countNoun } from '../../../shared/format/count';
 import { Button } from '../../../shared/ui/button';
-import { LetterFloor } from '../../../shared/ui/letter-floor';
+import { PageFloor } from '../../../shared/ui/page-floor';
 import {
   actionRowClass,
   bodyTextClass,
@@ -16,9 +16,6 @@ import { BookSection } from './book-section';
 import { EntryDialog } from './entry-dialog';
 
 type CourseOverviewProps = {
-  // Names the course's heap of loose letters and the language they are
-  // taken from.
-  readonly heap: { readonly name: string; readonly language: string };
   // Null when the course is named after its language, which would otherwise
   // print the same entry twice under its own heading.
   readonly languageLabel: string | null;
@@ -53,12 +50,10 @@ const courseSummary = (
     .filter((part): part is string => part !== null)
     .join(' · ');
 
-// The key leads to the most useful next work, and what is not learned yet
-// lies on the floor under it. Below the floor stand the two ways further
-// into the course: its books, and its tests. Book-specific alternatives
+// The key leads to the most useful next work. Below the floor stand the two
+// ways further into the course: its books, and its tests. Book-specific alternatives
 // remain on each book's page.
 export const CourseOverview = ({
-  heap,
   languageLabel,
   outline,
   primaryAction,
@@ -99,11 +94,7 @@ export const CourseOverview = ({
       >
         {quickEntry}
       </EntryDialog>
-      <LetterFloor
-        language={heap.language}
-        loose={totals.unintroduced}
-        name={heap.name}
-      />
+      <PageFloor />
       <div className={`grid gap-x-16 gap-y-10 lg:grid-cols-2 ${bodyTextClass}`}>
         <BookSection
           createBook={createBook}

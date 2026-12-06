@@ -1,5 +1,4 @@
 import type { AnswerDirection } from '@wordhold/db/schema/directions';
-import type { ReactNode } from 'react';
 import type {
   CourseOutline,
   VocabularyEntry,
@@ -43,11 +42,6 @@ type PlaceProgressProps = {
   readonly subject: CourseSubject;
 };
 
-type PlaceDirectionPlanProps = PlaceProgressProps & {
-  // The page's floor, which lies between its key and the plan.
-  readonly floor: ReactNode;
-};
-
 // The page's key is labelled without its direction, which stands beside
 // it and stays part of its name.
 export const PlaceDirectionPlan = ({
@@ -55,13 +49,11 @@ export const PlaceDirectionPlan = ({
   place,
   progress,
   subject,
-  floor,
-}: PlaceDirectionPlanProps) => {
+}: PlaceProgressProps) => {
   const selection = placeSelection(place);
   const nouns = courseNouns(subject);
   return (
     <DirectionPlan
-      floor={floor}
       progress={progress}
       renderLearnAction={(direction, variant) => {
         const label = `${countNoun(

@@ -1,11 +1,8 @@
-import type { Random } from './random';
-import { seededRandom } from './random';
-
-// Loose letters: a pile that rests. Each letter is the box of its ink. It
-// is set down where it comes to lie lowest and tips until it is carried on
-// both sides of its middle, so every letter rests on the floor or on other
-// letters and none covers another. The floor is a row of columns, each as
-// high as what already lies in it. Lengths are in pixels, angles in radians.
+// Loose letters that come to rest in a pile. Each letter is the box of its
+// ink. It tips until it is carried on both sides of its middle, so every
+// letter rests on the floor or on other letters and none covers another.
+// The floor is a row of columns, each as high as what already lies in it.
+// Lengths are in pixels, angles in radians.
 
 export type Box = {
   readonly width: number;
@@ -26,20 +23,8 @@ export type Resting = {
   readonly stable: boolean;
 };
 
-export type PileStyle = {
-  // How many places are tried for each letter.
-  readonly tries?: number;
-  // How strongly letters are drawn to the middle of the floor.
-  readonly peak?: number;
-  // A heap on a narrow footprint: letters may lean against each other, and
-  // none lies the right way up, as an upright letter would read as one
-  // that holds.
-  readonly heaped?: boolean;
-};
-
-export const COLUMN = 2;
+const COLUMN = 2;
 const FAR = 1e9;
-const UNSTABLE_COST = 1e4;
 
 export const newFloor = (width: number): Float32Array =>
   new Float32Array(Math.ceil(width / COLUMN) + 2);
@@ -188,89 +173,4 @@ export const stemSide = (character: string): number => {
     return -1;
   }
   return STEM_RIGHT.includes(character) ? 1 : 0;
-};
-
-const sideOf = (character: string, random: Random): number => {
-  const stem = stemSide(character);
-  if (stem !== 0 && random() < 0.88) {
-    return stem;
-  }
-  return random() < 0.5 ? 1 : -1;
-};
-
-// A loose letter comes to rest on one of its four sides, more often on a
-// long one. The angle is in degrees.
-const lyingAngle = (
-  box: Box,
-  random: Random,
-  neverUpright: boolean,
-): number => {
-  const share = box.width / (box.width + box.height);
-  const flat = (share * share) / (share * share + (1 - share) * (1 - share));
-  if (random() < flat) {
-    return random() < 0.7 || neverUpright ? 180 : 0;
-  }
-  return 90 * sideOf(box.character, random);
-};
-
-const footOf = (box: Box, resting: Resting): number =>
-  resting.middle -
-  (Math.abs(box.width * Math.sin(resting.angle)) +
-    Math.abs(box.height * Math.cos(resting.angle))) /
-    2;
-
-export type Laying = {
-  readonly floor: Float32Array;
-  readonly floorWidth: number;
-  readonly random: Random;
-  readonly style: PileStyle;
-};
-
-// Try several places for a box and lay it where it comes to lie lowest.
-export const layDown = (laying: Laying, box: Box): Resting => {
-  const { floor, floorWidth, random, style } = laying;
-  const half = Math.max(box.width, box.height) / 2 + 2;
-  let best: Resting | undefined;
-  let bestCost = FAR;
-  for (let attempt = 0; attempt < (style.tries ?? 16); attempt += 1) {
-    const degrees =
-      lyingAngle(box, random, style.heaped === true) + (random() - 0.5) * 56;
-    const x = half + random() * Math.max(1, floorWidth - 2 * half);
-    const resting = settle(floor, box, x, (degrees * Math.PI) / 180);
-    // On a narrow footprint what counts is how low the letter's foot comes
-    // to lie, so a letter may lean against its neighbors instead of always
-    // taking its flattest side.
-    const cost =
-      (style.heaped ? footOf(box, resting) : resting.middle) +
-      Math.abs(x - floorWidth / 2) * (style.peak ?? 0.07) +
-      (resting.stable ? 0 : UNSTABLE_COST);
-    if (!best || cost < bestCost) {
-      best = resting;
-      bestCost = cost;
-    }
-  }
-  const chosen = best ?? settle(floor, box, floorWidth / 2, 0);
-  raise(floor, box, chosen);
-  return chosen;
-};
-
-export type Pile = {
-  readonly places: ReadonlyArray<Resting>;
-  readonly height: number;
-};
-
-// Where each box of a pile comes to lie on a floor of the given width.
-export const packPile = (
-  boxes: ReadonlyArray<Box>,
-  floorWidth: number,
-  seed: number,
-  style: PileStyle,
-): Pile => {
-  const floor = newFloor(floorWidth);
-  const laying = { floor, floorWidth, random: seededRandom(seed), style };
-  const places = boxes.map((box) => layDown(laying, box));
-  return {
-    places,
-    height: floor.reduce((top, column) => Math.max(top, column), 0),
-  };
 };

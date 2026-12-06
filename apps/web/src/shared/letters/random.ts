@@ -1,5 +1,5 @@
 // Where a letter tips or comes to lie is random but fixed: the same word tips
-// the same letters on every render, and a heap is the same heap. So every
+// the same letters on every render, and they fall the same way. So every
 // choice comes from a generator seeded by the text it concerns.
 
 const FNV_OFFSET = 2_166_136_261;
@@ -29,19 +29,6 @@ export const seededRandom = (seed: number): Random => {
   };
 };
 /* biome-ignore-end lint/suspicious/noBitwiseOperators: FNV-1a and mulberry32 are defined in 32-bit integer operations. */
-
-// The characters of a text in a mixed order that follows from the seed.
-export const shuffled = (text: string, seed: number): Array<string> => {
-  const characters = text.split('');
-  const random = seededRandom(seed);
-  for (let last = characters.length - 1; last > 0; last -= 1) {
-    const pick = Math.floor(random() * (last + 1));
-    const held = characters[last] ?? '';
-    characters[last] = characters[pick] ?? '';
-    characters[pick] = held;
-  }
-  return characters;
-};
 
 export const clamp = (value: number, low: number, high: number): number =>
   Math.max(low, Math.min(high, value));

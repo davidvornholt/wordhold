@@ -1,6 +1,6 @@
 // Passing over a word or over loose letters rocks them, and so does a press.
-// One pair of listeners on the document serves every word and heap on the
-// page.
+// One pair of listeners on the document serves every word and every row of
+// loose letters on the page.
 
 export type Push = {
   readonly clientX: number;

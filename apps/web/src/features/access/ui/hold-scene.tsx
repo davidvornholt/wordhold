@@ -1,10 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { dropInTurn } from '../../../shared/letters/entrance';
-import { pourDelay } from '../../../shared/letters/heap-plan';
-import { LetterHeap } from '../../../shared/letters/letter-heap';
 import { StandingWord } from '../../../shared/letters/standing-word';
-import { useFallenRow } from '../../../shared/letters/use-fallen-row';
+import { ToppledWord } from '../../../shared/letters/toppled-word';
 import { useIdleRock } from '../../../shared/letters/use-idle-rock';
+import { useToppledRow } from '../../../shared/letters/use-toppled-row';
 import type { WordBody } from '../../../shared/letters/word';
 import { WordFit } from '../../../shared/letters/word-fit';
 import { pushWord } from '../../../shared/letters/word-moves';
@@ -17,6 +16,9 @@ const lost = 'vergessen';
 
 // How hard the word is shaken when signing in did not work.
 const shake = 1;
+// Seconds after the page opened before the fallen word's letters pour in:
+// once the standing word has landed.
+const lostPourDelay = 0.44;
 
 const wordSize = '[--word-max:6rem] sm:[--word-max:min(18rem,27svh)]';
 
@@ -36,7 +38,7 @@ type HoldSceneProps = {
 export const HoldScene = ({ holding, failures }: HoldSceneProps) => {
   const report = useIdleRock();
   const wordRef = useRef<WordBody | undefined>(undefined);
-  const { placeRef, planned, narrow } = useFallenRow(lost);
+  const { placeRef, planned, narrow } = useToppledRow(lost);
 
   useEffect(() => {
     if (failures > 0 && wordRef.current) {
@@ -73,12 +75,12 @@ export const HoldScene = ({ holding, failures }: HoldSceneProps) => {
           // biome-ignore lint/nursery/noInlineStyles: On a phone the room is as high as these letters lie, which the stylesheet cannot know.
           style={narrow && planned ? { blockSize: planned.room } : undefined}
         >
-          <LetterHeap
+          <ToppledWord
             className="h-full"
             plan={planned?.plan}
             pour={
               planned
-                ? { delay: pourDelay(1), ceiling: planned.ceiling }
+                ? { delay: lostPourDelay, ceiling: planned.ceiling }
                 : undefined
             }
           />

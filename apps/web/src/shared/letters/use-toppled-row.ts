@@ -1,9 +1,9 @@
 import type { RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import type { RowPlan } from './heap';
-import { heapExtent } from './heap';
 import { whenLettersReady } from './metrics';
 import { toppled } from './row';
+import type { RowPlan } from './toppled-row';
+import { rowExtent } from './toppled-row';
 import { useIsNarrow } from './use-is-narrow';
 
 type PlannedRow = {
@@ -14,7 +14,7 @@ type PlannedRow = {
   readonly ceiling: number;
 };
 
-type FallenRow = {
+type ToppledRowPlace = {
   // The element the letters lie in: on its bottom edge, from its left edge,
   // as large as its width and height allow.
   readonly placeRef: RefObject<HTMLDivElement | null>;
@@ -40,7 +40,7 @@ const planRow = (
   narrow: boolean,
 ): PlannedRow | undefined => {
   const tipped = toppled(characters.length);
-  const measured = heapExtent({
+  const measured = rowExtent({
     characters,
     tipped,
     size: MEASURED_AT,
@@ -78,7 +78,7 @@ const samePlan = (one: PlannedRow | undefined, other: PlannedRow): boolean =>
 
 // Plans a word that fell over, as a row of its letters, in the room its place
 // has, and again whenever that room changes.
-export const useFallenRow = (letters: string): FallenRow => {
+export const useToppledRow = (letters: string): ToppledRowPlace => {
   const placeRef = useRef<HTMLDivElement>(null);
   const narrow = useIsNarrow();
   const [planned, setPlanned] = useState<PlannedRow | undefined>(undefined);

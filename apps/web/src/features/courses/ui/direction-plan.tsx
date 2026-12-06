@@ -9,6 +9,7 @@ import {
 import { countNoun } from '../../../shared/format/count';
 import type { ActionVariant } from '../../../shared/ui/action-styles';
 import { BesideKey } from '../../../shared/ui/key-label';
+import { PageFloor } from '../../../shared/ui/page-floor';
 import {
   actionRowClass,
   bodyTextClass,
@@ -28,8 +29,6 @@ type DirectionPlanProps = {
   // A unit's words, or the words that live directly in a book.
   readonly progress: WordProgress;
   readonly subject: CourseSubject;
-  // The page's floor, which lies between its key and the plan.
-  readonly floor: ReactNode;
   // The key is labelled without its direction, which stands beside it.
   readonly renderLearnAction: (
     progress: DirectionProgress,
@@ -104,11 +103,11 @@ const DirectionRow = ({
 );
 
 // The recommended step leads the page like the course page's own key, with
-// its direction beside it; the plan below says where it comes from.
+// its direction beside it; the plan below the floor says where it comes
+// from.
 export const DirectionPlan = ({
   progress: words,
   subject,
-  floor,
   renderLearnAction,
   renderScheduledAction,
 }: DirectionPlanProps) => {
@@ -135,7 +134,7 @@ export const DirectionPlan = ({
           </BesideKey>
         </div>
       )}
-      {floor}
+      <PageFloor />
       <section
         aria-labelledby={headingId}
         className={`flex flex-col gap-3 ${bodyTextClass}`}

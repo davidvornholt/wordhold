@@ -7,7 +7,7 @@ import {
 } from '../../../shared/directions';
 import { countNoun } from '../../../shared/format/count';
 import { Button } from '../../../shared/ui/button';
-import { LetterFloor } from '../../../shared/ui/letter-floor';
+import { PageFloor } from '../../../shared/ui/page-floor';
 import {
   actionRowClass,
   pageSummaryClass,
@@ -62,9 +62,8 @@ const subjectSummary = (
 };
 
 // A subject's page is its list of terms, a collection's its list of texts:
-// the next thing to do and typing new entries, the floor, on which what is
-// not learned yet lies, and under it the tests beside the list with its
-// search and filters. Entries are typed in a dialog that stays open for the next
+// the next thing to do and typing new entries, the floor, and under it the
+// tests beside the list with its search and filters. Entries are typed in a dialog that stays open for the next
 // one and adds each saved entry to the list behind it. An empty subject
 // leads with typing, since its first entry is all there is to do.
 export const SubjectOverview = ({
@@ -124,11 +123,7 @@ export const SubjectOverview = ({
         {entryForm}
       </EntryDialog>
       <SelectionNotice notice={selectionNotice} />
-      <LetterFloor
-        language={subject.targetLanguage}
-        loose={unintroducedOf(entries)}
-        name={name}
-      />
+      <PageFloor />
       {isEmpty ? (
         examSection
       ) : (

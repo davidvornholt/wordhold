@@ -1,33 +1,31 @@
 import { useEffect, useRef } from 'react';
-import type { LetterHeap as HeapBody, HeapPlan } from './heap';
-import { createHeap, pourHeapIn, pushHeapAt, removeHeap } from './heap';
 import { whenLettersReady } from './metrics';
 import { makePushable } from './pointer';
+import type { RowPlan, ToppledRow } from './toppled-row';
+import {
+  createToppledRow,
+  pourRowIn,
+  pushRowAt,
+  removeToppledRow,
+} from './toppled-row';
 
-type LetterHeapProps = {
+type ToppledWordProps = {
   // Where the letters lie; nothing is shown while it is not known yet.
-  readonly plan: HeapPlan | undefined;
+  readonly plan: RowPlan | undefined;
   // Seconds before the letters are poured in, and how high they may start
-  // above the floor. Without it the heap lies there at once.
+  // above the floor. Without it the word lies there at once.
   readonly pour?:
     | { readonly delay: number; readonly ceiling: number }
     | undefined;
   readonly className?: string;
-  // Names the element as `data-heap`, for whoever measures the room it has.
-  readonly name?: string;
 };
 
-// Loose letters on the bottom edge of its element. A pile says nothing that
-// can be read and a row only what the page says beside it, so they are
-// hidden from assistive technology.
-export const LetterHeap = ({
-  plan,
-  pour,
-  className,
-  name,
-}: LetterHeapProps) => {
+// A word that fell over, as loose letters on the bottom edge of its
+// element. It says only what the page says beside it, so it is hidden from
+// assistive technology.
+export const ToppledWord = ({ plan, pour, className }: ToppledWordProps) => {
   const elementRef = useRef<HTMLDivElement>(null);
-  // When the letters were first asked to pour in. A heap laid again before
+  // When the letters were first asked to pour in. A row laid again before
   // they started, because its room changed, still pours at that moment; one
   // laid later lies still.
   const pourFromRef = useRef<number | undefined>(undefined);
@@ -40,22 +38,22 @@ export const LetterHeap = ({
       return;
     }
     let live = true;
-    let heap: HeapBody | undefined;
+    let row: ToppledRow | undefined;
     let undoPush: (() => void) | undefined;
     whenLettersReady(plan.characters.join(''), () => {
       if (!live) {
         return;
       }
-      const built = createHeap(target, plan);
-      heap = built;
-      undoPush = makePushable(target, (push) => pushHeapAt(built, push));
+      const built = createToppledRow(target, plan);
+      row = built;
+      undoPush = makePushable(target, (push) => pushRowAt(built, push));
       if (pourDelay === undefined) {
         return;
       }
       pourFromRef.current ??= performance.now();
       const waited = (performance.now() - pourFromRef.current) / 1000;
       if (waited < pourDelay) {
-        pourHeapIn(
+        pourRowIn(
           built,
           pourDelay - waited,
           pourCeiling ?? Number.POSITIVE_INFINITY,
@@ -65,8 +63,8 @@ export const LetterHeap = ({
     return () => {
       live = false;
       undoPush?.();
-      if (heap) {
-        removeHeap(heap);
+      if (row) {
+        removeToppledRow(row);
       }
     };
   }, [plan, pourDelay, pourCeiling]);
@@ -75,7 +73,6 @@ export const LetterHeap = ({
     <div
       aria-hidden="true"
       className={className === undefined ? 'relative' : `relative ${className}`}
-      data-heap={name}
       ref={elementRef}
     />
   );

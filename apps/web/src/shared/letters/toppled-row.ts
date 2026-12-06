@@ -11,25 +11,22 @@ import {
 } from './flight';
 import type { Glyph } from './metrics';
 import { glyphOf, isNarrow, outlineOf } from './metrics';
-import type { PileStyle } from './pile';
-import { packPile } from './pile';
 import type { Push } from './pointer';
 import { clamp, seededRandom } from './random';
 import type { Lying, Outline } from './row';
 import { layRow, reachBelow } from './row';
 
-// Loose letters on a floor. In a pile they are what is not learned yet, or
-// due, and no word can be read from them. In a row they are a word that
-// fell over where it stood. The letters lie where they were laid; a pointer
-// that passes rocks them, a press makes them hop, and they can be poured in
-// from above.
+// A word that fell over where it stood: its letters lie loose on a floor,
+// in a row in which the word can still be read. The letters lie where they
+// were laid; a pointer that passes rocks them, a press makes them hop, and
+// they can be poured in from above.
 
-export type HeapLetter = Mover & {
+export type ToppledLetter = Mover & {
   readonly character: string;
   // Degrees the letter lies at, and how far it rocks from that now.
   readonly restAngle: number;
   swing: number;
-  // The middle of the letter, from the heap's left edge and its floor.
+  // The middle of the letter, from the row's left edge and its floor.
   readonly middleX: number;
   readonly middleHeight: number;
   // The outline of the letter's ink, in pixels.
@@ -40,42 +37,26 @@ export type HeapLetter = Mover & {
   readonly damping: number;
 };
 
-export type LetterHeap = Body & {
+export type ToppledRow = Body & {
   readonly element: HTMLElement;
-  readonly letters: ReadonlyArray<HeapLetter>;
+  readonly letters: ReadonlyArray<ToppledLetter>;
   readonly size: number;
   readonly height: number;
   resting: boolean;
 };
 
-type LooseLetters = {
+// The letters of a word, which lie in a row in the order given.
+export type RowPlan = {
   readonly characters: ReadonlyArray<string>;
+  // How far each letter has tipped, in radians and clockwise.
+  readonly tipped: ReadonlyArray<number>;
   // The size the letters are drawn at.
   readonly size: number;
   // Air between two letters, in em.
   readonly air?: number;
-  // Where the floor starts, from the element's left edge.
-  readonly offset?: number;
 };
 
-// Letters packed into a pile, in no order.
-export type PilePlan = LooseLetters & {
-  readonly floorWidth: number;
-  readonly seed: number;
-  // The size the pile is packed at, so it is the same pile on every screen.
-  readonly packedAt?: number;
-  readonly style: PileStyle;
-};
-
-// Letters that lie in a row in the order given.
-export type RowPlan = LooseLetters & {
-  // How far each letter has tipped, in radians and clockwise.
-  readonly tipped: ReadonlyArray<number>;
-};
-
-export type HeapPlan = PilePlan | RowPlan;
-
-const HEAP_GRAVITY = 3000;
+const ROW_GRAVITY = 3000;
 const RADIANS = Math.PI / 180;
 
 // A letter rocks about this often in a second, and each a little faster or
@@ -92,7 +73,7 @@ const FARTHEST_ROCK = 15;
 // each pixel per millisecond it moves at.
 const PUSH_PER_SPEED = 46;
 
-const paintLetter = (letter: HeapLetter): void => {
+const paintLetter = (letter: ToppledLetter): void => {
   if (letter.flight) {
     paintFlight(letter, letter.flight);
     return;
@@ -110,14 +91,14 @@ const paintLetter = (letter: HeapLetter): void => {
   letter.element.style.transform = `${lifted}rotate(${turned.toFixed(2)}deg)`;
 };
 
-const stepLetter = (letter: HeapLetter, seconds: number): boolean => {
+const stepLetter = (letter: ToppledLetter, seconds: number): boolean => {
   if (letter.flight) {
     stepFlight(letter, letter.flight, seconds);
     return false;
   }
   let resting = true;
   if (letter.y < 0 || letter.fallSpeed < 0) {
-    letter.fallSpeed += HEAP_GRAVITY * seconds;
+    letter.fallSpeed += ROW_GRAVITY * seconds;
     letter.y += letter.fallSpeed * seconds;
     if (letter.y >= 0) {
       letter.y = 0;
@@ -137,24 +118,24 @@ const stepLetter = (letter: HeapLetter, seconds: number): boolean => {
   );
 };
 
-const stepHeap = (heap: LetterHeap, seconds: number): void => {
+const stepRow = (row: ToppledRow, seconds: number): void => {
   let resting = true;
-  for (const letter of heap.letters) {
+  for (const letter of row.letters) {
     if (!stepLetter(letter, seconds)) {
       resting = false;
     }
   }
-  heap.resting = resting;
+  row.resting = resting;
   if (resting) {
-    for (const letter of heap.letters) {
+    for (const letter of row.letters) {
       letter.swing = 0;
       letter.spin = 0;
     }
   }
 };
 
-const restHeap = (heap: LetterHeap): void => {
-  for (const letter of heap.letters) {
+const restRow = (row: ToppledRow): void => {
+  for (const letter of row.letters) {
     if (letter.flight) {
       endFlight(letter, letter.flight);
     }
@@ -164,7 +145,7 @@ const restHeap = (heap: LetterHeap): void => {
     letter.fallSpeed = 0;
     paintLetter(letter);
   }
-  heap.resting = true;
+  row.resting = true;
 };
 
 type Laid = {
@@ -178,65 +159,39 @@ type Laid = {
 const outlineAt = (character: string, size: number): Outline =>
   outlineOf(character).map(([x, y]) => [x * size, y * size]);
 
-const layPlan = (plan: HeapPlan): Laid => {
-  const air = plan.air ?? 0;
-  const glyphs = plan.characters.map((character) => glyphOf(character));
-  if ('tipped' in plan) {
-    const row = layRow(
-      plan.characters.map((character) => outlineAt(character, plan.size)),
-      plan.tipped,
-      air * plan.size,
-    );
-    return { ...row, glyphs };
-  }
-  const packedAt = plan.packedAt ?? plan.size;
-  // How much larger the letters are drawn than they were packed.
-  const scale = plan.size / packedAt;
-  const pile = packPile(
-    glyphs.map((glyph, index) => ({
-      character: plan.characters[index] ?? '',
-      width: (glyph.width + air) * packedAt,
-      height: (glyph.height + air) * packedAt,
-    })),
-    plan.floorWidth / scale,
-    plan.seed,
-    plan.style,
-  );
-  return {
-    places: pile.places.map((place) => ({
-      x: place.x * scale,
-      middle: place.middle * scale,
-      angle: place.angle,
-    })),
-    glyphs,
-    width: plan.floorWidth,
-    height: pile.height * scale,
-  };
-};
+const layPlan = (plan: RowPlan): Laid => ({
+  ...layRow(
+    plan.characters.map((character) => outlineAt(character, plan.size)),
+    plan.tipped,
+    (plan.air ?? 0) * plan.size,
+  ),
+  glyphs: plan.characters.map((character) => glyphOf(character)),
+});
 
 // How much room the letters of a plan take on their floor, in pixels.
-export const heapExtent = (
-  plan: HeapPlan,
+export const rowExtent = (
+  plan: RowPlan,
 ): { readonly width: number; readonly height: number } => {
   const { width, height } = layPlan(plan);
   return { width, height };
 };
 
-// Lay a heap in an element, whose bottom edge is the floor.
-export const createHeap = (
+// Lay a row in an element, from its left edge and on its bottom edge, which
+// is the floor.
+export const createToppledRow = (
   element: HTMLElement,
-  plan: HeapPlan,
-): LetterHeap => {
+  plan: RowPlan,
+): ToppledRow => {
   const { places, glyphs, height } = layPlan(plan);
   const random = seededRandom(plan.characters.length * 31 + 7);
   element.replaceChildren();
   element.style.fontSize = `${plan.size}px`;
-  const letters = glyphs.flatMap((glyph, index): Array<HeapLetter> => {
+  const letters = glyphs.flatMap((glyph, index): Array<ToppledLetter> => {
     const place = places[index];
     if (!place) {
       return [];
     }
-    const middleX = (plan.offset ?? 0) + place.x;
+    const middleX = place.x;
     const middleHeight = place.middle;
     const angular =
       2 * Math.PI * ROCKS_PER_SECOND * (1 + ROCK_SPREAD * (random() - 0.5));
@@ -268,36 +223,36 @@ export const createHeap = (
       },
     ];
   });
-  const heap: LetterHeap = {
+  const row: ToppledRow = {
     element,
     letters,
     size: plan.size,
     height,
     resting: true,
     awake: false,
-    step: (seconds) => stepHeap(heap, seconds),
+    step: (seconds) => stepRow(row, seconds),
     paint: () => {
-      for (const letter of heap.letters) {
+      for (const letter of row.letters) {
         paintLetter(letter);
       }
     },
-    isResting: () => heap.resting,
-    rest: () => restHeap(heap),
+    isResting: () => row.resting,
+    rest: () => restRow(row),
   };
-  heap.paint();
-  return heap;
+  row.paint();
+  return row;
 };
 
-export const removeHeap = (heap: LetterHeap): void => {
-  retire(heap);
-  heap.element.replaceChildren();
+export const removeToppledRow = (row: ToppledRow): void => {
+  retire(row);
+  row.element.replaceChildren();
 };
 
-// Pour the letters in from above, the lowest first. They all start from
-// one height just above the finished heap and below the ceiling given, so
-// none crosses what stands above the heap.
-export const pourHeapIn = (
-  heap: LetterHeap,
+// Pour the letters in from above, the first of the word first. They all
+// start from one height just above the row and below the ceiling given, so
+// none crosses what stands above the row.
+export const pourRowIn = (
+  row: ToppledRow,
   delay: number,
   ceiling: number,
 ): void => {
@@ -305,11 +260,11 @@ export const pourHeapIn = (
     return;
   }
   const narrow = isNarrow();
-  const random = seededRandom(heap.letters.length * 97 + 3);
-  const above = heap.height + (narrow ? 4 : 12);
+  const random = seededRandom(row.letters.length * 97 + 3);
+  const above = row.height + (narrow ? 4 : 12);
   const scatter = narrow ? 10 : 22;
-  const highest = ceiling - heap.size * 0.36;
-  for (const [index, letter] of heap.letters.entries()) {
+  const highest = ceiling - row.size * 0.36;
+  for (const [index, letter] of row.letters.entries()) {
     const y = -Math.max(
       6,
       Math.min(above + scatter * random(), highest) - letter.middleHeight,
@@ -324,19 +279,19 @@ export const pourHeapIn = (
       delay: delay + index * 0.017,
     });
   }
-  wake(heap);
+  wake(row);
 };
 
 // A pointer that passes rocks the letters near it, the way it rocks a word
 // that stands loosely. A press makes them hop as well.
-export const pushHeapAt = (heap: LetterHeap, push: Push): void => {
+export const pushRowAt = (row: ToppledRow, push: Push): void => {
   if (prefersReducedMotion() || push.speed === 0) {
     return;
   }
-  const bounds = heap.element.getBoundingClientRect();
-  const reach = heap.size * 0.95;
+  const bounds = row.element.getBoundingClientRect();
+  const reach = row.size * 0.95;
   let pushed = false;
-  for (const letter of heap.letters) {
+  for (const letter of row.letters) {
     const distance = Math.hypot(
       letter.middleX - (push.clientX - bounds.left),
       letter.middleHeight - (bounds.bottom - push.clientY),
@@ -355,6 +310,6 @@ export const pushHeapAt = (heap: LetterHeap, push: Push): void => {
     }
   }
   if (pushed) {
-    wake(heap);
+    wake(row);
   }
 };

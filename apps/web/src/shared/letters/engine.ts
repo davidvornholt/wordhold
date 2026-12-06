@@ -1,5 +1,5 @@
 // The frame loop of the standing letters. A body is anything made of
-// letters that can move: a word, a heap, the letters that fall. The loop
+// letters that can move: a word, a toppled row, the letters that fall. The loop
 // runs only while a body moves and stops when the last one has come to rest,
 // so a page of standing words costs nothing.
 

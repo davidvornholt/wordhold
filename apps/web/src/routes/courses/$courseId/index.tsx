@@ -199,7 +199,6 @@ const LanguageScreen = ({
           </ActionLink>
         )
       }
-      heap={{ name: course.id, language: course.targetLanguage }}
       languageLabel={languageSubtitle(course.name, course.targetLanguage)}
       outline={outline}
       primaryAction={coursePrimaryAction({

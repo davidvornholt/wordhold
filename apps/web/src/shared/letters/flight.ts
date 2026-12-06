@@ -20,7 +20,8 @@ export type Flight = {
   shown: boolean;
 };
 
-// A letter the engine moves: a letter of a word, of a heap, or one in flight.
+// A letter the engine moves: a letter of a word, of a toppled row, or one in
+// flight.
 export type Mover = {
   readonly element: HTMLElement;
   readonly glyph: Glyph;

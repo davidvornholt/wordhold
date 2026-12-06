@@ -1,6 +1,6 @@
 /*
  * Standing letters. A word is single letters on a rule; the letter engine
- * (word.ts, heap.ts, fall.ts) builds, leans and moves them.
+ * (word.ts, toppled-row.ts, fall.ts) builds, leans and moves them.
  */
 
 /*
@@ -57,7 +57,7 @@
   paint-order: stroke fill;
 }
 
-/* A letter that belongs to no word: in a heap, or fallen. */
+/* A letter that stands in no word: one of a toppled row, or fallen. */
 @utility letter-loose {
   position: absolute;
   font-family: var(--font-display);

@@ -6,6 +6,7 @@ import type {
 import { EditableBook } from '../src/features/courses/ui/book-editor';
 import { bookSummary } from '../src/features/courses/ui/progress-status';
 import { UnitSection } from '../src/features/courses/ui/unit-list';
+import { PageFloor } from '../src/shared/ui/page-floor';
 import { PageLayout } from '../src/shared/ui/page-layout';
 import { rowLinkClass } from '../src/shared/ui/page-styles';
 import {
@@ -16,7 +17,7 @@ import {
   novelBook,
   novelEntries,
 } from './course-fixture-data';
-import { FixtureDirectionPlan, FixtureFloor } from './course-fixtures';
+import { FixtureDirectionPlan } from './course-fixtures';
 import { fixtureBackControl, fixtureControl } from './fixture-controls';
 import { navigateToFixture } from './fixture-state';
 import { FixturePlaceVocabulary } from './word-entry-fixture';
@@ -80,18 +81,6 @@ export const BookFixture = ({ kind }: BookFixtureProps) => {
   const { book, units, ...edits } = useFixtureBook(kind);
   const entries = kind === 'novel' ? novelEntries : [];
   const showWords = book.entries > 0 || units.length === 0;
-  // What is not learned yet anywhere in the book lies on its floor.
-  const floor = (
-    <FixtureFloor
-      place={{
-        id: book.id,
-        unintroduced: [book, ...units].reduce(
-          (total, part) => total + part.unintroduced,
-          0,
-        ),
-      }}
-    />
-  );
   return (
     <PageLayout
       backControl={fixtureBackControl('English A2', 'course')}
@@ -105,9 +94,9 @@ export const BookFixture = ({ kind }: BookFixtureProps) => {
         {...edits}
       >
         {book.entries === 0 ? (
-          floor
+          <PageFloor />
         ) : (
-          <FixtureDirectionPlan floor={floor} progress={book} />
+          <FixtureDirectionPlan progress={book} />
         )}
         {showWords ? (
           <FixturePlaceVocabulary

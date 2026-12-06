@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { hashSeed, seededRandom, shuffled } from './random';
+import { hashSeed, seededRandom } from './random';
 
 describe('seeded randomness', () => {
   it('hashes a text to the same seed every time', () => {
@@ -20,12 +20,5 @@ describe('seeded randomness', () => {
       expect(value).toBeGreaterThanOrEqual(0);
       expect(value).toBeLessThan(1);
     }
-  });
-
-  it('shuffles without losing a letter', () => {
-    const inOrder = (letters: Array<string>) =>
-      letters.toSorted((first, second) => first.localeCompare(second));
-    expect(inOrder(shuffled('voisin', 3))).toEqual(inOrder([...'voisin']));
-    expect(shuffled('voisin', 3)).toEqual(shuffled('voisin', 3));
   });
 });
