@@ -36,7 +36,7 @@ const practiceLive = PracticeService.layer.pipe(
 );
 
 const practiceRuntime = ManagedRuntime.make(
-  practiceLive.pipe(Layer.provideMerge(UsageLedger.live(PgLive))),
+  practiceLive.pipe(Layer.provideMerge(UsageLedger.live)),
 );
 
 export const getPracticeSession = createServerFn()

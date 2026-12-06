@@ -17,7 +17,7 @@ const databaseServices = Layer.mergeAll(
   ImportRepositoryLive,
   MemberRepositoryLive,
   MediaRepositoryLive,
-  UsageLedger.live(PgLive),
+  UsageLedger.live,
 ).pipe(Layer.provideMerge(PgLive));
 
 const extraction = Layer.mergeAll(Extraction.layer, NotesExtraction.layer).pipe(

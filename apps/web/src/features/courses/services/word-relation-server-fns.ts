@@ -20,7 +20,7 @@ const relationRuntime = ManagedRuntime.make(
         WordRelations.layer.pipe(Layer.provide(AnthropicProvider.live)),
       ),
     ),
-    Layer.provideMerge(UsageLedger.live(PgLive)),
+    Layer.provideMerge(UsageLedger.live),
   ),
 );
 

@@ -59,7 +59,7 @@ export const transcribeDictation = (userId: string, audio: Uint8Array) =>
 export const dictationRuntime = ManagedRuntime.make(
   Layer.mergeAll(
     Stt.layer,
-    UsageLedger.live(PgLive),
+    UsageLedger.live,
     MemberRepositoryLive.pipe(Layer.provide(PgLive)),
   ),
 );

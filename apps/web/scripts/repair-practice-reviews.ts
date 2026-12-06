@@ -32,7 +32,7 @@ const administratorUsage = Layer.effect(
     }
     return ledger.forPerson(administrator.userId);
   }),
-).pipe(Layer.provide(UsageLedger.live(PgLive)));
+).pipe(Layer.provide(UsageLedger.live));
 
 const services = PracticeJudge.live.pipe(
   Layer.provide(Judge.layer.pipe(Layer.provide(AnthropicProvider.live))),
