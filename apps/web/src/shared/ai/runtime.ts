@@ -4,7 +4,6 @@ import { Judge } from '@wordhold/ai/judge';
 import { AnthropicProvider } from '@wordhold/ai/providers/anthropic';
 import { SentenceGen } from '@wordhold/ai/sentence';
 import { SentenceJudge } from '@wordhold/ai/sentence/judge';
-import { PgLive } from '@wordhold/db/client';
 import { Layer, ManagedRuntime } from 'effect';
 import { UsageLedger } from './usage-ledger';
 
@@ -25,6 +24,6 @@ export const sentenceJudgeLayer = SentenceJudge.layer.pipe(
 export const sentenceRuntime = ManagedRuntime.make(
   Layer.merge(
     SentenceGen.layer.pipe(Layer.provide(AnthropicProvider.live)),
-    UsageLedger.live(PgLive),
+    UsageLedger.live,
   ),
 );

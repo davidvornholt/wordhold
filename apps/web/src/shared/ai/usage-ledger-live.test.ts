@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 import { AiUsage, metered } from '@wordhold/ai/usage';
-import { Database } from '@wordhold/db/client';
+import { Database, PgLive } from '@wordhold/db/client';
 import {
   testDatabaseLayer,
   withMigratedTestDatabase,
 } from '@wordhold/db/testing/postgres-test-database';
-import { Effect, Schedule } from 'effect';
+import { ConfigProvider, Effect, Layer, Schedule } from 'effect';
 import { seedOwner } from '../testing/owner-fixture';
 import { billedTo, UsageLedger } from './usage-ledger';
 
@@ -18,10 +18,30 @@ const runWithLedger = <A, E>(
     withMigratedTestDatabase((database) => {
       const databaseLayer = testDatabaseLayer(database.url);
       return work.pipe(
-        Effect.provide(UsageLedger.live(databaseLayer)),
+        Effect.provide(UsageLedger.onTestDatabase(databaseLayer)),
         Effect.provide(databaseLayer),
       );
     }),
+  );
+
+// The layers the server runs on, pointed at a temporary database.
+const runOnProductionLayers = <A, E>(
+  work: Effect.Effect<A, E, Database | UsageLedger>,
+): Promise<A> =>
+  Effect.runPromise(
+    withMigratedTestDatabase((database) =>
+      work.pipe(
+        Effect.provide(Layer.merge(UsageLedger.live, PgLive)),
+        Effect.provide(
+          ConfigProvider.layer(
+            ConfigProvider.fromUnknown({
+              // biome-ignore lint/style/useNamingConvention: Environment variable name.
+              DATABASE_URL: database.url,
+            }),
+          ),
+        ),
+      ),
+    ),
   );
 
 const seedMember = (enabled: boolean) =>
@@ -55,6 +75,38 @@ const transcription = Effect.flatMap(AiUsage, (usage) =>
     model: 'standard',
   }),
 );
+
+// A paid request that fails inside an application transaction, which rolls
+// back. Answers the failure and what the ledger holds afterwards.
+const failPaidUsageInRolledBackTransaction = Effect.gen(function* () {
+  const sql = yield* Database;
+  yield* seedMember(true);
+
+  const request = metered(
+    { operation: 'speech', provider: 'polly', model: 'generative' },
+    (report) =>
+      Effect.gen(function* () {
+        report({ characters: 1000, raw: { characters: 1000 } });
+        return yield* Effect.fail('Provider returned an invalid answer');
+      }),
+  );
+  const failure = yield* Effect.flip(
+    sql.withTransaction(billedTo(memberId)(request)),
+  );
+  return { failure, rows: yield* characterRows };
+});
+
+const failedUsageKept = {
+  failure: 'Provider returned an invalid answer',
+  rows: [
+    {
+      userId: memberId,
+      status: 'failed',
+      characters: 1000,
+      estimatedUsd: '0.03000000',
+    },
+  ],
+};
 
 describe('UsageLedger', () => {
   it('records a request for the person and stores its estimated cost', async () => {
@@ -126,35 +178,15 @@ describe('UsageLedger', () => {
   });
 
   it('keeps failed paid usage after the application transaction rolls back', async () => {
-    await runWithLedger(
-      Effect.gen(function* () {
-        const sql = yield* Database;
-        yield* seedMember(true);
-
-        const request = metered(
-          { operation: 'speech', provider: 'polly', model: 'generative' },
-          (report) =>
-            Effect.gen(function* () {
-              report({ characters: 1000, raw: { characters: 1000 } });
-              return yield* Effect.fail('Provider returned an invalid answer');
-            }),
-        );
-        const failure = yield* Effect.flip(
-          sql.withTransaction(billedTo(memberId)(request)),
-        );
-
-        expect(failure).toBe('Provider returned an invalid answer');
-        const rows = yield* characterRows;
-        expect(rows).toEqual([
-          {
-            userId: memberId,
-            status: 'failed',
-            characters: 1000,
-            estimatedUsd: '0.03000000',
-          },
-        ]);
-      }),
+    expect(await runWithLedger(failPaidUsageInRolledBackTransaction)).toEqual(
+      failedUsageKept,
     );
+  });
+
+  it('keeps failed paid usage after a rollback on the production layers', async () => {
+    expect(
+      await runOnProductionLayers(failPaidUsageInRolledBackTransaction),
+    ).toEqual(failedUsageKept);
   });
 
   it('accepts another request after its idle database connection disconnects', async () => {

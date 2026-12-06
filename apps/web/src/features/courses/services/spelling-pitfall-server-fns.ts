@@ -18,7 +18,7 @@ const pitfallRuntime = ManagedRuntime.make(
         SpellingPitfalls.layer.pipe(Layer.provide(AnthropicProvider.live)),
       ),
     ),
-    Layer.provideMerge(UsageLedger.live(PgLive)),
+    Layer.provideMerge(UsageLedger.live),
   ),
 );
 

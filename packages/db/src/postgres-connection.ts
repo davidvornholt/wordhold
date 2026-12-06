@@ -1,4 +1,5 @@
 import postgres from 'postgres';
+import { drizzlePoolSize } from './connection-budget';
 
 export const postgresOptionsForUrl = (url: string) => {
   const { hostname } = new URL(url);
@@ -9,4 +10,4 @@ export const postgresOptionsForUrl = (url: string) => {
 };
 
 export const makePostgresConnection = (url: string) =>
-  postgres(url, postgresOptionsForUrl(url));
+  postgres(url, { ...postgresOptionsForUrl(url), max: drizzlePoolSize });
