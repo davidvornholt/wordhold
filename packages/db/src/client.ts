@@ -30,16 +30,42 @@ const transactionPermits = Semaphore.makeUnsafe(effectPoolSize - 1);
 const gateTransactions = <Client extends SqlClient.SqlClient>(
   client: Client,
 ): Client => {
-  const { transactionService, withTransaction } = client;
+  const { afterCommit, transactionService, withTransaction } = client;
+  // The permit goes back when the transaction's connection does, not when
+  // `withTransaction` returns. After a commit the client releases the
+  // connection and then runs the `afterCommit` callbacks in the order they
+  // were registered, while `withTransaction` still waits for them. Giving
+  // the permit back is the first of them, so a callback that starts a
+  // transaction of its own finds a permit even when every other permit is
+  // held by a transaction that is waiting for such a callback too. A
+  // transaction that does not commit runs no callbacks and gives the permit
+  // back when it ends.
+  const outermost = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+    Effect.uninterruptibleMask((restore) =>
+      Effect.flatMap(restore(transactionPermits.take(1)), () => {
+        let held = true;
+        const giveBack = Effect.suspend(() => {
+          if (!held) {
+            return Effect.void;
+          }
+          held = false;
+          return Effect.asVoid(transactionPermits.release(1));
+        });
+        return Effect.ensuring(
+          restore(
+            withTransaction(Effect.andThen(afterCommit(giveBack), effect)),
+          ),
+          giveBack,
+        );
+      }),
+    );
   return Object.assign(client, {
     withTransaction: <A, E, R>(effect: Effect.Effect<A, E, R>) =>
       Effect.flatMap(Effect.serviceOption(transactionService), (open) =>
         // A transaction inside another runs on the outer one's connection.
         // It takes no permit, because the outer one holds one, and waiting
         // for another could wait on the outer transaction itself.
-        Option.isSome(open)
-          ? withTransaction(effect)
-          : transactionPermits.withPermit(withTransaction(effect)),
+        Option.isSome(open) ? withTransaction(effect) : outermost(effect),
       ),
   });
 };

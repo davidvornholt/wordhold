@@ -105,7 +105,8 @@ it(
             expect(peak).toBe(
               effectPoolSize + separatePoolSize + drizzlePoolSize,
             );
-            expect(peak).toBeLessThanOrEqual(previewRoleConnectionLimit);
+            // The spare connection of the budget is not for a pool to take.
+            expect(peak).toBeLessThan(previewRoleConnectionLimit);
           } finally {
             await Promise.all([
               ...runtimes.map((runtime) => runtime.dispose()),

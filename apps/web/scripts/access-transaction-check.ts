@@ -29,10 +29,18 @@ const second = withAccessTransaction(() => {
   return Promise.resolve('second');
 }, keep);
 
+// The timer is cleared once the query answers, so a passing run does not
+// stay alive until it would have fired.
+const outOfPatience = Promise.withResolvers<boolean>();
+const patience = setTimeout(
+  () => outOfPatience.resolve(false),
+  patienceMilliseconds,
+);
 const answered = await Promise.race([
   authDb.execute(sql`select 1`).then(() => true),
-  globalThis.Bun.sleep(patienceMilliseconds).then(() => false),
+  outOfPatience.promise,
 ]);
+clearTimeout(patience);
 const secondBeganBeforeFirstEnded = secondBegan;
 
 // The first transaction ends before the checks below throw, so a failing run

@@ -125,3 +125,54 @@ it(
     ),
   testTimeoutMilliseconds,
 );
+
+it(
+  'lets a transaction that a commit starts run while every permit is taken',
+  () =>
+    onTestDatabase(
+      Effect.gen(function* () {
+        const sql = yield* Database;
+        const gate = yield* Deferred.make<void>();
+        const begun = yield* Queue.unbounded<void>();
+        const followed = yield* Queue.unbounded<void>();
+        // As many transactions as there are permits. Each registers a
+        // transaction to run after its commit and then waits for the gate,
+        // so all of them commit while the others still hold their permits.
+        const transactions = yield* Effect.forkScoped(
+          Effect.all(
+            Array.from({ length: effectPoolSize - 1 }, () =>
+              sql.withTransaction(
+                sql
+                  .afterCommit(
+                    sql
+                      .withTransaction(sql`select 1`)
+                      .pipe(
+                        Effect.orDie,
+                        Effect.andThen(Queue.offer(followed, undefined)),
+                        Effect.asVoid,
+                      ),
+                  )
+                  .pipe(
+                    Effect.andThen(Queue.offer(begun, undefined)),
+                    Effect.andThen(Deferred.await(gate)),
+                  ),
+              ),
+            ),
+            { concurrency: 'unbounded' },
+          ),
+        );
+        yield* Queue.takeN(begun, effectPoolSize - 1).pipe(
+          Effect.timeout(patience),
+        );
+
+        yield* Deferred.succeed(gate, undefined);
+        const finished = yield* Fiber.join(transactions).pipe(
+          Effect.timeoutOption(patience),
+        );
+
+        expect(Option.isSome(finished)).toBe(true);
+        expect(yield* Queue.size(followed)).toBe(effectPoolSize - 1);
+      }).pipe(Effect.scoped),
+    ),
+  testTimeoutMilliseconds,
+);
