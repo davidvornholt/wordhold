@@ -35,7 +35,7 @@ const vocabularyDependencies = Layer.mergeAll(
   SentenceGen.layer.pipe(Layer.provide(AnthropicProvider.live)),
   StorageLive,
   Tts.layer,
-  UsageLedger.live(PgLive),
+  UsageLedger.live,
 );
 export const vocabularyRuntime = ManagedRuntime.make(
   Layer.mergeAll(
@@ -52,7 +52,7 @@ export const termRuntime = ManagedRuntime.make(
         definitionLayer,
       ),
     ),
-    Layer.provideMerge(UsageLedger.live(PgLive)),
+    Layer.provideMerge(UsageLedger.live),
   ),
 );
 
