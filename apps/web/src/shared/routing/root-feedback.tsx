@@ -1,7 +1,8 @@
 import type { ErrorComponentProps } from '@tanstack/react-router';
 import { actionClass } from '../ui/action-styles';
 import { Button } from '../ui/button';
-import { isMissingRecordError, retryRoute } from './root-feedback-state';
+import { isMissingRecordError } from './missing-record';
+import { retryRoute } from './root-feedback-state';
 
 type RecoveryPageProps = {
   readonly children: React.ReactNode;

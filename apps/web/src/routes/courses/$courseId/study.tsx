@@ -18,6 +18,7 @@ import {
   isListCourse,
 } from '../../../shared/directions';
 import { countNoun } from '../../../shared/format/count';
+import { notFoundOnMissingRecord } from '../../../shared/routing/missing-record';
 import { focusShell } from '../../../shared/routing/shell';
 import { ActionLink } from '../../../shared/ui/action-link';
 import { BackLink } from '../../../shared/ui/back-link';
@@ -330,6 +331,7 @@ const StudyScreen = () => {
 };
 
 export const Route = createFileRoute('/courses/$courseId/study')({
+  onError: notFoundOnMissingRecord,
   staticData: focusShell,
   validateSearch: parseStudyRouteSearch,
   loaderDeps: ({ search }) => search,
