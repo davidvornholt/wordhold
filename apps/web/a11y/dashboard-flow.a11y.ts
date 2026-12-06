@@ -77,6 +77,41 @@ test('with several courses the Heute action names the course it opens', async ({
   assertNoAccessibilityViolations(await scanWcag22AaViolations(page));
 });
 
+test('the courses stand above the Wackelkandidaten, and a name opens its course', async ({
+  page,
+}) => {
+  await page.goto('/?state=dashboard');
+
+  const sections = await page
+    .getByRole('heading', { level: 2 })
+    .allTextContents();
+  expect(sections).toContain('Sprachen');
+  expect(sections.indexOf('Sprachen')).toBeLessThan(
+    sections.indexOf('Wackelkandidaten'),
+  );
+  // The name is read once, though its letters stand over its text.
+  const name = page.getByRole('heading', { level: 3, name: 'English A2' });
+  await expect(name.locator('.word')).toHaveCount(1);
+  await name.getByRole('button', { name: 'English A2', exact: true }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-fixture', 'course');
+});
+
+test('a course name too long to stand in letters is set as text', async ({
+  page,
+}) => {
+  await page.goto('/?state=dashboard&name=long');
+
+  const name = page.getByRole('heading', {
+    level: 3,
+    name: 'Englisch für Fortgeschrittene',
+  });
+  await expect(name).toBeVisible();
+  await expect(name.locator('.word')).toHaveCount(0);
+  assertNoAccessibilityViolations(await scanWcag22AaViolations(page));
+  await name.getByRole('button').click();
+  await expect(page.locator('body')).toHaveAttribute('data-fixture', 'course');
+});
+
 test('the Wackelkandidaten start a sitting of exactly those words', async ({
   page,
 }) => {

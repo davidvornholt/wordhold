@@ -177,6 +177,8 @@ const fixtureCourseList = ({
   ],
 });
 
+const longCourseName = 'Englisch für Fortgeschrittene';
+
 type FixtureCoursesProps = {
   readonly courses: ReadonlyArray<FixtureCourse>;
   readonly stats: ReadonlyArray<CourseStats>;
@@ -254,12 +256,17 @@ export const DashboardFixture = ({
       ? [pendingImportSession, laterPendingImportSession]
       : [pendingImportSession];
   });
-  const { courses, stats } = fixtureCourseList({
-    empty,
-    resting,
-    twoCourses,
-    subjects,
-  });
+  const listed = fixtureCourseList({ empty, resting, twoCourses, subjects });
+  const { stats } = listed;
+  // `&name=long` gives the first course a name too long to stand in letters.
+  const courses =
+    search.get('name') === 'long'
+      ? listed.courses.map((candidate) =>
+          candidate.id === course.id
+            ? { ...candidate, name: longCourseName }
+            : candidate,
+        )
+      : listed.courses;
   const ready = totalReady(stats);
   const busiest = busiestCourse(stats);
   const busiestName = courses.find(
