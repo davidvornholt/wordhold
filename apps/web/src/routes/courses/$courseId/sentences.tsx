@@ -16,6 +16,7 @@ import {
 } from '../../../features/practice/services/sentence-server-fns';
 import { SentenceRunner } from '../../../features/practice/ui/sentence-runner';
 import { isListCourse } from '../../../shared/directions';
+import { notFoundOnMissingRecord } from '../../../shared/routing/missing-record';
 import { focusShell } from '../../../shared/routing/shell';
 import { ActionLink } from '../../../shared/ui/action-link';
 import { BackLink } from '../../../shared/ui/back-link';
@@ -123,6 +124,7 @@ const SentenceScreen = () => {
 };
 
 export const Route = createFileRoute('/courses/$courseId/sentences')({
+  onError: notFoundOnMissingRecord,
   staticData: focusShell,
   // The list's filter and place only lead back to it.
   validateSearch: (input: unknown) => ({

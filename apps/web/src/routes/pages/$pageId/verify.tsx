@@ -23,6 +23,7 @@ import { withoutPhoneticTranscription } from '../../../features/import/ui/phonet
 import { useVerificationFlow } from '../../../features/import/ui/use-verification-flow';
 import { VerificationWorkbench } from '../../../features/import/ui/verification-workbench';
 import { germanLabels } from '../../../shared/languages';
+import { notFoundOnMissingRecord } from '../../../shared/routing/missing-record';
 import { BackLink } from '../../../shared/ui/back-link';
 import { relatedWordsText } from '../../../shared/vocabulary/related-words';
 import { TermReviewScreen } from './-term-review-screen';
@@ -160,6 +161,7 @@ const VerifyScreen = () => {
 };
 
 export const Route = createFileRoute('/pages/$pageId/verify')({
+  onError: notFoundOnMissingRecord,
   validateSearch: parseBatchReviewSearch,
   loader: async ({ params }) => {
     const page = await getPage({ data: params.pageId });

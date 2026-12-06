@@ -6,7 +6,10 @@ import { Cause, Effect } from 'effect';
 import { sentenceRuntime } from '../../shared/ai/runtime';
 import { billedTo } from '../../shared/ai/usage-ledger';
 import type { Member } from '../../shared/auth/member-repository';
-import type { OwnedReferences } from '../../shared/auth/ownership';
+import {
+  NotOwnedError,
+  type OwnedReferences,
+} from '../../shared/auth/ownership';
 import { requireOwner } from '../../shared/auth/require-member';
 import { englishNames } from '../../shared/languages';
 import { requireString } from '../../shared/validate/input';
@@ -37,15 +40,17 @@ import { ImportRepository } from './services/repository';
 // Runs `effect` for the signed-in member once every record the request names
 // is theirs, and bills its AI requests to them. Nested error messages are
 // logged before a failure leaves the server: the learner sees the typed
-// message, the log keeps the provider diagnostic.
+// message, the log keeps the provider diagnostic. A record that is missing or
+// someone else's is an answer, not a server failure, so it isn't logged.
 const asMember = <A, E, R>(
   owned: OwnedReferences,
   effect: (member: Member) => Effect.Effect<A, E, R>,
 ) =>
   requireOwner(getRequest().headers, owned).pipe(
     Effect.flatMap((member) => effect(member).pipe(billedTo(member.userId))),
-    Effect.tapCause((cause) =>
-      Effect.logError('import request failed', Cause.pretty(cause)),
+    Effect.tapCauseIf(
+      (cause) => !(Cause.squash(cause) instanceof NotOwnedError),
+      (cause) => Effect.logError('import request failed', Cause.pretty(cause)),
     ),
   );
 
