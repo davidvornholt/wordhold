@@ -110,22 +110,10 @@ const courseDestinations = {
   texts: 'collection',
 } as const satisfies Record<CourseKind, FixtureAction>;
 
-// The fixture mirrors the variants the dashboard route gives each action.
-const fixtureActionClass = (destination: FixtureAction, key: boolean) => {
-  if (
-    destination === 'course' ||
-    destination === 'subject' ||
-    destination === 'collection'
-  ) {
-    return courseLinkClass;
-  }
-  return actionClass(key ? 'primary' : 'quiet');
-};
-
 // `key` marks the one action of the page that Enter presses.
 const action = (label: string, destination: FixtureAction, key = false) => (
   <button
-    className={fixtureActionClass(destination, key)}
+    className={actionClass(key ? 'primary' : 'quiet')}
     data-enter-key={key ? '' : undefined}
     onClick={() => navigateToFixture(fixtureDestinations[destination])}
     type="button"
@@ -201,9 +189,19 @@ const FixtureCourses = ({ courses, stats }: FixtureCoursesProps) => {
     <CourseFloor
       bleed={true}
       courses={courses}
-      renderCourseName={(candidate) =>
-        action(candidate.name, courseDestinations[candidate.kind])
-      }
+      renderCourseLink={(candidate, name) => (
+        <button
+          className={courseLinkClass}
+          onClick={() =>
+            navigateToFixture(
+              fixtureDestinations[courseDestinations[candidate.kind]],
+            )
+          }
+          type="button"
+        >
+          {name}
+        </button>
+      )}
       renderLearnAction={(candidate) =>
         action(
           `Neue ${courseNouns(candidate).plural} kennenlernen`,
@@ -278,37 +276,37 @@ export const DashboardFixture = ({
       signIn={null}
       user={fixtureUser}
     >
-      <StartStage floor={<FixtureCourses courses={courses} stats={stats} />}>
-        <TodayPanel
-          action={
-            busiest === undefined || busiestName === undefined
-              ? null
-              : action(
-                  todayActionLabel(
-                    { name: busiestName, ready: busiest.ready },
-                    ready,
-                  ),
-                  'today',
-                  true,
-                )
-          }
-          cardsToday={empty ? 0 : fixtureCardsToday}
-          headingRef={todayHeadingRef}
-          nextDueAt={stats[0]?.nextDueAt ?? null}
-          ready={ready}
-          reviewsToday={empty ? 0 : fixtureReviewsToday}
-          standsAlone={fragile.length === 0}
-          streak={empty ? 0 : fixtureStreak}
-          week={
-            empty
-              ? fixtureWeek.map((day) => ({ ...day, practiced: false }))
-              : fixtureWeek
-          }
-        />
-        <FragileStage
-          candidates={fragileCandidates(fragile, stats, courses)}
-          renderPracticeAction={(_group, label) => action(label, 'fragile')}
-        />
+      <StartStage
+        floor={<FixtureCourses courses={courses} stats={stats} />}
+        today={
+          <TodayPanel
+            action={
+              busiest === undefined || busiestName === undefined
+                ? null
+                : action(
+                    todayActionLabel(
+                      { name: busiestName, ready: busiest.ready },
+                      ready,
+                    ),
+                    'today',
+                    true,
+                  )
+            }
+            cardsToday={empty ? 0 : fixtureCardsToday}
+            headingRef={todayHeadingRef}
+            nextDueAt={stats[0]?.nextDueAt ?? null}
+            ready={ready}
+            reviewsToday={empty ? 0 : fixtureReviewsToday}
+            standsAlone={fragile.length === 0}
+            streak={empty ? 0 : fixtureStreak}
+            week={
+              empty
+                ? fixtureWeek.map((day) => ({ ...day, practiced: false }))
+                : fixtureWeek
+            }
+          />
+        }
+      >
         <div className="mt-10 flex flex-col gap-10 empty:hidden">
           {queueRecovery ? (
             <AudioRecoveryPagesFixture />
@@ -348,6 +346,11 @@ export const DashboardFixture = ({
             sessions={pendingImportSessions}
           />
         </div>
+        <FragileStage
+          after={courses.length}
+          candidates={fragileCandidates(fragile, stats, courses)}
+          renderPracticeAction={(_group, label) => action(label, 'fragile')}
+        />
       </StartStage>
     </HomeShell>
   );

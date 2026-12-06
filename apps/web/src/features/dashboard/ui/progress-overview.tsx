@@ -6,7 +6,6 @@ import {
   totalReady,
 } from '../schemas/dashboard-models';
 import { CourseFloor } from './course-floor';
-import { courseNameClass } from './course-name-styles';
 import { FragileStage } from './fragile-stage';
 import { WeekStrip } from './week-strip';
 
@@ -43,27 +42,16 @@ export const ProgressOverview = ({
         week={dashboard.week}
       />
     </section>
-    <FragileStage
-      candidates={fragileCandidates(
-        dashboard.fragile,
-        dashboard.perCourse,
-        courses,
-      )}
-      renderPracticeAction={null}
-    />
     {courses.length === 0 ? (
       <p className="mt-8 text-muted-foreground">
         {name} hat noch keine Sprachen, Fächer oder Sammlungen. Sie erscheinen
         nach der ersten Anmeldung.
       </p>
     ) : (
-      // The room above the floor, which the heaps of what is ready lie in.
-      <div className="mt-10 [--heap-h:8.75rem]">
+      <div className="mt-8">
         <CourseFloor
           courses={courses}
-          renderCourseName={(course) => (
-            <h3 className={courseNameClass}>{course.name}</h3>
-          )}
+          renderCourseLink={null}
           renderLearnAction={() => null}
           renderNewSubjectAction={null}
           renderPracticeAction={() => null}
@@ -72,5 +60,14 @@ export const ProgressOverview = ({
         />
       </div>
     )}
+    <FragileStage
+      after={courses.length}
+      candidates={fragileCandidates(
+        dashboard.fragile,
+        dashboard.perCourse,
+        courses,
+      )}
+      renderPracticeAction={null}
+    />
   </div>
 );

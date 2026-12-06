@@ -109,13 +109,13 @@ const Courses = ({ dashboard, courses }: CoursesProps) => {
     <CourseFloor
       bleed={true}
       courses={courses}
-      renderCourseName={(course) => (
+      renderCourseLink={(course, name) => (
         <Link
           className={courseLinkClass}
           params={{ courseId: course.id }}
           to="/courses/$courseId"
         >
-          {course.name}
+          {name}
         </Link>
       )}
       renderLearnAction={(course) => (
@@ -228,35 +228,16 @@ const Home = () => {
       user={dashboard === null ? null : user}
     >
       {dashboard === null ? null : (
-        <StartStage floor={<Courses courses={courses} dashboard={dashboard} />}>
-          <Today
-            courses={courses}
-            dashboard={dashboard}
-            headingRef={todayHeadingRef}
-          />
-
-          <FragileStage
-            candidates={fragileCandidates(
-              dashboard.fragile,
-              dashboard.perCourse,
-              courses,
-            )}
-            renderPracticeAction={(group, label) => (
-              <ActionLink
-                params={{ courseId: group.courseId }}
-                search={{
-                  entries: group.entryIds.join(','),
-                  mode: 'practice',
-                  from: 'fragile',
-                }}
-                to="/courses/$courseId/study"
-                variant="quiet"
-              >
-                {label}
-              </ActionLink>
-            )}
-          />
-
+        <StartStage
+          floor={<Courses courses={courses} dashboard={dashboard} />}
+          today={
+            <Today
+              courses={courses}
+              dashboard={dashboard}
+              headingRef={todayHeadingRef}
+            />
+          }
+        >
           <div className="mt-10 flex flex-col gap-10 empty:hidden">
             <AudioRecoveryPages
               onRecovered={() => router.invalidate({ sync: true })}
@@ -290,6 +271,29 @@ const Home = () => {
               sessions={pendingImportSessions}
             />
           </div>
+
+          <FragileStage
+            after={courses.length}
+            candidates={fragileCandidates(
+              dashboard.fragile,
+              dashboard.perCourse,
+              courses,
+            )}
+            renderPracticeAction={(group, label) => (
+              <ActionLink
+                params={{ courseId: group.courseId }}
+                search={{
+                  entries: group.entryIds.join(','),
+                  mode: 'practice',
+                  from: 'fragile',
+                }}
+                to="/courses/$courseId/study"
+                variant="quiet"
+              >
+                {label}
+              </ActionLink>
+            )}
+          />
         </StartStage>
       )}
     </HomeShell>

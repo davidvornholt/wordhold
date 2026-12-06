@@ -4,8 +4,10 @@
  * what to press next never has to be looked for. Every button and
  * link-as-button composes these classes.
  */
+// A label that takes a second line reads from the left, on a button as on a
+// link.
 const base =
-  'inline-flex items-center gap-2 *:shrink-0 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring';
+  'inline-flex items-center gap-2 text-start *:shrink-0 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring';
 
 // Every action is a 44px touch target, except a link set inside fine print,
 // which keeps the 24px minimum so it does not stretch its line.

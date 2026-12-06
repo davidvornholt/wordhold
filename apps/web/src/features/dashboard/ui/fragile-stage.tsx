@@ -19,6 +19,8 @@ const otherClass =
 
 type FragileStageProps = {
   readonly candidates: ReadonlyArray<FragileCandidate>;
+  // How many words drop onto the page before these, so they follow in turn.
+  readonly after: number;
   // Null where the words are only read, such as in the administrator's view
   // of another person.
   readonly renderPracticeAction:
@@ -32,6 +34,7 @@ type FragileStageProps = {
 // one sitting per course.
 export const FragileStage = ({
   candidates,
+  after,
   renderPracticeAction,
 }: FragileStageProps) => {
   const report = useIdleRock();
@@ -63,7 +66,7 @@ export const FragileStage = ({
             >
               <span className="shelf inline-flex items-end ps-[0.03em] pe-[0.1em]">
                 <StandingWord
-                  entrance={dropInTurn(position)}
+                  entrance={dropInTurn(after + position)}
                   hold="shaky"
                   lang={candidate.language}
                   onStand={(word) => report(candidate.entry.entryId, word)}
