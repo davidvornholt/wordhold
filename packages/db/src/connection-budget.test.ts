@@ -1,8 +1,12 @@
 import { expect, it } from 'bun:test';
 import { ConfigProvider, Effect, Layer, ManagedRuntime } from 'effect';
 import postgres from 'postgres';
-import { Database, PgLive } from './client';
-import { drizzlePoolSize, effectPoolSize } from './connection-budget';
+import { Database, PgLive, PgSeparateLive } from './client';
+import {
+  drizzlePoolSize,
+  effectPoolSize,
+  separatePoolSize,
+} from './connection-budget';
 import { makePostgresConnection } from './postgres-connection';
 import { withTestDatabase } from './testing/postgres-test-database';
 
@@ -10,9 +14,6 @@ import { withTestDatabase } from './testing/postgres-test-database';
 // (personal-infra, infra/modules/pr-previews/default.nix), the smallest limit
 // any environment sets.
 const previewRoleConnectionLimit = 8;
-// A redeploy migrates and seeds, each over one connection, while the previous
-// server still holds its pools.
-const redeployConnections = 2;
 // Enough runtimes to pass the limit if each opened a pool of its own, as the
 // server's runtimes did before they shared one.
 const runtimeCount = 3;
@@ -25,13 +26,14 @@ const repeat = <A>(count: number, make: () => A) =>
 
 // One query more than the pool holds, so the pool opens every connection it
 // may and the extra query waits for one.
-const saturateEffectPool = Effect.gen(function* () {
-  const sql = yield* Database;
-  return yield* Effect.all(
-    repeat(effectPoolSize + 1, () => sql.unsafe(sleep)),
-    { concurrency: 'unbounded' },
-  );
-});
+const saturate = (poolSize: number) =>
+  Effect.gen(function* () {
+    const sql = yield* Database;
+    return yield* Effect.all(
+      repeat(poolSize + 1, () => sql.unsafe(sleep)),
+      { concurrency: 'unbounded' },
+    );
+  });
 
 // The most connections the role held at once while the load ran.
 const peakConnections = async (
@@ -51,7 +53,7 @@ const peakConnections = async (
 };
 
 it(
-  'keeps a saturated server and a redeploy within the preview role connection limit',
+  'keeps a saturated server within the preview role connection limit',
   () =>
     Effect.runPromise(
       withTestDatabase(({ rootUrl, url }) =>
@@ -75,34 +77,40 @@ it(
           const runtimes = repeat(runtimeCount, () =>
             ManagedRuntime.make(PgLive.pipe(Layer.provide(asRole))),
           );
-          const drizzlePool = makePostgresConnection(roleUrl.href);
-          const redeploy = repeat(redeployConnections, () =>
-            postgres(roleUrl.href, { max: 1 }),
+          const separateRuntimes = repeat(runtimeCount, () =>
+            ManagedRuntime.make(PgSeparateLive.pipe(Layer.provide(asRole))),
           );
+          const drizzlePool = makePostgresConnection(roleUrl.href);
           try {
             let loading = true;
             const load = Promise.all([
               ...runtimes.map((runtime) =>
-                runtime.runPromise(saturateEffectPool),
+                runtime.runPromise(saturate(effectPoolSize)),
+              ),
+              ...separateRuntimes.map((runtime) =>
+                runtime.runPromise(saturate(separatePoolSize)),
               ),
               ...repeat(drizzlePoolSize + 1, () => drizzlePool.unsafe(sleep)),
-              ...redeploy.map((connection) => connection.unsafe(sleep)),
             ]).finally(() => {
               loading = false;
             });
-            const peak = await peakConnections(admin, role, () => loading);
-            await load;
+            // Awaited together, so a failing load is caught while the
+            // sampler still runs and the cleanup below happens.
+            const [peak] = await Promise.all([
+              peakConnections(admin, role, () => loading),
+              load,
+            ]);
             // Fewer would mean a pool never filled, so the load proved
             // nothing about the limit.
             expect(peak).toBe(
-              effectPoolSize + drizzlePoolSize + redeployConnections,
+              effectPoolSize + separatePoolSize + drizzlePoolSize,
             );
             expect(peak).toBeLessThanOrEqual(previewRoleConnectionLimit);
           } finally {
             await Promise.all([
               ...runtimes.map((runtime) => runtime.dispose()),
+              ...separateRuntimes.map((runtime) => runtime.dispose()),
               drizzlePool.end(),
-              ...redeploy.map((connection) => connection.end()),
             ]);
             await admin.unsafe(`drop role ${role}`);
             await admin.end();
