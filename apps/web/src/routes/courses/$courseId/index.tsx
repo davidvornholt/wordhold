@@ -33,6 +33,7 @@ import {
 } from '../../../shared/directions';
 import { countNoun } from '../../../shared/format/count';
 import { languageSubtitle } from '../../../shared/languages';
+import { notFoundOnMissingRecord } from '../../../shared/routing/missing-record';
 import { itemsInNextSection } from '../../../shared/session/section-policy';
 import { ActionLink } from '../../../shared/ui/action-link';
 import { BackLink } from '../../../shared/ui/back-link';
@@ -378,6 +379,7 @@ const CourseScreen = () => {
 type LoaderDirections = Awaited<ReturnType<typeof getCourseDirections>>;
 
 export const Route = createFileRoute('/courses/$courseId/')({
+  onError: notFoundOnMissingRecord,
   validateSearch: parseSubjectSearch,
   loader: async ({ params }) => {
     // Bibles are looked up in from any collection, so they are listed for

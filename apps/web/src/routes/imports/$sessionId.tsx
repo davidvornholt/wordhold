@@ -5,6 +5,7 @@ import { getImportSession } from '../../features/import/server-fns';
 import { ImportSessionStack } from '../../features/import/ui/import-session-stack';
 import { useOwnerTimeZone } from '../../shared/dates/owner-time-zone';
 import { formatShortDate } from '../../shared/dates/zoned-format';
+import { notFoundOnMissingRecord } from '../../shared/routing/missing-record';
 import { ActionLink } from '../../shared/ui/action-link';
 import { BackLink } from '../../shared/ui/back-link';
 import { PageLayout } from '../../shared/ui/page-layout';
@@ -62,6 +63,7 @@ const ImportSessionScreen = () => {
 };
 
 export const Route = createFileRoute('/imports/$sessionId')({
+  onError: notFoundOnMissingRecord,
   loader: ({ params }) => getImportSession({ data: params.sessionId }),
   component: ImportSessionScreen,
 });

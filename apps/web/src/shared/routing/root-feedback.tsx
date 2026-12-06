@@ -10,7 +10,8 @@ import { listenForEnterKey } from '../ui/enter-key';
 import { FallenWord } from '../ui/fallen-word';
 import { wordmarkLinkClass } from '../ui/shell-styles';
 import { Wordmark } from '../ui/wordmark';
-import { isMissingRecordError, retryRoute } from './root-feedback-state';
+import { isMissingRecordError } from './missing-record';
+import { retryRoute } from './root-feedback-state';
 
 // What the letters of these pages are set from: the page that is not there.
 const subject = 'Seite';

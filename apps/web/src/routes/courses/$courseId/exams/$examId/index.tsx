@@ -9,6 +9,7 @@ import {
 } from '../../../../../features/exams/ui/exam-figures';
 import { ExamOverview } from '../../../../../features/exams/ui/exam-overview';
 import { getCourse } from '../../../../../features/import/server-fns';
+import { notFoundOnMissingRecord } from '../../../../../shared/routing/missing-record';
 import { ActionLink } from '../../../../../shared/ui/action-link';
 import { BackLink } from '../../../../../shared/ui/back-link';
 import { Button } from '../../../../../shared/ui/button';
@@ -163,6 +164,7 @@ const ExamScreen = () => {
 };
 
 export const Route = createFileRoute('/courses/$courseId/exams/$examId/')({
+  onError: notFoundOnMissingRecord,
   loader: async ({ params }) => {
     const [course, exam] = await Promise.all([
       getCourse({ data: params.courseId }),

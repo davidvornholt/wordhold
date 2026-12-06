@@ -4,6 +4,7 @@ import { hasStoredUpload } from '../../../features/import/services/upload-queue'
 import { CaptureScreen as CaptureScreenView } from '../../../features/import/ui/capture-screen';
 import { useUploadQueue } from '../../../features/import/ui/use-upload-queue';
 import { hasPhotoImport } from '../../../shared/directions';
+import { notFoundOnMissingRecord } from '../../../shared/routing/missing-record';
 import { ActionLink } from '../../../shared/ui/action-link';
 import { BackLink } from '../../../shared/ui/back-link';
 
@@ -86,6 +87,7 @@ const CaptureScreen = () => {
 };
 
 export const Route = createFileRoute('/courses/$courseId/import')({
+  onError: notFoundOnMissingRecord,
   // A collection's texts are typed on its own page.
   loader: async ({ params }) => {
     const course = await getCourse({ data: params.courseId });

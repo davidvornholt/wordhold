@@ -7,6 +7,7 @@ import {
   submitAnswer,
 } from '../../../../../../features/practice/services/server-fns';
 import { SessionRunner } from '../../../../../../features/practice/ui/session-runner';
+import { notFoundOnMissingRecord } from '../../../../../../shared/routing/missing-record';
 import { focusShell } from '../../../../../../shared/routing/shell';
 import { ActionLink } from '../../../../../../shared/ui/action-link';
 import { BackLink } from '../../../../../../shared/ui/back-link';
@@ -73,6 +74,7 @@ const RoundScreen = () => {
 export const Route = createFileRoute(
   '/courses/$courseId/exams/$examId/rounds/$roundId',
 )({
+  onError: notFoundOnMissingRecord,
   staticData: focusShell,
   loader: async ({ params }) => {
     const [course, exam] = await Promise.all([

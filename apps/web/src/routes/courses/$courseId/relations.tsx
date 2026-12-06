@@ -11,6 +11,7 @@ import {
 import { WordRelationReview } from '../../../features/courses/ui/word-relation-review';
 import { getCourse } from '../../../features/import/server-fns';
 import { isListCourse } from '../../../shared/directions';
+import { notFoundOnMissingRecord } from '../../../shared/routing/missing-record';
 import { PageLayout } from '../../../shared/ui/page-layout';
 import { findCoursePlace, PlaceBackLink } from './-course-place';
 
@@ -46,6 +47,7 @@ const RelationScreen = () => {
 };
 
 export const Route = createFileRoute('/courses/$courseId/relations')({
+  onError: notFoundOnMissingRecord,
   validateSearch: parseRelationSearch,
   loaderDeps: ({ search }) => ({ book: search.book, unit: search.unit }),
   loader: async ({ params, deps }) => {

@@ -11,6 +11,7 @@ import { VocabularyLibrary } from '../../../features/courses/ui/vocabulary-libra
 import { VocabularyListIntro } from '../../../features/courses/ui/vocabulary-list-intro';
 import { getCourse } from '../../../features/import/server-fns';
 import { isListCourse } from '../../../shared/directions';
+import { notFoundOnMissingRecord } from '../../../shared/routing/missing-record';
 import { BackLink } from '../../../shared/ui/back-link';
 import { PageLayout } from '../../../shared/ui/page-layout';
 import { useCourseEntryActions } from './-entry-forms';
@@ -64,6 +65,7 @@ const VocabularyScreen = () => {
 };
 
 export const Route = createFileRoute('/courses/$courseId/vocabulary')({
+  onError: notFoundOnMissingRecord,
   validateSearch: parseVocabularySearch,
   loaderDeps: ({ search }) => ({
     filter: search.filter ?? 'all',

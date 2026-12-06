@@ -9,6 +9,7 @@ import { progressSummary } from '../../../../../features/courses/ui/progress-sta
 import { getCourse } from '../../../../../features/import/server-fns';
 import { useOwnerTimeZone } from '../../../../../shared/dates/owner-time-zone';
 import { isListCourse } from '../../../../../shared/directions';
+import { notFoundOnMissingRecord } from '../../../../../shared/routing/missing-record';
 import { BackLink } from '../../../../../shared/ui/back-link';
 import { faultClass } from '../../../../../shared/ui/fault-styles';
 import { PageFloor } from '../../../../../shared/ui/page-floor';
@@ -100,6 +101,7 @@ const UnitScreen = () => {
 };
 
 export const Route = createFileRoute('/courses/$courseId/units/$unitId/')({
+  onError: notFoundOnMissingRecord,
   validateSearch: parseSubjectSearch,
   // The unit comes from the course's own list, which is what confirms it
   // belongs to this course before its entries are read.

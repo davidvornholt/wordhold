@@ -23,6 +23,7 @@ import { bookSummary } from '../../../../../features/courses/ui/progress-status'
 import { UnitSection } from '../../../../../features/courses/ui/unit-list';
 import { getCourse } from '../../../../../features/import/server-fns';
 import { isListCourse } from '../../../../../shared/directions';
+import { notFoundOnMissingRecord } from '../../../../../shared/routing/missing-record';
 import { ActionLink } from '../../../../../shared/ui/action-link';
 import { BackLink } from '../../../../../shared/ui/back-link';
 import { faultClass } from '../../../../../shared/ui/fault-styles';
@@ -185,6 +186,7 @@ const BookScreen = () => {
 };
 
 export const Route = createFileRoute('/courses/$courseId/books/$bookId/')({
+  onError: notFoundOnMissingRecord,
   validateSearch: parseSubjectSearch,
   // The book comes from the course's own list, which is what confirms it
   // belongs to this course before its entries are read.
