@@ -1,5 +1,5 @@
-// How a stretch of a rail is drawn: solid for cards done with, broken for
-// cards that were missed, faint for cards still open.
+// How the stretches of a rail are drawn. What each one stands for is said
+// where the rail is drawn.
 export const stretchTexture = {
   solid: 'bg-foreground',
   broken:
