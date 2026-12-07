@@ -41,33 +41,62 @@ export const makeMemberRepository = (getAllowedGithubId: () => string) =>
     MemberRepository,
     Effect.gen(function* () {
       const sql = yield* Database;
-      return MemberRepository.of({
-        ensureAdministrator: sql
-          .withTransaction(
-            Effect.gen(function* () {
-              yield* sql`select pg_advisory_xact_lock(hashtextextended('wordhold:access', 0))`;
-              const allowedGithubId = getAllowedGithubId();
-              // Disable as well as demote: the previous administrator's passkeys
-              // and sessions must not retain access after configuration changes.
-              yield* sql`update members m set admin = false, enabled = false
+      const reconcileAdministrator = sql.withTransaction(
+        Effect.gen(function* () {
+          yield* sql`select pg_advisory_xact_lock(hashtextextended('wordhold:access', 0))`;
+          const allowedGithubId = getAllowedGithubId();
+          // Disable as well as demote: the previous administrator's passkeys
+          // and sessions must not retain access after configuration changes.
+          yield* sql`update members m set admin = false, enabled = false
               where m.admin and not exists (
                 select 1 from account a where a.user_id = m.user_id
                   and a.provider_id = 'github' and a.account_id = ${allowedGithubId}
               )`;
-              yield* sql`insert into members (user_id, name, admin)
+          yield* sql`insert into members (user_id, name, admin)
               select u.id, u.name, true from "user" u
               join account a on a.user_id = u.id
               where a.provider_id = 'github' and a.account_id = ${allowedGithubId}
               on conflict (user_id) do update set admin = true, enabled = true`;
-              yield* sql`update courses set owner_id = m.user_id from members m
+          yield* sql`update courses set owner_id = m.user_id from members m
               where m.admin and courses.owner_id is null`;
-            }),
+        }),
+      );
+      // Every request checks the administrator, but the configuration rarely
+      // changes. A read finds whether any of the three repairs above would
+      // change a row, so a settled database skips the lock and the writes.
+      const administratorSettled = Effect.gen(function* () {
+        const allowedGithubId = getAllowedGithubId();
+        const [state] = yield* sql<{ readonly settled: boolean }>`select
+          not exists (
+            select 1 from members m where m.admin and not exists (
+              select 1 from account a where a.user_id = m.user_id
+                and a.provider_id = 'github' and a.account_id = ${allowedGithubId}
+            )
           )
-          .pipe(
-            Effect.mapError((cause) =>
-              databaseFailure('ensure administrator', cause),
-            ),
+          and not exists (
+            select 1 from account a
+            where a.provider_id = 'github' and a.account_id = ${allowedGithubId}
+              and not exists (
+                select 1 from members m
+                where m.user_id = a.user_id and m.admin and m.enabled
+              )
+          )
+          and not exists (
+            select 1 from courses c
+            where c.owner_id is null
+              and exists (select 1 from members m where m.admin)
+          ) as settled`;
+        return state?.settled === true;
+      });
+      return MemberRepository.of({
+        ensureAdministrator: administratorSettled.pipe(
+          Effect.flatMap((settled) =>
+            settled ? Effect.void : reconcileAdministrator,
           ),
+          Effect.mapError((cause) =>
+            databaseFailure('ensure administrator', cause),
+          ),
+        ),
         authorize: (userId) =>
           sql<Member>`update members set last_active_at = now()
             where user_id = ${userId} and enabled

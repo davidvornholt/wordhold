@@ -141,6 +141,29 @@ describe('MemberRepository administrator', () => {
       }),
     );
   });
+  it('repairs a settled administrator again when a later change unsettles it', async () => {
+    await runWithRepository(
+      Effect.gen(function* () {
+        const sql = yield* Database;
+        const repository = yield* MemberRepository;
+        yield* seedGithubAccount(administratorId, allowedGithubId);
+        yield* repository.ensureAdministrator;
+
+        yield* sql`insert into courses (name, target_language)
+          values ('French', 'fr')`;
+        yield* repository.ensureAdministrator;
+        expect(yield* sql`select owner_id as "ownerId" from courses`).toEqual([
+          { ownerId: administratorId },
+        ]);
+
+        yield* sql`update members set enabled = false`;
+        yield* repository.ensureAdministrator;
+        expect(
+          yield* sql`select admin, enabled from members where user_id = ${administratorId}`,
+        ).toEqual([{ admin: true, enabled: true }]);
+      }),
+    );
+  });
 });
 
 describe('MemberRepository sessions', () => {
