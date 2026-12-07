@@ -28,11 +28,23 @@ const graded = (
 });
 
 const memory = {
+  cardId: 'memory-to-target',
   entryId: 'memory',
   targetText: 'memory',
   prompt: 'Erinnerung',
 };
-const holiday = { entryId: 'holiday', targetText: 'holiday', prompt: 'Ferien' };
+const memoryToNative = {
+  ...memory,
+  cardId: 'memory-to-native',
+  prompt: 'memory',
+};
+const holiday = {
+  cardId: 'holiday-to-target',
+  entryId: 'holiday',
+  targetText: 'holiday',
+  prompt: 'Ferien',
+};
+const tomorrow = new Date('2026-12-06T10:00:00Z');
 
 const answer = (
   card: typeof memory,
@@ -78,6 +90,25 @@ describe('practised words', () => {
     );
     expect(again.map((word) => word.text)).toEqual(['memory', 'holiday']);
     expect(again[0]).toMatchObject({ correct: true, missed: true });
+  });
+
+  it('names the earliest date on which one of its cards returns', () => {
+    const [word] = recordPractised(
+      recordPractised([], answer(memory, graded(true, tomorrow))),
+      answer(memoryToNative, graded(true, inTenDays)),
+    );
+    expect(word?.dueAt).toEqual(tomorrow);
+  });
+
+  it('takes the date of a card answered again from its latest answer', () => {
+    const [word] = recordPractised(
+      recordPractised(
+        recordPractised([], answer(memory, graded(false, inTenMinutes))),
+        answer(memoryToNative, graded(true, inTenDays)),
+      ),
+      answer(memory, graded(true, tomorrow)),
+    );
+    expect(word?.dueAt).toEqual(tomorrow);
   });
 
   it('cuts a long text short', () => {
