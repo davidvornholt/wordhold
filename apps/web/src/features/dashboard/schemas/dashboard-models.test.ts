@@ -74,6 +74,8 @@ const fragile = (
   targetText: entryId,
   nativeText: entryId,
   failures: 2,
+  nativeAskedToday: false,
+  targetAskedToday: false,
 });
 
 const spanish = {
@@ -126,6 +128,8 @@ describe('fragileCandidates', () => {
     targetText: 'recuerdo',
     nativeText: 'Erinnerung',
     failures: 2,
+    nativeAskedToday: false,
+    targetAskedToday: false,
   };
   const term: FragileEntry = {
     ...chemistry,
@@ -133,6 +137,8 @@ describe('fragileCandidates', () => {
     targetText: 'Katalysator',
     nativeText: 'Ein Stoff, der eine Reaktion beschleunigt.',
     failures: 3,
+    nativeAskedToday: true,
+    targetAskedToday: false,
   };
   const courses = [
     {
@@ -143,12 +149,16 @@ describe('fragileCandidates', () => {
     },
     { id: 'chemistry', name: 'Chemie', kind: 'terms', targetLanguage: 'de' },
   ] as const;
-  const asked = (direction: 'to_target' | 'to_native') => [
+  const asked = (...directions: ReadonlyArray<'to_target' | 'to_native'>) => [
     {
       courseId: 'spanish',
-      directions: [
-        { direction, due: 0, firstReviews: 0, ready: 0, nextDueAt: null },
-      ],
+      directions: directions.map((direction) => ({
+        direction,
+        due: 0,
+        firstReviews: 0,
+        ready: 0,
+        nextDueAt: null,
+      })),
     },
   ];
 
@@ -165,6 +175,38 @@ describe('fragileCandidates', () => {
     expect(fragileCandidates([word], asked('to_native'), courses)).toEqual([
       { entry: word, text: 'recuerdo', language: 'es' },
     ]);
+  });
+
+  it('shows the side that the card asked today asks with', () => {
+    const both = asked('to_target', 'to_native');
+    expect(
+      fragileCandidates([{ ...word, nativeAskedToday: true }], both, courses),
+    ).toEqual([
+      {
+        entry: { ...word, nativeAskedToday: true },
+        text: 'recuerdo',
+        language: 'es',
+      },
+    ]);
+    expect(
+      fragileCandidates([{ ...word, targetAskedToday: true }], both, courses),
+    ).toEqual([
+      {
+        entry: { ...word, targetAskedToday: true },
+        text: 'Erinnerung',
+        language: undefined,
+      },
+    ]);
+  });
+
+  it('leaves out a word whose cards in both directions may be asked today', () => {
+    expect(
+      fragileCandidates(
+        [{ ...word, nativeAskedToday: true, targetAskedToday: true }],
+        asked('to_target', 'to_native'),
+        courses,
+      ),
+    ).toEqual([]);
   });
 
   it('shows a term without its definition', () => {

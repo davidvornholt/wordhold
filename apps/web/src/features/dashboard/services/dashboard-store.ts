@@ -1,5 +1,8 @@
 import { Database } from '@wordhold/db/client';
-import type { AnswerDirection } from '@wordhold/db/schema/directions';
+import type {
+  AnswerDirection,
+  TranslationDirection,
+} from '@wordhold/db/schema/directions';
 import { Context, Effect, Layer } from 'effect';
 import { earliestDate } from '../../../shared/dates/learning-date';
 import { ratings } from '../../../shared/grading/rating';
@@ -50,8 +53,11 @@ export class DashboardStore extends Context.Service<
       ownerId: string,
       now: Date,
     ) => Effect.Effect<ReadonlyArray<CourseStats>, DashboardDatabaseError>;
+    // The words that went wrong several times lately. Whether a card may
+    // be asked today is judged up to the end of the owner's day.
     readonly fragileEntries: (
       ownerId: string,
+      dayEnd: Date,
     ) => Effect.Effect<ReadonlyArray<FragileEntry>, DashboardDatabaseError>;
     readonly activityBetween: (
       ownerId: string,
@@ -189,12 +195,30 @@ export class DashboardStore extends Context.Service<
           }),
           Effect.mapError(databaseError),
         );
-      const fragileEntries = (ownerId: string) =>
+      // Whether the entry's card in this direction may be asked today: it
+      // is introduced and waits for its first review or falls due before
+      // the owner's day ends. Only the course's enabled directions count.
+      const askedToday = (direction: TranslationDirection, dayEnd: Date) => sql`
+        exists (
+          select 1 from cards asked
+          where asked.entry_id = e.id
+            and asked.direction = ${direction}
+            and asked.direction = any(co.directions)
+            and asked.introduced_at is not null
+            and (asked.state = 'new' or asked.due_at < ${dayEnd})
+        )
+      `;
+      // A word whose cards in both directions may be asked today has no
+      // side the start page may show (fragileCandidates), so it is left out
+      // before the limit, and the words after it take its place.
+      const fragileEntries = (ownerId: string, dayEnd: Date) =>
         sql<FragileEntry>`
           select e.id as "entryId", e.course_id as "courseId",
             co.kind as "courseKind", e.target_text as "targetText",
             e.native_text as "nativeText", co.name as "courseName",
-            count(*)::int as failures
+            count(*)::int as failures,
+            ${askedToday('to_native', dayEnd)} as "nativeAskedToday",
+            ${askedToday('to_target', dayEnd)} as "targetAskedToday"
           from reviews r
           join cards c on c.id = r.card_id
           join entries e on e.id = c.entry_id
@@ -203,8 +227,13 @@ export class DashboardStore extends Context.Service<
             and r.rating = ${ratings.again}
             and c.direction = any(${practisedDirections(sql)})
             and r.reviewed_at >= now() - make_interval(days => ${fragileWindowDays})
-          group by e.id, e.target_text, e.native_text, co.name, co.kind
+          group by e.id, co.id
           having count(*) >= ${fragileMinFailures}
+            and not (
+              co.kind = 'language'
+              and ${askedToday('to_native', dayEnd)}
+              and ${askedToday('to_target', dayEnd)}
+            )
           order by failures desc limit ${fragileLimit}
         `.pipe(Effect.mapError(databaseError));
       const activityBetween = (
