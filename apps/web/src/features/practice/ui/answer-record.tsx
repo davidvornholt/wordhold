@@ -20,8 +20,7 @@ const repeatsBook = (expected: string, submitted: string): boolean =>
   normalizeAnswerForComparison(submitted);
 
 // "Erwartet" beside "Richtig" would read as a correction, so a right word
-// names the book's instead. Every word lives in a book, whether a textbook
-// or a novel, so "Im Buch" fits both.
+// names the book's instead.
 const bookLabel = (kind: CourseKind, correct: boolean): string => {
   if (kind === 'terms') {
     return 'Definition';

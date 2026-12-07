@@ -133,9 +133,10 @@ export const fragileActionLabel = (
 };
 
 // What stands on the overview for a fragile entry. The entry may be due
-// today, so it shows the side its card asks with and never the answer: the
-// German side of a word that is asked for in the foreign language, and the
-// term or the title of a text, whose definition or wording is what is asked.
+// today, so it shows one side only: the German side of a word whose course
+// asks for the foreign word, and the term or the title of a text, whose
+// definition or wording is what is asked. In a course practised in both
+// directions the German side is the answer of the other direction's card.
 export type FragileCandidate = {
   readonly entry: FragileEntry;
   readonly text: string;
