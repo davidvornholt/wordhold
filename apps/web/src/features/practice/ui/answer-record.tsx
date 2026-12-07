@@ -1,18 +1,15 @@
 import type { CourseKind, LanguageCode } from '@wordhold/db/schema/courses';
-import { useLayoutEffect, useRef, useState } from 'react';
 import { normalizeAnswerForComparison } from '../../../shared/grading/normalize';
-import { fitsLine, standsOnOneLine } from '../../../shared/letters/line-size';
-import {
-  lettersLoaded,
-  whenLettersReady,
-} from '../../../shared/letters/metrics';
+import { standsOnOneLine } from '../../../shared/letters/line-size';
 import { StandingWord } from '../../../shared/letters/standing-word';
 import { TypedWord } from '../../../shared/letters/typed-line';
+import { useIsNarrow } from '../../../shared/letters/use-is-narrow';
 import {
   answerLineType,
   answerPageType,
 } from '../../../shared/ui/field-styles';
 import { WordLine } from '../../../shared/ui/word-line';
+import { useTypedFits } from '../../../shared/ui/word-line-fit';
 import type { FeedbackResult } from '../schemas/practice-models';
 
 const lineTextClass = `${answerLineType} wrap-break-word hyphens-auto border-transparent`;
@@ -48,49 +45,30 @@ type RecordProps = {
 // now remembered is said under it, and shown once it stands on the shelf of
 // practised words. Only an answer too wide for its line even at the line's
 // smallest size, which scrolled while it was typed, is set as text that
-// wraps, so that all of it can be read.
+// wraps, so that all of it can be read; so is one whose line has become too
+// narrow for it since.
 const StandingAnswer = ({
   answerLanguage,
   submittedAnswer,
 }: Pick<RecordProps, 'answerLanguage' | 'submittedAnswer'>) => {
-  const lineRef = useRef<HTMLDivElement>(null);
-  const [tooWide, setTooWide] = useState(false);
-  // Before the browser paints the line, so a text that is too wide for it
-  // is never seen cut off. The letters are measured in the typeface, which
-  // has loaded for what was just typed. A judged answer does not change.
-  useLayoutEffect(() => {
-    let live = true;
-    const measure = () => {
-      const line = lineRef.current?.querySelector<HTMLElement>('.word-line');
-      if (live && line && !fitsLine(line, submittedAnswer, 'typed')) {
-        setTooWide(true);
-      }
-    };
-    if (lettersLoaded(submittedAnswer)) {
-      measure();
-    } else {
-      whenLettersReady(submittedAnswer, measure);
-    }
-    return () => {
-      live = false;
-    };
-  }, [submittedAnswer]);
-  if (tooWide) {
-    return (
-      <p className={lineTextClass}>
-        <span className="sr-only">Deine Antwort: </span>
-        <span lang={answerLanguage}>{submittedAnswer}</span>
-      </p>
-    );
-  }
+  const { ref, fits } = useTypedFits<HTMLDivElement>(submittedAnswer);
   return (
-    <div ref={lineRef}>
-      <span className="sr-only">
-        Deine Antwort: <span lang={answerLanguage}>{submittedAnswer}</span>
-      </span>
-      <WordLine fits={[submittedAnswer]}>
-        <TypedWord text={submittedAnswer} />
-      </WordLine>
+    <div ref={ref}>
+      {fits ? (
+        <>
+          <span className="sr-only">
+            Deine Antwort: <span lang={answerLanguage}>{submittedAnswer}</span>
+          </span>
+          <WordLine fits={[submittedAnswer]}>
+            <TypedWord text={submittedAnswer} />
+          </WordLine>
+        </>
+      ) : (
+        <p className={lineTextClass}>
+          <span className="sr-only">Deine Antwort: </span>
+          <span lang={answerLanguage}>{submittedAnswer}</span>
+        </p>
+      )}
     </div>
   );
 };
@@ -198,7 +176,12 @@ export const BookAnswer = ({
 };
 
 // The attempt at a missed word, struck through beside the verdict. It is
-// drawn for the eye; MissedWordSummary reads it out.
+// drawn for the eye; MissedWordSummary reads it out. Where the right word
+// stands on its line, the letters the attempt got wrong fall from that line
+// for the eye to see, so a long attempt only takes what room the verdict
+// leaves on its row and is cut short there, keeping the row to one line. A
+// phrase too long to stand is copied in a field that wraps, and its attempt
+// is the only place the learner sees what they typed, so all of it shows.
 export const StruckAttempt = ({
   answerLanguage,
   expected,
@@ -207,20 +190,24 @@ export const StruckAttempt = ({
   readonly answerLanguage: LanguageCode;
   readonly expected: string;
   readonly submittedAnswer: string;
-}) =>
-  submittedAnswer.trim() === '' ||
-  repeatsBook(expected, submittedAnswer) ? null : (
-    // It takes what room the verdict leaves on its row and is cut short
-    // where that is too little, so the row never needs a second line and
-    // the key under it keeps its place.
+}) => {
+  const narrow = useIsNarrow();
+  if (submittedAnswer.trim() === '' || repeatsBook(expected, submittedAnswer)) {
+    return null;
+  }
+  const fit = standsOnOneLine(expected, narrow)
+    ? 'max-w-max shrink grow basis-0 truncate'
+    : 'wrap-break-word';
+  return (
     <s
       aria-hidden="true"
-      className="min-w-0 max-w-max shrink grow basis-0 truncate font-word text-muted-foreground text-xl decoration-2"
+      className={`min-w-0 font-word text-muted-foreground text-xl decoration-2 ${fit}`}
       lang={answerLanguage}
     >
       {submittedAnswer}
     </s>
   );
+};
 
 // A missed word and what was typed for it, in words, at the start of the
 // verdict. The line above shows both to the eye.

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { WordFit } from '../letters/word-fit';
+import { lineSize } from './word-line-fit';
 
 type WordLineProps = {
   // The texts the line has to be wide enough for.
@@ -9,10 +10,6 @@ type WordLineProps = {
   // What is on the line: the field an answer is typed in, or what stands.
   readonly children: ReactNode;
 };
-
-// Smaller than the word the card asks for, which stands above the line.
-const lineSize =
-  '[--word-max:2.5rem] [--word-min:1.75rem] sm:[--word-max:clamp(3rem,9.5svh,4.75rem)]';
 
 // The line an answer is typed on and then stands on: standing letters on a
 // thick rule. A long answer is set smaller so that it fits the line.

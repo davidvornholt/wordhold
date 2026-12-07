@@ -174,11 +174,14 @@ const expectSamePlace = (
 };
 
 // A phrase that fits its line while it is typed stays on it once it is
-// judged, and a long missed attempt is cut short beside the verdict rather
-// than given a line of its own. Only an answer too long for the line even
-// at its smallest size, which scrolls while it is typed, and a missed
-// phrase longer than a phone's line holds in standing letters, which is
-// copied in a field that wraps, are set as text and move the key down.
+// judged, and a long attempt at a missed word is cut short beside the
+// verdict rather than given a line of its own. Three things may still move
+// the key down: an answer too long for the line even at its smallest size,
+// which scrolls while it is typed and is then set as text; a missed phrase
+// longer than a phone's line holds in standing letters, which is copied in
+// a field that wraps and whose attempt shows in full; and a verdict whose
+// own words need a second line, such as the note on an extra exercise on a
+// narrow phone.
 test('the key keeps its place under a long answer that fits its line', {
   tag: mobileDeviceTag,
 }, async ({ page }) => {
@@ -199,5 +202,31 @@ test('the key keeps its place under a long answer that fits its line', {
   await answer.fill('the long summer holidays in the south of France');
   await answer.press('Enter');
   await expect(page.getByText('Noch nicht sicher')).toBeVisible();
+  expectSamePlace(await keyPlace(page, 'Weiter'), open);
+});
+
+// A phone a little narrower than the one the device tests run on, and a
+// phrase that only just fits its line there at the line's smallest size.
+const NARROW_PHONE = { width: 390, height: 844 };
+const NARROW_FIT = 'to take something into consideration';
+
+test('the key keeps its place under an answer that only just fits its line', async ({
+  page,
+}) => {
+  await page.setViewportSize(NARROW_PHONE);
+  await page.goto(
+    `/?state=practice-session&words=${encodeURIComponent(`${NARROW_FIT}|holiday`)}`,
+  );
+  const answer = page.getByLabel('Deine Antwort');
+  const open = await keyPlace(page, 'Prüfen');
+  await answer.fill(NARROW_FIT);
+  // It fits: the field did not scroll.
+  expect(
+    await answer.evaluate(
+      (field: HTMLInputElement) => field.scrollWidth <= field.clientWidth,
+    ),
+  ).toBe(true);
+  await answer.press('Enter');
+  await expect(page.getByText('Richtig', { exact: true })).toBeVisible();
   expectSamePlace(await keyPlace(page, 'Weiter'), open);
 });

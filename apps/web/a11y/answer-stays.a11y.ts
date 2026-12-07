@@ -327,6 +327,37 @@ test('a tail that has scrolled out of its line stays unseen as the line sinks', 
   expect(await sameWithout({ ...strip, width: SCROLLED_OUT })).toBe(true);
 });
 
+// A judged answer stands on its line as long as it fits there at the
+// line's smallest size. When the page narrows under it, it is set as text
+// that wraps, so all of it can still be read, and it stands on its line
+// again once there is room.
+test('a judged answer that no longer fits its line wraps until it fits again', async ({
+  page,
+}) => {
+  const phrase = 'to take something into consideration';
+  await open(page, [phrase, 'holiday']);
+  await page.getByLabel('Deine Antwort').fill(phrase);
+  await page.getByLabel('Deine Antwort').press('Enter');
+  await expect(page.getByText('Richtig')).toBeVisible();
+  const asText = page.locator('p').getByText(phrase, { exact: true });
+  const wide = page.viewportSize();
+  await expect(asText).toBeHidden();
+
+  await page.setViewportSize(PHONE);
+  await expect(asText).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+
+  if (wide) {
+    await page.setViewportSize(wide);
+  }
+  await expect(asText).toBeHidden();
+  await expect(page.locator('[data-answer-word] .word')).toBeVisible();
+});
+
 test('nothing sinks where motion is reduced', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, ['memory', 'holiday']);
