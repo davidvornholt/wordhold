@@ -1,4 +1,5 @@
 import type { CourseKind, LanguageCode } from '@wordhold/db/schema/courses';
+import { earliestDate } from '../../../shared/dates/learning-date';
 import type { Hold } from '../../../shared/letters/hold';
 import { holdUntil } from '../../../shared/letters/hold';
 import { shelfText } from '../../../shared/practice/shelf-text';
@@ -17,7 +18,11 @@ export type PractisedWord = {
   readonly correct: boolean;
   // An answer in this sitting was wrong.
   readonly missed: boolean;
+  // The earliest date on which one of its cards returns.
   readonly dueAt: Date | null;
+  // The date each card of the word answered in this sitting returns, by
+  // card, as its latest answer set it.
+  readonly cardDueAts: ReadonlyMap<string, Date | null>;
 };
 
 // What a card is called for short: the word itself whichever way it was
@@ -28,7 +33,10 @@ const practisedText = (
 ): string => shelfText(kind === 'language' ? card.targetText : card.prompt);
 
 type Answered = {
-  readonly card: Pick<PracticeItem, 'entryId' | 'targetText' | 'prompt'>;
+  readonly card: Pick<
+    PracticeItem,
+    'cardId' | 'entryId' | 'targetText' | 'prompt'
+  >;
   readonly kind: CourseKind;
   readonly language: LanguageCode;
   readonly result: ResolvedSubmitResult;
@@ -46,13 +54,18 @@ export const recordPractised = (
     return words;
   }
   const before = words.find((known) => known.entryId === card.entryId);
+  const cardDueAts = new Map(before?.cardDueAts).set(
+    card.cardId,
+    result.schedule.dueAt,
+  );
   const word: PractisedWord = {
     entryId: card.entryId,
     text: practisedText(card, kind),
     language,
     correct: result.correct,
     missed: !result.correct || before?.missed === true,
-    dueAt: result.schedule.dueAt,
+    dueAt: earliestDate([...cardDueAts.values()]),
+    cardDueAts,
   };
   return before === undefined
     ? [...words, word]

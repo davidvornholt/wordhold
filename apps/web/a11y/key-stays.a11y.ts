@@ -157,3 +157,79 @@ test('the key keeps its place when an answer could not be checked', {
   await expect(page.getByRole('alert')).toBeVisible();
   expect(await keyPlace(page, 'Prüfen')).toEqual(open);
 });
+
+// A browser lays everything out in steps of a 64th of a pixel, and a line
+// whose letters were set smaller to fit a long answer may land a step or
+// two apart from the line it was typed on.
+const LAYOUT_STEPS = 0.05;
+
+const expectSamePlace = (
+  place: { readonly left?: number; readonly top?: number },
+  open: { readonly left?: number; readonly top?: number },
+): void => {
+  expect(place.left).toBe(open.left);
+  expect(Math.abs((place.top ?? 0) - (open.top ?? 0))).toBeLessThan(
+    LAYOUT_STEPS,
+  );
+};
+
+// A phrase that fits its line while it is typed stays on it once it is
+// judged, and a long attempt at a missed word is cut short beside the
+// verdict rather than given a line of its own. Three things may still move
+// the key down: an answer too long for the line even at its smallest size,
+// which scrolls while it is typed and is then set as text; a missed phrase
+// longer than a phone's line holds in standing letters, which is copied in
+// a field that wraps and whose attempt shows in full; and a verdict whose
+// own words need a second line, such as the note on an extra exercise on a
+// narrow phone.
+test('the key keeps its place under a long answer that fits its line', {
+  tag: mobileDeviceTag,
+}, async ({ page }) => {
+  await page.goto(
+    `/?state=practice-session&words=${encodeURIComponent('the day after tomorrow|holiday')}`,
+  );
+  const answer = page.getByLabel('Deine Antwort');
+  const open = await keyPlace(page, 'Prüfen');
+  await answer.fill('the day after tomorrow');
+  await answer.press('Enter');
+  await expect(page.getByText('Richtig', { exact: true })).toBeVisible();
+  expectSamePlace(await keyPlace(page, 'Weiter'), open);
+  await page.getByRole('button', { exact: true, name: 'Weiter' }).click();
+
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'Wort 2' }),
+  ).toBeVisible();
+  await answer.fill('the long summer holidays in the south of France');
+  await answer.press('Enter');
+  await expect(page.getByText('Noch nicht sicher')).toBeVisible();
+  expectSamePlace(await keyPlace(page, 'Weiter'), open);
+});
+
+// Phones a little narrower than the one the device tests run on, and a
+// phrase that fits their lines at the lines' smallest size, on the
+// narrower one with less than two pixels to spare.
+const NARROW_PHONES = [390, 378];
+const NARROW_FIT = 'to take something into consideration';
+
+for (const width of NARROW_PHONES) {
+  test(`the key keeps its place under an answer that only just fits a line ${width} px wide`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(
+      `/?state=practice-session&words=${encodeURIComponent(`${NARROW_FIT}|holiday`)}`,
+    );
+    const answer = page.getByLabel('Deine Antwort');
+    const open = await keyPlace(page, 'Prüfen');
+    await answer.fill(NARROW_FIT);
+    // It fits: the field did not scroll.
+    expect(
+      await answer.evaluate(
+        (field: HTMLInputElement) => field.scrollWidth <= field.clientWidth,
+      ),
+    ).toBe(true);
+    await answer.press('Enter');
+    await expect(page.getByText('Richtig', { exact: true })).toBeVisible();
+    expectSamePlace(await keyPlace(page, 'Weiter'), open);
+  });
+}
