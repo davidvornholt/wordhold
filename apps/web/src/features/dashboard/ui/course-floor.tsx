@@ -173,7 +173,7 @@ const CourseName = ({
     // stand side by side.
     const text = (
       <span
-        className={`sm:line-clamp-2 ${renderLink === null ? '' : 'decoration-[3px] underline-offset-4 hover:underline'}`}
+        className={`sm:line-clamp-2 ${renderLink === null ? '' : 'underline-flush decoration-[3px] hover:underline'}`}
         title={course.name}
       >
         {course.name}

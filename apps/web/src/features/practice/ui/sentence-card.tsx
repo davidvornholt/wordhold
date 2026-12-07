@@ -171,7 +171,6 @@ export const SentenceCard = ({
         instruction={`Übersetze auf ${germanLabels[targetLanguage]}${
           repeated ? ' · Noch einmal' : ''
         }`}
-        size="sentence"
         tools={
           outcome === null ? (
             <CharacterPalette

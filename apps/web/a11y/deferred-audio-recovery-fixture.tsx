@@ -75,7 +75,7 @@ export const DeferredAudioRecoveryFixture = () => {
           type="button"
         >
           <span>←</span>
-          <span className="underline decoration-2 underline-offset-4">
+          <span className="underline-flush underline decoration-2">
             Seitenstapel
           </span>
         </button>

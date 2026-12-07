@@ -9,6 +9,8 @@ import type { LearnAudioInput } from './use-learn-audio';
 type LearnExampleProps = LearnAudioInput & {
   readonly sentence: SoundControl | null;
   readonly targetLanguage: LanguageCode;
+  // The learner is writing the word from memory.
+  readonly covered: boolean;
 };
 
 // The word's example sentence, or the place it will take while it is being
@@ -18,6 +20,7 @@ export const LearnExample = ({
   pending,
   sentence,
   targetLanguage,
+  covered,
 }: LearnExampleProps) => {
   if (pending) {
     return (
@@ -33,6 +36,7 @@ export const LearnExample = ({
   }
   return (
     <ExampleSentence
+      covered={covered}
       example={item.example}
       sentence={sentence}
       targetLanguage={targetLanguage}

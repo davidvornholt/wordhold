@@ -121,19 +121,12 @@ export const UsagePanel = ({
           </select>
         </div>
       </div>
-      {/* The period is part of the key, so the figures stand anew when it
-          changes. */}
-      <dl className="flex flex-wrap gap-x-12 gap-y-6" key={period}>
-        <Figure
-          label="Geschätzte Kosten"
-          position={0}
-          value={formatUsd(total)}
-        />
-        <Figure label="Anfragen" position={1} value={String(requests)} />
+      <dl className="flex flex-wrap gap-x-12 gap-y-6">
+        <Figure label="Geschätzte Kosten" value={formatUsd(total)} />
+        <Figure label="Anfragen" value={String(requests)} />
         {unknown === 0 ? null : (
           <Figure
             label="Anfragen ohne bekannte Kosten"
-            position={2}
             value={String(unknown)}
           />
         )}

@@ -51,12 +51,10 @@ export const SentenceSummary = ({
         <dl className="flex flex-wrap gap-x-11 gap-y-6">
           <Figure
             label="Auf Anhieb richtig"
-            position={0}
             value={String(counts.firstTryCorrect)}
           />
           <Figure
             label="Nach Fehlern richtig"
-            position={1}
             value={String(counts.afterRoundCorrect)}
           />
         </dl>

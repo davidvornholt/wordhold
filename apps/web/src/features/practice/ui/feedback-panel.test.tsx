@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { OwnerTimeZoneContext } from '../../../shared/dates/owner-time-zone';
 import type { FeedbackResult } from '../schemas/practice-models';
-import { FeedbackPanel } from './feedback-panel';
+import { FeedbackExample, FeedbackPanel } from './feedback-panel';
 import {
   type OtherWordingAttempt,
   OtherWordingNotice,
@@ -215,5 +215,28 @@ describe('answer in other wording', () => {
         courseEntry: { text: 'concentrarse (en algo)', place: 'U5 Mi futuro' },
       }),
     ).toContain('steht in U5 Mi futuro.</p>');
+  });
+});
+
+describe('example sentence after an answer', () => {
+  // The line that covers a sentence while its word is written belongs to
+  // the learning card. Here it would only take room beside the sentence.
+  it('shows the sentence without the cover of the learning card', () => {
+    const html = renderToStaticMarkup(
+      <FeedbackExample
+        example={{
+          targetText: 'Ask the waiter.',
+          nativeText: 'Frag den Kellner.',
+          source: 'textbook',
+          hasAudio: false,
+        }}
+        kind="language"
+        preparing={false}
+        sentence={null}
+        targetLanguage="en"
+      />,
+    );
+    expect(html).toContain('Ask the waiter.');
+    expect(html).not.toContain('ausgeblendet');
   });
 });

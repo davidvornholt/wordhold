@@ -37,16 +37,6 @@ export const TITLE_DROP: DropIn = {
   kick: 0,
 };
 
-// The word a card asks for comes with every card of a round, and the eye
-// waits for it. Its letters only settle onto the shelf: from under the line
-// above the word, and within a tenth of a second.
-export const PROMPT_DROP: DropIn = {
-  delay: 0,
-  stagger: 0.004,
-  height: 0.16,
-  kick: 0,
-};
-
 // The word to copy comes onto its line a moment after the word asked for.
 export const TEMPLATE_DROP: DropIn = {
   delay: 0.1,
@@ -62,11 +52,3 @@ export const SHELF_DROP: DropIn = {
   height: 1.1,
   kick: 20,
 };
-
-// The figures of a summary drop in one after another.
-export const dropFigureInTurn = (position: number): DropIn => ({
-  delay: 0.35 + position * 0.12,
-  stagger: 0.03,
-  height: 0.7,
-  kick: 0,
-});

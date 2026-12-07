@@ -14,10 +14,9 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } });
 // Playwright's Page type reaches this file only through the test fixtures.
 type Page = Parameters<Parameters<typeof test>[2]>[0]['page'];
 
-// A figure or a standing word as it is read out. Its letters are drawn
-// beside that text, hidden from assistive technology.
-const figures = (page: Page) =>
-  page.getByRole('definition').locator('span.sr-only');
+const figures = (page: Page) => page.getByRole('definition');
+// A standing word as it is read out. Its letters are drawn beside that
+// text, hidden from assistive technology.
 const missedPrompts = (page: Page) =>
   page
     .getByRole('list', { name: 'In der letzten Runde falsch' })

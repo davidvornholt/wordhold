@@ -37,6 +37,7 @@ const render = (
 ) =>
   renderToStaticMarkup(
     <LearnExample
+      covered={false}
       item={shown}
       pending={pending}
       sentence={sentence}
@@ -57,6 +58,7 @@ describe('LearnExample', () => {
     expect(html).toContain('This memory still makes me smile.');
     expect(html).toContain('Satz anhören');
     expect(html).not.toContain('Beispielsatz wird vorbereitet');
+    expect(html).toContain('Beispielsatz ausgeblendet, solange du schreibst.');
   });
 
   it('offers no sound for a sentence without a recording', () => {
