@@ -1,9 +1,9 @@
 import type { CourseKind, LanguageCode } from '@wordhold/db/schema/courses';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { normalizeAnswerForComparison } from '../../../shared/grading/normalize';
-import { standsOnOneLine } from '../../../shared/letters/line-size';
+import { fitsLine, standsOnOneLine } from '../../../shared/letters/line-size';
 import { StandingWord } from '../../../shared/letters/standing-word';
 import { TypedWord } from '../../../shared/letters/typed-line';
-import { useIsNarrow } from '../../../shared/letters/use-is-narrow';
 import {
   answerLineType,
   answerPageType,
@@ -42,13 +42,24 @@ type RecordProps = {
 // A word that was typed, standing where and as it was typed. Nothing about
 // it moves when it is judged: a right word holds. How firmly its card is
 // now remembered is said under it, and shown once it stands on the shelf of
-// practised words.
+// practised words. Only an answer too wide for its line even at the line's
+// smallest size, which scrolled while it was typed, is set as text that
+// wraps, so that all of it can be read.
 const StandingAnswer = ({
   answerLanguage,
   submittedAnswer,
 }: Pick<RecordProps, 'answerLanguage' | 'submittedAnswer'>) => {
-  const narrow = useIsNarrow();
-  if (!standsOnOneLine(submittedAnswer, narrow)) {
+  const lineRef = useRef<HTMLDivElement>(null);
+  const [tooWide, setTooWide] = useState(false);
+  // Before the browser paints the line, so a text that is too wide for it
+  // is never seen cut off. A judged answer does not change.
+  useLayoutEffect(() => {
+    const line = lineRef.current?.querySelector<HTMLElement>('.word-line');
+    if (line && !fitsLine(line, submittedAnswer, 'typed')) {
+      setTooWide(true);
+    }
+  }, [submittedAnswer]);
+  if (tooWide) {
     return (
       <p className={lineTextClass}>
         <span className="sr-only">Deine Antwort: </span>
@@ -57,7 +68,7 @@ const StandingAnswer = ({
     );
   }
   return (
-    <div>
+    <div ref={lineRef}>
       <span className="sr-only">
         Deine Antwort: <span lang={answerLanguage}>{submittedAnswer}</span>
       </span>
@@ -183,9 +194,12 @@ export const StruckAttempt = ({
 }) =>
   submittedAnswer.trim() === '' ||
   repeatsBook(expected, submittedAnswer) ? null : (
+    // It takes what room the verdict leaves on its row and is cut short
+    // where that is too little, so the row never needs a second line and
+    // the key under it keeps its place.
     <s
       aria-hidden="true"
-      className="wrap-break-word min-w-0 font-word text-muted-foreground text-xl decoration-2"
+      className="min-w-0 max-w-max shrink grow basis-0 truncate font-word text-muted-foreground text-xl decoration-2"
       lang={answerLanguage}
     >
       {submittedAnswer}

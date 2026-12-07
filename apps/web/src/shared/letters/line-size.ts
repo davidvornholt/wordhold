@@ -8,24 +8,44 @@ const SHELF_EXTRA = 0.15;
 export const fitWidth = (text: string, hold: Hold): number =>
   wordWidth(text, hold) + SHELF_EXTRA;
 
-// The size in pixels a text would stand at on a line that fits its words
-// (WordFit), whatever stands on that line now. The line's own limits are
-// custom properties, which only an element inside it can resolve.
-export const fittedSize = (
-  line: HTMLElement,
-  text: string,
-  hold: Hold,
-): number => {
+// The limits of a line that fits its words (WordFit), in pixels: the
+// largest and smallest size of its letters, and its width. They are custom
+// properties, which only an element inside the line can resolve.
+const lineLimits = (line: HTMLElement) => {
   const probe = document.createElement('span');
   probe.style.cssText =
     'position:absolute;visibility:hidden;font-size:var(--word-max,6rem);width:100cqi;height:var(--word-min,0px)';
   line.append(probe);
   const style = getComputedStyle(probe);
-  const largest = Number.parseFloat(style.fontSize);
-  const room = Number.parseFloat(style.width);
-  const smallest = Number.parseFloat(style.height) || 0;
+  const limits = {
+    largest: Number.parseFloat(style.fontSize),
+    room: Number.parseFloat(style.width),
+    smallest: Number.parseFloat(style.height) || 0,
+  };
   probe.remove();
+  return limits;
+};
+
+// The size in pixels a text would stand at on a line that fits its words,
+// whatever stands on that line now.
+export const fittedSize = (
+  line: HTMLElement,
+  text: string,
+  hold: Hold,
+): number => {
+  const { largest, room, smallest } = lineLimits(line);
   return Math.max(smallest, Math.min(largest, room / fitWidth(text, hold)));
+};
+
+// Whether a text fits a line that fits its words, at the line's smallest
+// size if need be. One that does not runs past the end of the line.
+export const fitsLine = (
+  line: HTMLElement,
+  text: string,
+  hold: Hold,
+): boolean => {
+  const { room, smallest } = lineLimits(line);
+  return fitWidth(text, hold) * smallest <= room;
 };
 
 // A line holds about this many letters at the smallest size standing
