@@ -185,8 +185,7 @@ export const CardPractice = ({ repeated, ...input }: CardPracticeProps) => {
   // A definition is mostly read by a model, which takes seconds, so the
   // wait for its verdict is shown from the key on, also the few times the
   // verdict is there at once: for the book's own wording, and for an answer
-  // judged before. A word or a text is compared at once, and so is whatever
-  // is only stored.
+  // judged before. Every other wait is shown once it has lasted.
   const waiting = useLingering(
     busy,
     kind === 'terms' && result === null && !card.skipping,

@@ -53,23 +53,24 @@ const arrivalsOf = (page: Page): Promise<Array<Arrival>> =>
   page.evaluate(() => Reflect.get(globalThis, '__arrivals') as Array<Arrival>);
 
 // Until every word that was built stands. A word that drops is built with
-// its letters unseen, so none is missed before it begins.
-const allStand = async (page: Page): Promise<void> => {
+// its letters unseen, so none is missed before it begins. A word far down
+// the list is built only when it is scrolled to, so only a test that has
+// scrolled to the end waits for the whole list.
+const allStand = async (page: Page, whole: boolean): Promise<void> => {
   await expect
     .poll(() =>
-      page.evaluate(() => {
-        const letters = [
-          ...document.querySelectorAll<HTMLElement>(
-            'li button[aria-haspopup] .letter',
-          ),
-        ];
+      page.evaluate((everyWord) => {
+        const words = [
+          ...document.querySelectorAll('li button[aria-haspopup]'),
+        ].map((word) => [...word.querySelectorAll<HTMLElement>('.letter')]);
+        const built = words.filter((letters) => letters.length > 0);
         return (
-          letters.length > 0 &&
-          letters.every(
-            (letter) => getComputedStyle(letter).visibility !== 'hidden',
-          )
+          built.length > (everyWord ? words.length - 1 : 0) &&
+          built
+            .flat()
+            .every((letter) => getComputedStyle(letter).visibility !== 'hidden')
         );
-      }),
+      }, whole),
     )
     .toBe(true);
 };
@@ -80,7 +81,7 @@ test('the words of a list drop in where they are seen and stand at once elsewher
   await page.setViewportSize(WINDOW);
   await page.addInitScript(watchArrivals);
   await page.goto('/?state=unit-unintroduced');
-  await allStand(page);
+  await allStand(page, false);
 
   const rows = await arrivalsOf(page);
   const seen = rows.filter((row) => row.top < WINDOW.height);
@@ -124,7 +125,7 @@ test('a word scrolled to before the typeface has loaded stands at once', async (
   await expect(words.last()).toBeInViewport();
 
   typeface.resolve();
-  await allStand(page);
+  await allStand(page, true);
   const unseen = (await arrivalsOf(page)).filter(
     (row) => row.top >= WINDOW.height,
   );
