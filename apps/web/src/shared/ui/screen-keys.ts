@@ -1,5 +1,3 @@
-// Two keys work on every screen, wherever the keyboard is.
-//
 // Enter presses the screen's key. A screen marks at most one action as its
 // key (Button and ActionLink, `enter`). Where the keyboard is already in a
 // control, Enter belongs to that control: a field submits its form, a
@@ -7,18 +5,38 @@
 //
 // Escape takes the screen's way back (BackLink). It gives way to whatever
 // else Escape would close or drop, and it never takes along something that
-// was entered: in a field that holds text or a choice it does nothing.
+// was entered: it does nothing while a field of the screen holds text,
+// while the keyboard is in a choice, and while the screen says that
+// something on it is unfinished (`data-unfinished`).
 
 const OWN_ENTER =
   'a, button, input, select, textarea, summary, [contenteditable]';
 
-// What takes something the learner enters or chooses.
-const ENTERED_IN = 'input, select, textarea, [contenteditable]';
+// What takes a choice rather than text. Whether a choice was changed
+// cannot be seen from outside, so Escape does nothing while the keyboard is
+// in one.
+const CHOSEN_IN = 'input, select, [contenteditable]';
 
-// What Escape closes or drops itself: a dialog, and a unit that is being
-// moved in a list, which only says so through these attributes.
-const OWN_ESCAPE =
-  'dialog[open], [aria-roledescription="sortable"][aria-pressed="true"]';
+// The inputs that take no text.
+const NOT_WRITTEN = new Set([
+  'button',
+  'checkbox',
+  'color',
+  'file',
+  'hidden',
+  'image',
+  'radio',
+  'range',
+  'reset',
+  'submit',
+]);
+
+// What Escape closes or drops itself, or what would be lost by leaving: a
+// dialog, a unit that is being moved in a list, which only says so through
+// these attributes, and whatever a screen marks as unfinished, such as a
+// running recording.
+const HOLDS_ESCAPE =
+  'dialog[open], [aria-roledescription="sortable"][aria-pressed="true"], [data-unfinished]';
 
 const keyOf = (scope: ParentNode): HTMLElement | null =>
   scope.querySelector<HTMLElement>(
@@ -50,22 +68,36 @@ const pressKey = (event: KeyboardEvent): void => {
   }
 };
 
-// Whether leaving from where the keyboard is would take nothing along: it
-// is outside every field, or in a text field that is still empty.
-const holdsNothing = (target: EventTarget | null): boolean => {
-  const field = target instanceof Element ? target.closest(ENTERED_IN) : null;
-  if (field === null) {
+type Written = HTMLInputElement | HTMLTextAreaElement;
+
+const isWritten = (field: Element): field is Written =>
+  field instanceof HTMLTextAreaElement ||
+  (field instanceof HTMLInputElement && !NOT_WRITTEN.has(field.type));
+
+// Whether a field shows text that can still be changed. Text that was only
+// filled in for the learner counts too, because nothing tells it from text
+// they typed.
+const holdsText = (field: Written): boolean =>
+  field.value !== '' &&
+  !(field.disabled || field.readOnly) &&
+  field.getClientRects().length > 0;
+
+// Whether leaving would take along something that was entered: text in any
+// field of the screen, wherever the keyboard is, or a choice the keyboard
+// is in.
+const holdsEntry = (target: EventTarget | null): boolean => {
+  const written = [...document.querySelectorAll('input, textarea')].filter(
+    isWritten,
+  );
+  if (written.some(holdsText)) {
     return true;
   }
-  return (
-    (field instanceof HTMLInputElement ||
-      field instanceof HTMLTextAreaElement) &&
-    field.value === ''
-  );
+  const field = target instanceof Element ? target.closest(CHOSEN_IN) : null;
+  return field !== null && !isWritten(field);
 };
 
 const goBack = (event: KeyboardEvent): void => {
-  if (document.querySelector(OWN_ESCAPE) || !holdsNothing(event.target)) {
+  if (document.querySelector(HOLDS_ESCAPE) || holdsEntry(event.target)) {
     return;
   }
   const back = document.querySelector<HTMLElement>('[data-back-link]');
