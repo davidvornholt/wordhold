@@ -9,6 +9,7 @@ import {
   answerPageType,
 } from '../../../shared/ui/field-styles';
 import { WordLine } from '../../../shared/ui/word-line';
+import { useTypedFits } from '../../../shared/ui/word-line-fit';
 import type { FeedbackResult } from '../schemas/practice-models';
 
 const lineTextClass = `${answerLineType} wrap-break-word hyphens-auto border-transparent`;
@@ -42,28 +43,32 @@ type RecordProps = {
 // A word that was typed, standing where and as it was typed. Nothing about
 // it moves when it is judged: a right word holds. How firmly its card is
 // now remembered is said under it, and shown once it stands on the shelf of
-// practised words.
+// practised words. Only an answer too wide for its line even at the line's
+// smallest size, which scrolled while it was typed, is set as text that
+// wraps, so that all of it can be read; so is one whose line has become too
+// narrow for it since.
 const StandingAnswer = ({
   answerLanguage,
   submittedAnswer,
 }: Pick<RecordProps, 'answerLanguage' | 'submittedAnswer'>) => {
-  const narrow = useIsNarrow();
-  if (!standsOnOneLine(submittedAnswer, narrow)) {
-    return (
-      <p className={lineTextClass}>
-        <span className="sr-only">Deine Antwort: </span>
-        <span lang={answerLanguage}>{submittedAnswer}</span>
-      </p>
-    );
-  }
+  const { ref, fits } = useTypedFits<HTMLDivElement>(submittedAnswer);
   return (
-    <div>
-      <span className="sr-only">
-        Deine Antwort: <span lang={answerLanguage}>{submittedAnswer}</span>
-      </span>
-      <WordLine fits={[submittedAnswer]}>
-        <TypedWord text={submittedAnswer} />
-      </WordLine>
+    <div ref={ref}>
+      {fits ? (
+        <>
+          <span className="sr-only">
+            Deine Antwort: <span lang={answerLanguage}>{submittedAnswer}</span>
+          </span>
+          <WordLine fits={[submittedAnswer]}>
+            <TypedWord text={submittedAnswer} />
+          </WordLine>
+        </>
+      ) : (
+        <p className={lineTextClass}>
+          <span className="sr-only">Deine Antwort: </span>
+          <span lang={answerLanguage}>{submittedAnswer}</span>
+        </p>
+      )}
     </div>
   );
 };
@@ -171,7 +176,12 @@ export const BookAnswer = ({
 };
 
 // The attempt at a missed word, struck through beside the verdict. It is
-// drawn for the eye; MissedWordSummary reads it out.
+// drawn for the eye; MissedWordSummary reads it out. Where the right word
+// stands on its line, the letters the attempt got wrong fall from that line
+// for the eye to see, so a long attempt only takes what room the verdict
+// leaves on its row and is cut short there, keeping the row to one line. A
+// phrase too long to stand is copied in a field that wraps, and its attempt
+// is the only place the learner sees what they typed, so all of it shows.
 export const StruckAttempt = ({
   answerLanguage,
   expected,
@@ -180,17 +190,24 @@ export const StruckAttempt = ({
   readonly answerLanguage: LanguageCode;
   readonly expected: string;
   readonly submittedAnswer: string;
-}) =>
-  submittedAnswer.trim() === '' ||
-  repeatsBook(expected, submittedAnswer) ? null : (
+}) => {
+  const narrow = useIsNarrow();
+  if (submittedAnswer.trim() === '' || repeatsBook(expected, submittedAnswer)) {
+    return null;
+  }
+  const fit = standsOnOneLine(expected, narrow)
+    ? 'max-w-max shrink grow basis-0 truncate'
+    : 'wrap-break-word';
+  return (
     <s
       aria-hidden="true"
-      className="wrap-break-word min-w-0 font-word text-muted-foreground text-xl decoration-2"
+      className={`min-w-0 font-word text-muted-foreground text-xl decoration-2 ${fit}`}
       lang={answerLanguage}
     >
       {submittedAnswer}
     </s>
   );
+};
 
 // A missed word and what was typed for it, in words, at the start of the
 // verdict. The line above shows both to the eye.
