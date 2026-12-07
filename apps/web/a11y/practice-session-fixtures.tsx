@@ -82,8 +82,14 @@ export const PracticeSessionFixture = ({
     });
   const deferredRef = useRef<DeferredExamples | null>(null);
   const [showSession, setShowSession] = useState(true);
+  // Answers to ask for in place of the fixture's own, separated by "|".
+  const asked = fixtureSearch.get('words');
   let activeItems: ReadonlyArray<FixtureCard> = sessionItems ?? items;
-  if (sessionItems === undefined && (lateExample || deferredExample)) {
+  if (sessionItems === undefined && asked !== null) {
+    activeItems = asked
+      .split('|')
+      .map((word, index) => card(index + 1, word, `Wort ${index + 1}`));
+  } else if (sessionItems === undefined && (lateExample || deferredExample)) {
     activeItems = [{ ...audioItems[0], example: null }];
   } else if (
     sessionItems === undefined &&

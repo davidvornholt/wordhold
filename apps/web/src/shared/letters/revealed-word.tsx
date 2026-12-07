@@ -66,7 +66,7 @@ const Letters = ({ typed, right, lang, fall, playedRef }: LettersProps) => {
   }, [typed, right]);
 
   return (
-    <span aria-hidden="true" className="word" data-answer-word="" lang={lang}>
+    <span aria-hidden="true" className="word" lang={lang}>
       {built ? null : <span className="word-ghost">{right}</span>}
       <span className="word-letters" ref={lettersRef} />
     </span>

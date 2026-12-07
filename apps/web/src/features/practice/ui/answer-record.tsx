@@ -2,6 +2,7 @@ import type { CourseKind, LanguageCode } from '@wordhold/db/schema/courses';
 import { normalizeAnswerForComparison } from '../../../shared/grading/normalize';
 import { standsOnOneLine } from '../../../shared/letters/line-size';
 import { StandingWord } from '../../../shared/letters/standing-word';
+import { TypedWord } from '../../../shared/letters/typed-line';
 import { useIsNarrow } from '../../../shared/letters/use-is-narrow';
 import {
   answerLineType,
@@ -61,18 +62,7 @@ const StandingAnswer = ({
         Deine Antwort: <span lang={answerLanguage}>{submittedAnswer}</span>
       </span>
       <WordLine fits={[submittedAnswer]}>
-        <span
-          aria-hidden="true"
-          className="word-line-stand"
-          data-answer-word=""
-        >
-          <StandingWord
-            hold="typed"
-            lang={answerLanguage}
-            silent={true}
-            text={submittedAnswer}
-          />
-        </span>
+        <TypedWord text={submittedAnswer} />
       </WordLine>
     </div>
   );

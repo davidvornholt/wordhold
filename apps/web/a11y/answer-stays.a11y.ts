@@ -1,0 +1,231 @@
+import { mobileDeviceTag } from '@davidvornholt/a11y-testing/playwright-config';
+import { expect, test } from '@playwright/test';
+
+// An answer keeps its place on its line from the last key typed until its
+// card has moved on: when it is judged, and when the copy of it sinks
+// behind the rule. The letters move here, so motion stays on.
+
+type Page = Parameters<Parameters<typeof test>[2]>[0]['page'];
+
+// How far a letter may be drawn from where it was typed, in pixels. The
+// answer is drawn by the same means before and after, so this is room for
+// rounding only.
+const SAME_PLACE = 0.01;
+// A copy that sinks is laid out apart from the line, and a browser lays
+// everything out in steps of a 64th of a pixel, so a copy may be one step
+// off.
+const COPY_PLACE = 0.02;
+// The frames watched after a verdict, with room.
+const SETTLED_FRAMES = 40;
+
+const global = <Value>(name: string): Value =>
+  Reflect.get(globalThis, name) as Value;
+
+// Answers that a word built letter by letter would set differently from the
+// text of the line: pairs of letters the typeface moves together, spaces,
+// capitals, and a letter with a tail.
+const answers = ['memory', 'Tafel', 'to go away', 'New York'];
+// The letters whose tails hang under the rule.
+const tails = /[gjpqy]/u;
+
+type Letter = { readonly left: number; readonly top: number };
+
+type Frame = {
+  // Where the line draws each character of the answer, or nothing when no
+  // text stands on the line.
+  readonly letters?: Array<Letter>;
+  // Whether the rule gives way somewhere under the answer.
+  readonly gaps: boolean;
+};
+
+type Sunk = {
+  // Where each copy that sinks draws the characters, the moment the copies
+  // are put on the page: one copy is seen above the rule, one under it.
+  readonly copies: ReadonlyArray<ReadonlyArray<Letter>>;
+  // The bottom edge of what is seen of the copy above the rule.
+  readonly edge: number;
+};
+
+// Notes, in the page, what stands on the answer line in every frame
+// (__answerFrames, and __answerNow for this moment), and the copies that
+// sink when the card moves on (__sunk).
+const watchAnswer = (): void => {
+  const lettersIn = (root: ParentNode): Array<Letter> | undefined => {
+    const text = root.querySelector('.typed-text')?.firstChild;
+    if (!text) {
+      return;
+    }
+    return [...(text.textContent ?? '')].map((_, index) => {
+      const letter = document.createRange();
+      letter.setStart(text, index);
+      letter.setEnd(text, index + 1);
+      const box = letter.getBoundingClientRect();
+      return { left: box.left, top: box.top };
+    });
+  };
+  const now = (): Frame => {
+    const stands = document.querySelector('[data-answer-word]');
+    const cover = stands?.querySelector<HTMLElement>('.typed-gaps');
+    return {
+      letters: stands ? lettersIn(stands) : undefined,
+      gaps: cover ? cover.style.backgroundImage !== 'none' : false,
+    };
+  };
+  const frames: Array<Frame> = [];
+  const watch = () => {
+    frames.push(now());
+    requestAnimationFrame(watch);
+  };
+  watch();
+  const sunk: Array<Sunk> = [];
+  new MutationObserver(() => {
+    const copies = [
+      ...document.querySelectorAll<HTMLElement>('body > div[aria-hidden]'),
+    ].filter((copy) => copy.querySelector('.typed-text'));
+    if (copies.length > 0 && sunk.length === 0) {
+      sunk.push({
+        copies: copies.map((copy) => lettersIn(copy) ?? []),
+        edge: copies[0]?.getBoundingClientRect().bottom ?? 0,
+      });
+    }
+  }).observe(document.body, { childList: true });
+  Object.defineProperty(globalThis, '__answerFrames', { get: () => frames });
+  Object.defineProperty(globalThis, '__answerNow', { get: now });
+  Object.defineProperty(globalThis, '__sunk', { get: () => sunk });
+};
+
+const expectSamePlace = (
+  letters: ReadonlyArray<Letter> | undefined,
+  typed: ReadonlyArray<Letter>,
+  within = SAME_PLACE,
+): void => {
+  expect(letters).toHaveLength(typed.length);
+  for (const [index, letter] of (letters ?? []).entries()) {
+    expect(Math.abs(letter.left - (typed[index]?.left ?? 0))).toBeLessThan(
+      within,
+    );
+    expect(Math.abs(letter.top - (typed[index]?.top ?? 0))).toBeLessThan(
+      within,
+    );
+  }
+};
+
+// A round that asks for these answers, watched.
+const open = async (page: Page, words: ReadonlyArray<string>) => {
+  await page.goto(
+    `/?state=practice-session&words=${encodeURIComponent(words.join('|'))}`,
+  );
+  await expect(page.getByLabel('Deine Antwort')).toBeVisible();
+  await page.evaluate(watchAnswer);
+};
+
+// Where the line draws the answer now.
+const drawnNow = async (page: Page): Promise<ReadonlyArray<Letter>> =>
+  (await page.evaluate(global<Frame>, '__answerNow')).letters ?? [];
+
+for (const answer of answers) {
+  test(`the answer "${answer}" stands on exactly as it was typed`, {
+    tag: mobileDeviceTag,
+  }, async ({ page }) => {
+    await open(page, [answer, 'holiday']);
+    const field = page.getByLabel('Deine Antwort');
+    await field.fill(answer);
+    const typed = await drawnNow(page);
+    expect(typed).toHaveLength([...answer].length);
+    const before = (await page.evaluate(global<Array<Frame>>, '__answerFrames'))
+      .length;
+
+    await field.press('Enter');
+    await expect(page.getByText('Richtig')).toBeVisible();
+    await expect
+      .poll(
+        async () =>
+          (await page.evaluate(global<Array<Frame>>, '__answerFrames')).length,
+      )
+      .toBeGreaterThan(before + SETTLED_FRAMES);
+    const frames = (
+      await page.evaluate(global<Array<Frame>>, '__answerFrames')
+    ).slice(before);
+    const tailed = tails.test(answer);
+    for (const frame of frames) {
+      // No frame is without the answer, and no letter of it moves.
+      expectSamePlace(frame.letters, typed);
+      expect(frame.gaps).toBe(tailed);
+    }
+  });
+}
+
+// The copies that sink start where the answer stood, are cut off at the
+// top of the rule, and are gone once they have sunk.
+const expectSinksFrom = async (
+  page: Page,
+  typed: ReadonlyArray<Letter>,
+  rule: number,
+) => {
+  await expect
+    .poll(
+      async () => (await page.evaluate(global<Array<Sunk>>, '__sunk')).length,
+    )
+    .toBe(1);
+  const [sunk] = await page.evaluate(global<Array<Sunk>>, '__sunk');
+  expect(sunk?.copies).toHaveLength(2);
+  for (const copy of sunk?.copies ?? []) {
+    expectSamePlace(copy, typed, COPY_PLACE);
+  }
+  expect(Math.abs((sunk?.edge ?? 0) - rule)).toBeLessThan(COPY_PLACE);
+  await expect(page.locator('body > div[aria-hidden]')).toHaveCount(0);
+};
+
+const ruleTop = (page: Page): Promise<number> =>
+  page
+    .locator('.word-line-rule')
+    .first()
+    .evaluate((rule) => rule.getBoundingClientRect().top);
+
+test('a right answer starts to sink from where it stands', {
+  tag: mobileDeviceTag,
+}, async ({ page }) => {
+  await open(page, ['to go away', 'holiday']);
+  const field = page.getByLabel('Deine Antwort');
+  await field.fill('to go away');
+  await field.press('Enter');
+  await expect(page.getByText('Richtig')).toBeVisible();
+  const typed = await drawnNow(page);
+  expect(typed).toHaveLength('to go away'.length);
+  const rule = await ruleTop(page);
+
+  await page.getByRole('button', { name: 'Weiter' }).press('Enter');
+  await expect(page.getByText('Wort 2')).toBeVisible();
+  await expectSinksFrom(page, typed, rule);
+});
+
+test('a missed answer that was written out starts to sink from where it was written', {
+  tag: mobileDeviceTag,
+}, async ({ page }) => {
+  await open(page, ['to go away', 'holiday']);
+  await page.getByLabel('Deine Antwort').fill('to go awy');
+  await page.getByLabel('Deine Antwort').press('Enter');
+  await expect(page.getByText('Noch nicht sicher')).toBeVisible();
+  const copy = page.getByLabel('Schreib die Antwort ab');
+  await copy.fill('to go away');
+  const typed = await drawnNow(page);
+  expect(typed).toHaveLength('to go away'.length);
+  const rule = await ruleTop(page);
+
+  await copy.press('Enter');
+  await expect(page.getByText('Wort 2')).toBeVisible();
+  await expectSinksFrom(page, typed, rule);
+});
+
+test('nothing sinks where motion is reduced', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, ['memory', 'holiday']);
+  const field = page.getByLabel('Deine Antwort');
+  await field.fill('memory');
+  await field.press('Enter');
+  await expect(page.getByText('Richtig')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Weiter' }).press('Enter');
+  await expect(page.getByText('Wort 2')).toBeVisible();
+  expect(await page.evaluate(global<Array<Sunk>>, '__sunk')).toHaveLength(0);
+});

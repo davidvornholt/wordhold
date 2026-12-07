@@ -6,8 +6,9 @@ import { startFlight } from './flight';
 import type { Hold } from './hold';
 import { fittedSize } from './line-size';
 import type { Glyph } from './metrics';
+import { glyphOf } from './metrics';
 import type { WordBody } from './word';
-import { createWord, removeWord, wordFontSize } from './word';
+import { createWord, wordFontSize } from './word';
 import { hollowLetters } from './word-moves';
 
 // A missed answer gives way to the right word: the typed letters that were
@@ -42,8 +43,10 @@ type TypedAnswer = {
   readonly letters: ReadonlyMap<number, Stood>;
 };
 
-// Where each typed letter stood. The answer was typed in a text field, so
-// it is set once more as a word, unseen, and measured.
+// Where each typed letter stood. The line drew the answer as text, so it is
+// set once more as that text, unseen, and asked where it draws each letter.
+// Letters built by the engine would stand a little elsewhere, and far
+// elsewhere after a space.
 const measureTyped = (
   element: HTMLElement,
   line: HTMLElement,
@@ -51,24 +54,31 @@ const measureTyped = (
 ): TypedAnswer => {
   const size = fittedSize(line, typed, 'typed');
   const scratch = document.createElement('span');
-  scratch.className = 'word-letters';
-  scratch.style.cssText = `position:absolute;left:0;bottom:0;visibility:hidden;font-size:${size}px`;
+  scratch.className = 'typed-text';
+  scratch.textContent = typed;
+  scratch.style.cssText = `position:absolute;left:0;bottom:0;visibility:hidden;font-size:${size}px;line-height:var(--word-line,0.66)`;
   (element.parentElement ?? element).append(scratch);
-  const word = createWord(scratch, typed, 'typed');
-  const origin = scratch.getBoundingClientRect();
-  const letters = new Map(
-    word.letters.map((letter) => [
-      letter.index,
-      {
-        character: letter.character,
-        glyph: letter.glyph,
-        left: origin.left + letter.element.offsetLeft,
-      },
-    ]),
-  );
-  removeWord(word);
+  const text = scratch.firstChild;
+  const drawn = document.createRange();
+  const letters = new Map<number, Stood>();
+  // A character's place among the characters, and among the units of the
+  // text, which differ after one that takes two units.
+  let unit = 0;
+  for (const [index, character] of [...typed].entries()) {
+    if (text && character !== ' ') {
+      drawn.setStart(text, unit);
+      drawn.setEnd(text, unit + character.length);
+      letters.set(index, {
+        character,
+        glyph: glyphOf(character),
+        left: drawn.getBoundingClientRect().left,
+      });
+    }
+    unit += character.length;
+  }
+  const baseline = scratch.getBoundingClientRect().bottom;
   scratch.remove();
-  return { size, baseline: origin.bottom, letters };
+  return { size, baseline, letters };
 };
 
 const SECONDS_BETWEEN_THROWS = 0.04;
