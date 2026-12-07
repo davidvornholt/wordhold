@@ -26,8 +26,9 @@ type ExampleSentenceProps = {
   readonly example: PreparedExampleSentence;
   readonly targetLanguage: LanguageCode;
   readonly sentence: SoundControl | null;
-  // The learner is writing the word from memory, and the sentence and its
-  // translation show it between them. They can still be heard.
+  // Given where the word is written from memory beside the sentence: the
+  // sentence and its translation show the word between them, so they are
+  // covered while it is written. Elsewhere the sentence stands alone.
   readonly covered?: boolean;
 };
 
@@ -36,14 +37,10 @@ export const ExampleSentence = ({
   example,
   targetLanguage,
   sentence,
-  covered = false,
-}: ExampleSentenceProps) => (
-  <ExampleFrame sentence={sentence}>
-    <CoveredWhileWriting
-      className="gap-1"
-      covered={covered}
-      note="Beispielsatz ausgeblendet, solange du schreibst."
-    >
+  covered,
+}: ExampleSentenceProps) => {
+  const lines = (
+    <>
       <p
         className="wrap-break-word font-[550] text-lg leading-snug"
         lang={targetLanguage}
@@ -55,6 +52,21 @@ export const ExampleSentence = ({
           {example.nativeText}
         </p>
       )}
-    </CoveredWhileWriting>
-  </ExampleFrame>
-);
+    </>
+  );
+  return (
+    <ExampleFrame sentence={sentence}>
+      {covered === undefined ? (
+        <div className="grid gap-1">{lines}</div>
+      ) : (
+        <CoveredWhileWriting
+          className="gap-1"
+          covered={covered}
+          note="Beispielsatz ausgeblendet, solange du schreibst."
+        >
+          {lines}
+        </CoveredWhileWriting>
+      )}
+    </ExampleFrame>
+  );
+};
