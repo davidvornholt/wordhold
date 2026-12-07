@@ -205,28 +205,31 @@ test('the key keeps its place under a long answer that fits its line', {
   expectSamePlace(await keyPlace(page, 'Weiter'), open);
 });
 
-// A phone a little narrower than the one the device tests run on, and a
-// phrase that only just fits its line there at the line's smallest size.
-const NARROW_PHONE = { width: 390, height: 844 };
+// Phones a little narrower than the one the device tests run on, and a
+// phrase that fits their lines at the lines' smallest size, on the
+// narrower one with less than two pixels to spare.
+const NARROW_PHONES = [390, 378];
 const NARROW_FIT = 'to take something into consideration';
 
-test('the key keeps its place under an answer that only just fits its line', async ({
-  page,
-}) => {
-  await page.setViewportSize(NARROW_PHONE);
-  await page.goto(
-    `/?state=practice-session&words=${encodeURIComponent(`${NARROW_FIT}|holiday`)}`,
-  );
-  const answer = page.getByLabel('Deine Antwort');
-  const open = await keyPlace(page, 'Prüfen');
-  await answer.fill(NARROW_FIT);
-  // It fits: the field did not scroll.
-  expect(
-    await answer.evaluate(
-      (field: HTMLInputElement) => field.scrollWidth <= field.clientWidth,
-    ),
-  ).toBe(true);
-  await answer.press('Enter');
-  await expect(page.getByText('Richtig', { exact: true })).toBeVisible();
-  expectSamePlace(await keyPlace(page, 'Weiter'), open);
-});
+for (const width of NARROW_PHONES) {
+  test(`the key keeps its place under an answer that only just fits a line ${width} px wide`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(
+      `/?state=practice-session&words=${encodeURIComponent(`${NARROW_FIT}|holiday`)}`,
+    );
+    const answer = page.getByLabel('Deine Antwort');
+    const open = await keyPlace(page, 'Prüfen');
+    await answer.fill(NARROW_FIT);
+    // It fits: the field did not scroll.
+    expect(
+      await answer.evaluate(
+        (field: HTMLInputElement) => field.scrollWidth <= field.clientWidth,
+      ),
+    ).toBe(true);
+    await answer.press('Enter');
+    await expect(page.getByText('Richtig', { exact: true })).toBeVisible();
+    expectSamePlace(await keyPlace(page, 'Weiter'), open);
+  });
+}
