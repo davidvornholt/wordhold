@@ -94,14 +94,12 @@ export const ExamStanding = ({
           <dl className="flex flex-wrap gap-x-11 gap-y-6">
             <Figure
               label={`Letzte Runde, ${formatShortDate(lastRound.startedAt, timeZone)}`}
-              position={0}
               value={`${scorePercent(lastRound)} %`}
             />
-            {roundParts(lastRound, rightTwice).map((part, index) => (
+            {roundParts(lastRound, rightTwice).map((part) => (
               <Figure
                 key={part.kind}
                 label={part.label}
-                position={index + 1}
                 value={String(part.count)}
               />
             ))}

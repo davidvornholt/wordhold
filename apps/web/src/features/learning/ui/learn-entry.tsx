@@ -363,6 +363,7 @@ export const LearnEntry = ({
         aside={
           kind === 'language' ? (
             <LearnExample
+              covered={copy.typed !== ''}
               item={item}
               pending={examplePending}
               sentence={audio.sentence}

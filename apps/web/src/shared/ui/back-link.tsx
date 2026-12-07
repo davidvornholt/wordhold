@@ -25,9 +25,7 @@ export const BackLink = createLink(
       >
         <path d="M17 7H3M8 2 3 7l5 5" stroke="currentColor" strokeWidth="2.4" />
       </svg>
-      <span className="underline decoration-2 underline-offset-4">
-        {children}
-      </span>
+      <span className="underline-flush underline decoration-2">{children}</span>
     </a>
   ),
 );

@@ -27,4 +27,4 @@ export const rowListClass = 'divide-y divide-border';
 export const linkedRowClass =
   'relative isolate before:absolute before:-inset-x-3 before:inset-y-0 before:-z-10 hover:before:bg-muted';
 
-export const rowLinkClass = `${rowNameClass} w-fit text-left decoration-2 underline-offset-4 after:absolute after:-inset-x-3 after:inset-y-0 hover:underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring`;
+export const rowLinkClass = `${rowNameClass} w-fit text-left decoration-2 underline-flush after:absolute after:-inset-x-3 after:inset-y-0 hover:underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring`;

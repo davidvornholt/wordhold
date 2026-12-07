@@ -27,8 +27,6 @@ export const PageLayout = ({
     <div className="flex items-end gap-x-3">
       <div className="min-w-0 flex-1">
         <StandingTitle
-          as="h1"
-          standing="whole"
           text={title}
           textSize="text-[1.75rem] sm:text-[2.5rem]"
           wordSize={titleSize}

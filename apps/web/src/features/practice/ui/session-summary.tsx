@@ -85,16 +85,14 @@ const Figures = ({ queue }: { readonly queue: SessionQueue }) => {
     <dl className="flex flex-wrap gap-x-11 gap-y-6">
       <Figure
         label="Auf Anhieb richtig"
-        position={0}
         value={String(queue.firstTryCorrect)}
       />
       <Figure
         label="Nach Fehlern richtig"
-        position={1}
         value={String(queue.afterRoundCorrect)}
       />
       {newlyKnown === 0 ? null : (
-        <Figure label="Neu sicher" position={2} value={`+${newlyKnown}`} />
+        <Figure label="Neu sicher" value={`+${newlyKnown}`} />
       )}
     </dl>
   );

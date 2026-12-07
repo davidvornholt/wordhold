@@ -1,15 +1,9 @@
 import type { ReactNode } from 'react';
-import { PROMPT_DROP } from '../letters/entrance';
-import { StandingTitle } from './standing-title';
-
-const promptSize =
-  '[--word-max:2.75rem] sm:[--word-max:clamp(3.875rem,12.5svh,6.5rem)]';
 
 type WordCardProps = {
   // What to do with the word: "Übersetze auf Englisch".
   readonly instruction: ReactNode;
   readonly word: string;
-  readonly size?: 'word' | 'sentence';
   readonly wordId: string;
   readonly wordLang: string | undefined;
   // A short note on how to answer, close under the word.
@@ -32,13 +26,14 @@ type WordCardProps = {
   readonly tools?: ReactNode;
 };
 
-// One card of a round: the word asked for on its shelf, the line the answer
-// is written on, and the key. Everything is set from the page's left edge
-// and from the top, so the word does not move when the verdict arrives.
+// One card of a round: the word asked for, the line the answer is written
+// on, and the key. The word asked for is a heading in plain type, so the
+// only rule on the card is the one the answer stands on. Everything is set
+// from the page's left edge and from the top, so the word does not move
+// when the verdict arrives.
 export const WordCard = ({
   instruction,
   word,
-  size = 'word',
   wordId,
   wordLang,
   hint,
@@ -50,16 +45,13 @@ export const WordCard = ({
 }: WordCardProps) => (
   <div className="flex flex-col">
     <p className="eyebrow">{instruction}</p>
-    <StandingTitle
-      as="h2"
-      asText={size === 'sentence'}
-      entrance={PROMPT_DROP}
+    <h2
+      className="wrap-break-word mt-2 max-w-[26em] hyphens-auto text-balance font-display text-[1.625rem] sm:text-[2.25rem]"
       id={wordId}
       lang={wordLang}
-      text={word}
-      textSize="mt-2 text-[1.625rem] sm:text-[2.25rem]"
-      wordSize={promptSize}
-    />
+    >
+      {word}
+    </h2>
     {hint === undefined ? null : (
       <div className="mt-2 max-w-[44em] text-muted-foreground">{hint}</div>
     )}
