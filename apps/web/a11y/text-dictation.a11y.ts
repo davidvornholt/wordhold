@@ -83,6 +83,48 @@ test('a spoken text joins the typed start and forgives words that sound right', 
   assertNoAccessibilityViolations(await scanWcag22AaViolations(page));
 });
 
+// Leaving the card turns the microphone off and drops what was spoken.
+test('Escape does not leave the card while a recording runs or is recognized', async ({
+  page,
+}) => {
+  let recognize = (): void => undefined;
+  const heard = new Promise<void>((resolve) => {
+    recognize = resolve;
+  });
+  await page.route('**/api/dictations', async (route) => {
+    await heard;
+    await route.fulfill({ json: { transcript: spokenRest } });
+  });
+  await page.goto('/?state=texts-practice');
+  const answer = page.getByLabel('Deine Antwort');
+  await page.evaluate(() => {
+    Reflect.set(globalThis, '__wayBackTaken', false);
+    document
+      .querySelector('[data-back-link]')
+      ?.addEventListener('click', () =>
+        Reflect.set(globalThis, '__wayBackTaken', true),
+      );
+  });
+  const wayBackTaken = () =>
+    page.evaluate(() => Reflect.get(globalThis, '__wayBackTaken') as unknown);
+
+  await page.getByRole('button', { name: 'Diktieren' }).click();
+  const stop = page.getByRole('button', { name: stopLabel });
+  await expect(stop).toContainText('0:01');
+  await page.keyboard.press('Escape');
+  expect(await wayBackTaken()).toBe(false);
+
+  await stop.click();
+  await expect(
+    page.getByRole('button', { name: 'Wird erkannt …' }),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  expect(await wayBackTaken()).toBe(false);
+
+  recognize();
+  await expect(answer).toHaveValue(spokenRest);
+});
+
 test('a failed recognition says so and keeps the typed answer', async ({
   page,
 }) => {

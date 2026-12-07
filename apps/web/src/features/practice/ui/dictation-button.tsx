@@ -39,6 +39,11 @@ export const DictationButton = ({
       <Button
         aria-disabled={waiting}
         className="aria-disabled:opacity-50"
+        // Leaving now would lose what was spoken, so Escape does not go
+        // back meanwhile (screen-keys.ts).
+        data-unfinished={
+          status === 'recording' || status === 'transcribing' ? '' : undefined
+        }
         disabled={disabled}
         onClick={toggle}
         variant="quiet"

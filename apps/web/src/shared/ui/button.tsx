@@ -5,7 +5,7 @@ import { EnterGlyph } from './enter-glyph';
 type ButtonProps = ComponentProps<'button'> & {
   readonly variant?: ActionVariant;
   // The screen's key: it shows the Enter arrow, and Enter presses it from
-  // anywhere on the screen (see enter-key.ts).
+  // anywhere on the screen (see screen-keys.ts).
   readonly enter?: boolean;
 };
 

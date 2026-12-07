@@ -19,7 +19,7 @@ import {
 import { redirectUnauthorizedRoute } from '../shared/routing/root-guard';
 import { usesFocusShell } from '../shared/routing/shell';
 import { AppShell } from '../shared/ui/app-shell';
-import { listenForEnterKey } from '../shared/ui/enter-key';
+import { listenForScreenKeys } from '../shared/ui/screen-keys';
 import { wordmarkLinkClass } from '../shared/ui/shell-styles';
 import { Wordmark } from '../shared/ui/wordmark';
 import appCss from '../styles.css?url';
@@ -73,8 +73,9 @@ const RootLayout = () => {
 };
 
 const RootRoute = () => {
-  // Enter presses the key of whatever screen is shown.
-  useEffect(listenForEnterKey, []);
+  // Enter presses the key of whatever screen is shown, and Escape takes
+  // its way back.
+  useEffect(listenForScreenKeys, []);
   return (
     <OwnerTimeZoneContext value={Route.useLoaderData()}>
       <RootLayout />
