@@ -70,7 +70,7 @@ export class DashboardService extends Context.Service<
             yield* Effect.all(
               [
                 store.courseCounts(ownerId, now),
-                store.fragileEntries(ownerId),
+                store.fragileEntries(ownerId, endExclusive),
                 store.activityBetween(ownerId, startInclusive, endExclusive),
                 store.practicedDays(ownerId, streakStart, timeZone),
               ] as const,

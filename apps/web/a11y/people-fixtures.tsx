@@ -203,6 +203,8 @@ const progress: DashboardData = {
       nativeText: 'obwohl',
       courseName: 'Englisch',
       failures: 3,
+      nativeAskedToday: false,
+      targetAskedToday: false,
     },
   ],
   reviewsToday: 9,
