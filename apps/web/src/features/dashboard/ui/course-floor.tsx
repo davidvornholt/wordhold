@@ -11,8 +11,9 @@ import {
 import { countNoun } from '../../../shared/format/count';
 import { languageSubtitle } from '../../../shared/languages';
 import { dropInTurn } from '../../../shared/letters/entrance';
+import type { FittedWord } from '../../../shared/letters/fitted-words';
 import { StandingWord } from '../../../shared/letters/standing-word';
-import { type FittedWord, WordFit } from '../../../shared/letters/word-fit';
+import { WordFit } from '../../../shared/letters/word-fit';
 import {
   type CourseStats,
   hasAvailablePractice,

@@ -1,14 +1,10 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { useLayoutEffect, useState } from 'react';
-import type { Hold } from './hold';
+import type { FittedWord } from './fitted-words';
+import { fittedKey, fittedWords } from './fitted-words';
 import { fitWidth } from './line-size';
 import { lettersLoaded, whenLettersReady } from './metrics';
 import { useIsNarrow } from './use-is-narrow';
-
-export type FittedWord = {
-  readonly text: string;
-  readonly hold: Hold;
-};
 
 // A letter is about this wide on average, for the time before the typeface
 // has loaded and the words are measured.
@@ -28,7 +24,7 @@ type Fit = 'together' | 'each';
 // How much room the words need in em: side by side, or the widest alone.
 const useWordsWidth = (words: ReadonlyArray<FittedWord>, fit: Fit): number => {
   const narrow = useIsNarrow();
-  const key = `${narrow}\n${words.map((word) => `${word.hold}:${word.text}`).join('\n')}`;
+  const key = fittedKey(narrow, words);
   const [measured, setMeasured] = useState<
     { readonly key: string; readonly widths: ReadonlyArray<number> } | undefined
   >(undefined);
@@ -37,14 +33,7 @@ const useWordsWidth = (words: ReadonlyArray<FittedWord>, fit: Fit): number => {
   // line that is typed on never shows a guessed size for a moment.
   useLayoutEffect(() => {
     let live = true;
-    const [, ...lines] = key.split('\n');
-    const parsed = lines.map((line): FittedWord => {
-      const colon = line.indexOf(':');
-      return {
-        hold: line.slice(0, colon) as Hold,
-        text: line.slice(colon + 1),
-      };
-    });
+    const parsed = fittedWords(key);
     const text = parsed.map((word) => word.text).join('');
     const measure = () => {
       if (live) {
