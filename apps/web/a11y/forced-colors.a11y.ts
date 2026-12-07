@@ -54,3 +54,29 @@ test('the line to type on keeps its rule', async ({ page }) => {
   expect(colors.rule).toBe(colors.text);
   expect(colors.rule).not.toBe(colors.page);
 });
+
+test('a summary says how the round went in numbers where its bar cannot be drawn', async ({
+  page,
+}) => {
+  await page.goto('/?state=practice-complete-one-card');
+  // Both counts stand with their labels.
+  const count = (label: string) =>
+    page
+      .getByRole('term')
+      .filter({ hasText: label })
+      .locator('xpath=following-sibling::dd');
+  await expect(page.getByText('Auf Anhieb richtig')).toBeVisible();
+  await expect(page.getByText('Nach Fehlern richtig')).toBeVisible();
+  await expect(count('Auf Anhieb richtig')).toBeVisible();
+  await expect(count('Auf Anhieb richtig')).toHaveText('1');
+  await expect(count('Nach Fehlern richtig')).toBeVisible();
+  await expect(count('Nach Fehlern richtig')).toHaveText('0');
+  // The bar and the marks that key it to the numbers are all left out.
+  const stretches = page.locator('[data-stretch]');
+  const marks = page.locator('[data-figure-mark]');
+  await expect(stretches).toHaveCount(3);
+  await expect(marks).toHaveCount(2);
+  for (const drawn of [...(await stretches.all()), ...(await marks.all())]) {
+    await expect(drawn).toBeHidden();
+  }
+});

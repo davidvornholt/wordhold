@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import { countNoun } from '../../../shared/format/count';
 import { Callout } from '../../../shared/ui/callout';
-import { Figure } from '../../../shared/ui/figure';
 import { ManagedHeading } from '../../../shared/ui/managed-heading';
 import { RoundNotice } from '../../../shared/ui/round-notice';
 import { roundHeadingClass } from '../../../shared/ui/round-styles';
 import type { SentenceRoundCounts } from '../services/sentence-round';
+import { RoundOutcome } from './round-outcome';
 
 type SentenceSummaryProps = {
   readonly counts: SentenceRoundCounts;
@@ -48,16 +48,11 @@ export const SentenceSummary = ({
             <span>{countNoun(counts.firstPass.length, 'Satz', 'Sätze')}</span>
           </p>
         </div>
-        <dl className="flex flex-wrap gap-x-11 gap-y-6">
-          <Figure
-            label="Auf Anhieb richtig"
-            value={String(counts.firstTryCorrect)}
-          />
-          <Figure
-            label="Nach Fehlern richtig"
-            value={String(counts.afterRoundCorrect)}
-          />
-        </dl>
+        <RoundOutcome
+          afterMistakes={counts.afterRoundCorrect}
+          firstTry={counts.firstTryCorrect}
+          total={counts.firstPass.length}
+        />
       </div>
       <div className="flex flex-col gap-4">
         {ungraded === 0 ? null : (
