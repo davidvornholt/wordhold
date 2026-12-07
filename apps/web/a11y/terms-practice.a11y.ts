@@ -137,8 +137,9 @@ test('the special characters write a formula at the cursor', async ({
   await expect(page.getByRole('group', { name: 'Tiefgestellt' })).toBeVisible();
 });
 
-// A definition is read by a model, which takes seconds. Left as it is for
-// the first moments, the key would look as if it had not been taken.
+// The fixture keeps the verdict back for a moment, as a model that reads a
+// definition does. Left as it is for the first moments, the key would look
+// as if it had not been taken.
 test('the key says from the first moment that a definition is being checked', async ({
   page,
 }) => {

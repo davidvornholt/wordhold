@@ -11,7 +11,9 @@ const at = (top: number) => dropDownWindow({ top, bottom: top + ROW }, WINDOW);
 describe('dropDownWindow', () => {
   it('drops the words in the window from its top to its bottom', () => {
     const delays = [0, 200, 400, 750].map((top) => at(top)?.delay ?? -1);
-    expect(delays).toEqual([...delays].sort((a, b) => a - b));
+    for (const [index, delay] of delays.entries()) {
+      expect(delay).toBeGreaterThan(delays[index - 1] ?? -1);
+    }
     expect(delays[0]).toBe(dropInTurn(0).delay);
     expect(delays.at(-1)).toBeLessThanOrEqual(LATEST);
   });
