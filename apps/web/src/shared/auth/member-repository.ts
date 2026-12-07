@@ -61,9 +61,7 @@ export const makeMemberRepository = (getAllowedGithubId: () => string) =>
               where m.admin and courses.owner_id is null`;
         }),
       );
-      // Every request checks the administrator, but the configuration rarely
-      // changes. A read finds whether any of the three repairs above would
-      // change a row, so a settled database skips the lock and the writes.
+      // True when none of the three repairs above would change a row.
       const administratorSettled = Effect.gen(function* () {
         const allowedGithubId = getAllowedGithubId();
         const [state] = yield* sql<{ readonly settled: boolean }>`select

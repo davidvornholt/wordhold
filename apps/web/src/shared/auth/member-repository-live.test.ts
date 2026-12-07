@@ -125,7 +125,13 @@ describe('MemberRepository administrator', () => {
           values ('French', 'fr')`;
 
         yield* repository.ensureAdministrator;
+        const version = sql<{ readonly version: string }>`
+          select xmin::text as version from members
+          where user_id = ${administratorId}`;
+        const [settled] = yield* version;
         yield* repository.ensureAdministrator;
+        // A settled administrator is checked without rewriting the row.
+        expect(yield* version).toEqual([{ version: settled?.version ?? '' }]);
 
         expect(
           yield* sql`select user_id as "userId", admin from members`,
