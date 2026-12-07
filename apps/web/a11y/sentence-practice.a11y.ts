@@ -11,6 +11,19 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 const figures = (page: Page) => page.getByRole('definition');
 
+// How much of the summary's bar each of its stretches takes, in sentences.
+const barShares = (page: Page) =>
+  page
+    .locator('[data-stretch]')
+    .evaluateAll((stretches) =>
+      Object.fromEntries(
+        stretches.map((stretch) => [
+          stretch.getAttribute('data-stretch'),
+          Number(getComputedStyle(stretch).flexGrow),
+        ]),
+      ),
+    );
+
 test('a round of sentences is translated, corrected and summed up', async ({
   page,
 }) => {
@@ -104,6 +117,8 @@ test('a round of sentences is translated, corrected and summed up', async ({
   await expect(page.getByText('2 Sätze', { exact: true })).toBeVisible();
   // "Auf Anhieb richtig" and "Nach Fehlern richtig", in that order.
   await expect(figures(page)).toHaveText(['1', '1']);
+  // The same as a bar: half solid, half broken.
+  expect(await barShares(page)).toEqual({ done: 1, again: 1, open: 0 });
   assertNoAccessibilityViolations(await scanWcag22AaViolations(page));
 });
 

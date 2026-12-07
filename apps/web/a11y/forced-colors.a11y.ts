@@ -54,3 +54,17 @@ test('the line to type on keeps its rule', async ({ page }) => {
   expect(colors.rule).toBe(colors.text);
   expect(colors.rule).not.toBe(colors.page);
 });
+
+test('a summary says how the round went in numbers where its bar cannot be drawn', async ({
+  page,
+}) => {
+  await page.goto('/?state=practice-complete-one-card');
+  await expect(page.getByText('Auf Anhieb richtig')).toBeVisible();
+  // The bar and the marks that key it to the numbers are all left out.
+  expect(await page.locator('[data-stretch]').count()).toBeGreaterThan(0);
+  for (const mark of await page
+    .locator('[data-stretch], [data-figure-mark]')
+    .all()) {
+    await expect(mark).toBeHidden();
+  }
+});

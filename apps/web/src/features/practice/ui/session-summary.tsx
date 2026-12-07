@@ -16,6 +16,7 @@ import { StandingHeading } from '../../../shared/ui/standing-heading';
 import type { PractisedWord } from '../services/practised-words';
 import type { SessionQueue } from '../services/session-queue';
 import { earliestScheduledReview } from '../services/session-queue';
+import { RoundOutcome } from './round-outcome';
 import { SummaryWords } from './summary-words';
 
 // What a sitting says that had nothing to ask.
@@ -79,22 +80,18 @@ const FirstPass = ({ queue }: { readonly queue: SessionQueue }) => (
   </p>
 );
 
-const Figures = ({ queue }: { readonly queue: SessionQueue }) => {
+const Outcome = ({ queue }: { readonly queue: SessionQueue }) => {
   const newlyKnown = queue.newlyKnownEntryIds.length;
   return (
-    <dl className="flex flex-wrap gap-x-11 gap-y-6">
-      <Figure
-        label="Auf Anhieb richtig"
-        value={String(queue.firstTryCorrect)}
-      />
-      <Figure
-        label="Nach Fehlern richtig"
-        value={String(queue.afterRoundCorrect)}
-      />
+    <RoundOutcome
+      afterMistakes={queue.afterRoundCorrect}
+      firstTry={queue.firstTryCorrect}
+      total={queue.total}
+    >
       {newlyKnown === 0 ? null : (
         <Figure label="Neu sicher" value={`+${newlyKnown}`} />
       )}
-    </dl>
+    </RoundOutcome>
   );
 };
 
@@ -147,7 +144,7 @@ export const SessionSummary = ({
             </ManagedHeading>
             <FirstPass queue={queue} />
           </div>
-          <Figures queue={queue} />
+          <Outcome queue={queue} />
         </div>
       )}
       {words.length === 0 ? null : (
