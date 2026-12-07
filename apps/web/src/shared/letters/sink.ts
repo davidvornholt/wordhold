@@ -84,12 +84,17 @@ export const sinkWord = (word: HTMLElement): void => {
   );
   // Of the copy under the rule only the tails are seen, however far it has
   // sunk: without this the feet of its letters would follow them into view.
-  below.copy.style.clipPath = `inset(${bounds.height + size * DIP}px -${SIDE_ROOM}px -${size * TAIL_ROOM}px)`;
+  // What cuts them off moves with the copy, and holds it, so that the copy
+  // keeps a cut of its own (a line that scrolls is cut off at its ends).
+  const tails = document.createElement('div');
+  tails.style.cssText = `position:absolute;inset:0;clip-path:inset(${size * DIP}px 0 0)`;
+  below.frame.append(tails);
+  tails.append(below.copy);
   const remove = () => {
     above.frame.remove();
     below.frame.remove();
   };
-  below.copy.animate(sinking, timing);
+  tails.animate(sinking, timing);
   below.frame.animate([{ opacity: 1 }, { opacity: 0 }], {
     duration: SINK_MILLISECONDS * TAILS_GONE,
     fill: 'forwards',

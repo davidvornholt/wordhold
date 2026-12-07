@@ -21,6 +21,13 @@ const SETTLED_FRAMES = 40;
 // far enough down that the feet of the letters would be under the rule, and
 // not so far that the tails have left what is seen of them.
 const SUNK_PARTWAY = 80;
+// A phone, and an answer short enough to be written out on one line that
+// is still too wide for it, as only a made-up one is. It begins with a
+// tail. Then how far the line is scrolled, in pixels: part of the first
+// letter.
+const PHONE = { width: 320, height: 700 };
+const WIDE_ANSWER = 'gummy mammoth wwwwwww';
+const SCROLLED_OUT = 10;
 
 const global = <Value>(name: string): Value =>
   Reflect.get(globalThis, name) as Value;
@@ -242,6 +249,33 @@ const holdSinking = (partway: number): void => {
   }).observe(document.body, { childList: true });
 };
 
+// The copy under the rule once the copies are held, and a look at a piece
+// of the page with and without it.
+const lookUnderRule = async (page: Page) => {
+  const copies = page.locator('body > div[aria-hidden]');
+  await expect(copies).toHaveCount(2);
+  const under = copies.nth(1);
+  const strip = (await under.boundingBox()) ?? {
+    x: 0,
+    y: 0,
+    width: 0,
+    height: 0,
+  };
+  const sameWithout = async (piece: typeof strip): Promise<boolean> => {
+    const look = () => page.screenshot({ clip: piece });
+    // The next card has come to rest, so only the copy can make a difference.
+    await expect
+      .poll(async () => (await look()).equals(await look()))
+      .toBe(true);
+    const sinking = await look();
+    await under.evaluate((frame: HTMLElement) => {
+      frame.style.display = 'none';
+    });
+    return sinking.equals(await look());
+  };
+  return { strip, sameWithout };
+};
+
 for (const { answer, seen } of [
   { answer: 'Tafel', seen: 'nothing' },
   { answer: 'to go away', seen: 'its tails' },
@@ -258,23 +292,40 @@ for (const { answer, seen } of [
     await page.getByRole('button', { name: 'Weiter' }).press('Enter');
     await expect(page.getByText('Wort 2')).toBeVisible();
 
-    const copies = page.locator('body > div[aria-hidden]');
-    await expect(copies).toHaveCount(2);
-    const under = copies.nth(1);
-    const strip = await under.boundingBox();
-    const look = () => page.screenshot({ clip: strip ?? undefined });
-    // The next card has come to rest, so only the copy can make a difference.
-    await expect
-      .poll(async () => (await look()).equals(await look()))
-      .toBe(true);
-    const sinking = await look();
-    await under.evaluate((frame: HTMLElement) => {
-      frame.style.display = 'none';
-    });
-    const without = await look();
-    expect(sinking.equals(without)).toBe(seen === 'nothing');
+    const { strip, sameWithout } = await lookUnderRule(page);
+    expect(await sameWithout(strip)).toBe(seen === 'nothing');
   });
 }
+
+// A text too wide for its line scrolls and is cut off at the ends of the
+// line. A tail that has scrolled out at the start stays out while the line
+// sinks.
+test('a tail that has scrolled out of its line stays unseen as the line sinks', async ({
+  page,
+}) => {
+  await page.setViewportSize(PHONE);
+  await open(page, [WIDE_ANSWER, 'holiday']);
+  await page.evaluate(holdSinking, SUNK_PARTWAY);
+  await page.getByLabel('Deine Antwort').fill('x');
+  await page.getByLabel('Deine Antwort').press('Enter');
+  await expect(page.getByText('Noch nicht sicher')).toBeVisible();
+  const copy = page.getByLabel('Schreib die Antwort ab');
+  await copy.fill(WIDE_ANSWER);
+  // Part of the first letter, a g, is out of the line at its start.
+  await copy.evaluate((field: HTMLInputElement, hidden) => {
+    field.scrollLeft = hidden;
+  }, SCROLLED_OUT);
+  await expect(page.locator('[data-answer-word] .word')).toHaveCSS(
+    'translate',
+    `${-SCROLLED_OUT}px`,
+  );
+
+  await copy.press('Enter');
+  await expect(page.getByText('Wort 2')).toBeVisible();
+  const { strip, sameWithout } = await lookUnderRule(page);
+  // What lies before the start of the line, as far as a copy reaches.
+  expect(await sameWithout({ ...strip, width: SCROLLED_OUT })).toBe(true);
+});
 
 test('nothing sinks where motion is reduced', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
