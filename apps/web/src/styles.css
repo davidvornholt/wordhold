@@ -318,6 +318,17 @@
   }
 }
 
+/*
+ * Where the underline of a link lies: its letters stand on it, as a word
+ * stands on its rule. It runs on under every letter. Left to the browser it
+ * would break around each round letter, which dips a little under the line,
+ * and end up dotted.
+ */
+@utility underline-flush {
+  text-underline-offset: 0;
+  text-decoration-skip-ink: none;
+}
+
 /* A label above a value, a word or a group: small, heavy and quiet. */
 @utility eyebrow {
   color: var(--muted-foreground);

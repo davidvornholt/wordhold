@@ -13,7 +13,7 @@ const base =
 // which keeps the 24px minimum so it does not stretch its line.
 const touchTarget = 'min-h-11';
 
-const link = `${touchTarget} font-[650] underline decoration-2 underline-offset-2 hover:decoration-4 disabled:font-normal disabled:text-muted-foreground disabled:no-underline`;
+const link = `${touchTarget} font-[650] underline decoration-2 underline-flush hover:decoration-4 disabled:font-normal disabled:text-muted-foreground disabled:no-underline`;
 
 const variants = {
   // The key. It goes down when pressed. Where it cannot be pressed yet it
@@ -21,11 +21,11 @@ const variants = {
   primary:
     'min-h-12 justify-center gap-3.5 whitespace-nowrap bg-primary py-3.5 pr-4.5 pl-5 font-bold text-[1.0625rem] text-primary-foreground leading-none active:translate-y-[3px] disabled:bg-transparent disabled:text-muted-foreground disabled:shadow-[inset_0_0_0_2.5px_var(--input)] disabled:active:translate-y-0 sm:text-lg',
   quiet: link,
-  'quiet-muted': `${touchTarget} text-muted-foreground underline decoration-2 underline-offset-2 hover:text-foreground disabled:no-underline`,
+  'quiet-muted': `${touchTarget} text-muted-foreground underline decoration-2 underline-flush hover:text-foreground disabled:no-underline`,
   // A square, unlabelled glyph; callers give it an aria-label and a title.
   icon: `${touchTarget} min-w-11 justify-center hover:bg-accent disabled:text-muted-foreground disabled:hover:bg-transparent`,
   'fine-print':
-    'min-h-6 text-muted-foreground text-sm underline underline-offset-2 hover:text-foreground disabled:no-underline',
+    'min-h-6 text-muted-foreground text-sm underline underline-flush hover:text-foreground disabled:no-underline',
 } as const;
 
 export type ActionVariant = keyof typeof variants;

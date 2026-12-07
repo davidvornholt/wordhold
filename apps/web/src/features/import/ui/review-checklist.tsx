@@ -56,7 +56,7 @@ export const FlagJump = ({
       type="button"
     >
       <LedgerMark sign={sign} />
-      <span className="underline decoration-2 underline-offset-2 group-hover/jump:decoration-4">
+      <span className="underline-flush underline decoration-2 group-hover/jump:decoration-4">
         {label}
       </span>
       <span className="sr-only"> – zum nächsten springen</span>
