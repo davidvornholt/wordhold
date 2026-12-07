@@ -7,6 +7,10 @@ type Page = Parameters<Parameters<typeof test>[2]>[0]['page'];
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
+// What the key reads out after a right answer in other words: the verdict
+// first, then the book's word.
+const verdictThenBookWord = /Richtig.*Im Buch: enfocarse en algo/u;
+
 // The notice must leave the book's word for the next try to find.
 const expectNoSolution = async (page: Page) => {
   expect(await page.content()).not.toContain('enfocarse');
@@ -71,12 +75,18 @@ test('other practice counts a translation in other words as right', async ({
 
   await answer.fill('concentrarse en algo');
   await answer.press('Enter');
-  const feedback = page.getByRole('status').filter({ hasText: 'Im Buch' });
-  await expect(feedback.getByText('Richtig', { exact: true })).toBeVisible();
-  await expect(feedback).toContainText('Im Buch: enfocarse en algo');
+  await expect(
+    page.getByRole('status').getByText('Richtig', { exact: true }),
+  ).toBeVisible();
+  // The book's word stands with the key and is read out after the verdict.
+  const notes = page.getByRole('status').filter({ hasText: 'Im Buch' });
+  await expect(notes).toContainText('Im Buch: enfocarse en algo');
+  await expect(
+    page.getByRole('button', { exact: true, name: 'Weiter' }),
+  ).toHaveAccessibleDescription(verdictThenBookWord);
   // The book's word is marked as Spanish where it stands.
   await expect(
-    feedback.locator('[lang="es"]').filter({ hasText: 'enfocarse en algo' }),
+    notes.locator('[lang="es"]').filter({ hasText: 'enfocarse en algo' }),
   ).toBeVisible();
   await expect(page.getByText('Erwartet')).toHaveCount(0);
   await expect(page.getByText('Vertippt?')).toHaveCount(0);

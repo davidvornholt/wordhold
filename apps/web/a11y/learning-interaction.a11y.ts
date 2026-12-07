@@ -85,7 +85,7 @@ test('the learning card covers the example sentence while the word is written fr
 
   // The sentence shows the word and its translation the word asked for, so
   // both go while the word is written. They are covered in place: the room
-  // they take and the key beside them stay as they are.
+  // they take and the key over them stay as they are.
   const field = page.getByLabel('Schreib die Antwort');
   const advance = page.getByRole('button', { name: 'Weiter' });
   const room = cover.locator('xpath=..');

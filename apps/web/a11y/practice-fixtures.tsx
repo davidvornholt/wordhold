@@ -7,11 +7,9 @@ import {
   createSessionQueue,
 } from '../src/features/practice/services/session-queue';
 import { RetypeLine } from '../src/features/practice/ui/answer-entry';
+import { CardAside } from '../src/features/practice/ui/card-aside';
 import { CardPractice } from '../src/features/practice/ui/card-practice';
-import {
-  FeedbackExample,
-  FeedbackPanel,
-} from '../src/features/practice/ui/feedback-panel';
+import { FeedbackPanel } from '../src/features/practice/ui/feedback-panel';
 import { SessionSummary } from '../src/features/practice/ui/session-summary';
 import { withoutExamples } from '../src/shared/examples/example-model';
 import { ActionBar } from '../src/shared/ui/action-bar';
@@ -150,6 +148,8 @@ export const PracticeFeedbackFixture = ({
   const feedbackId = useId();
   const retypeRef = useRef<AnswerFieldElement>(null);
   const [typed, setTyped] = useState('');
+  const shown = alternative ? alternativeResult : result;
+  const answer = alternative ? 'recollection' : 'wrong';
   return (
     <FocusLayout exit={backControl} title="English A2 · Üben">
       <WordCard
@@ -167,12 +167,23 @@ export const PracticeFeedbackFixture = ({
           />
         }
         aside={
-          <FeedbackExample
-            example={item.example}
-            kind="language"
-            preparing={false}
-            sentence={null}
-            targetLanguage="en"
+          <CardAside
+            example={{
+              example: item.example,
+              kind: 'language',
+              preparing: false,
+              sentence: null,
+              targetLanguage: 'en',
+            }}
+            notes={{
+              answerLanguage: 'en',
+              busy: false,
+              id: `${feedbackId}-notes`,
+              missed: alternative ? null : { message: null },
+              result: shown,
+              spellingPitfalls: null,
+              submittedAnswer: answer,
+            }}
           />
         }
         instruction="Übersetze auf Englisch"
@@ -187,7 +198,7 @@ export const PracticeFeedbackFixture = ({
           id={feedbackId}
           kind="language"
           repeated={false}
-          result={alternative ? alternativeResult : result}
+          result={shown}
           retype={
             alternative ? null : (
               <RetypeLine
@@ -210,8 +221,7 @@ export const PracticeFeedbackFixture = ({
           }
           retypeMessage={null}
           skipped={false}
-          spellingPitfalls={null}
-          submittedAnswer={alternative ? 'recollection' : 'wrong'}
+          submittedAnswer={answer}
           word={null}
         />
       </WordCard>

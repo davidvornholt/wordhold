@@ -1,4 +1,4 @@
-import type { CourseKind, LanguageCode } from '@wordhold/db/schema/courses';
+import type { CourseKind } from '@wordhold/db/schema/courses';
 import type { RefObject } from 'react';
 import { isListCourse } from '../../../shared/directions';
 import { standsOnOneLine } from '../../../shared/letters/line-size';
@@ -10,10 +10,6 @@ import {
 } from '../../../shared/ui/answer-field';
 import { useFall } from '../../../shared/ui/fall-context';
 import { DictationButton } from './dictation-button';
-import {
-  type OtherWordingAttempt,
-  OtherWordingNotice,
-} from './other-wording-notice';
 import type { Dictation } from './use-dictation';
 
 // After a wrong or skipped answer the card asks for the answer to be written
@@ -34,15 +30,11 @@ const answerPlaceholders = {
 } as const satisfies Record<CourseKind, string>;
 
 type AnswerEntryProps = {
-  readonly answerLanguage: LanguageCode;
   readonly busy: boolean;
   readonly dictation: Dictation;
   readonly inputRef: RefObject<AnswerFieldElement | null>;
   readonly kind: CourseKind;
   readonly onAnswerChange: (answer: string) => void;
-  // The last answer in other words than the book's, while the card stays
-  // open for another try.
-  readonly otherWording: OtherWordingAttempt | null;
   // The answer is being checked, not skipped.
   readonly checking: boolean;
   readonly promptId: string;
@@ -53,13 +45,11 @@ type AnswerEntryProps = {
 // text, the button to recite it instead. Under the line a row is kept free
 // where the verdict will stand, so the key below keeps its place.
 export const AnswerEntry = ({
-  answerLanguage,
   busy,
   dictation,
   inputRef,
   kind,
   onAnswerChange,
-  otherWording,
   checking,
   promptId,
   value,
@@ -80,14 +70,6 @@ export const AnswerEntry = ({
       {kind === 'texts' && dictation.supported ? (
         <DictationButton dictation={dictation} disabled={busy} />
       ) : null}
-      {otherWording === null ? null : (
-        // A new key for each answer replays the notice's entrance.
-        <OtherWordingNotice
-          answerLanguage={answerLanguage}
-          attempt={otherWording}
-          key={otherWording.attempt}
-        />
-      )}
     </div>
   </div>
 );

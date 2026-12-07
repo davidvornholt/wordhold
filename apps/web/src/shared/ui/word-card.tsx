@@ -18,7 +18,8 @@ type WordCardProps = {
   // The key that checks or continues the card and what stands beside it.
   readonly actions: ReactNode;
   // What comes with the answer without being part of the verdict, such as
-  // the word in a sentence. It stands beside the key where there is room.
+  // the word in a sentence. It stands under the key, from the page's left
+  // edge like everything else on the card.
   readonly aside?: ReactNode;
   // What helps to write the answer, such as characters the keyboard lacks.
   // It stands under the key, so that nothing above it moves when it comes,
@@ -60,7 +61,9 @@ export const WordCard = ({
     >
       {children}
     </div>
-    <div className="mt-3 flex flex-col gap-x-10 gap-y-5 sm:mt-6 lg:flex-row lg:items-start">
+    {/* Each part is as wide as what it holds, so a button that belongs to a
+        sentence stands at the sentence's end and not at the page's edge. */}
+    <div className="mt-3 flex flex-col items-start gap-y-5 sm:mt-6">
       {actions}
       {aside}
     </div>

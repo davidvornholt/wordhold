@@ -16,7 +16,9 @@ import { useLingering } from '../../../shared/ui/use-lingering';
 import { WordCard } from '../../../shared/ui/word-card';
 import { AnswerEntry, RetypeLine } from './answer-entry';
 import { CheckActions, ContinueActions } from './card-actions';
-import { FeedbackExample, FeedbackPanel } from './feedback-panel';
+import { CardAside } from './card-aside';
+import { FeedbackPanel } from './feedback-panel';
+import { OtherWordingNotice } from './other-wording-notice';
 import { SubmissionNotice } from './submission-notice';
 import { type PracticeCardInput, usePracticeCard } from './use-practice-card';
 
@@ -62,12 +64,12 @@ type Card = ReturnType<typeof usePracticeCard>;
 // are, and the card itself refuses a second answer.
 const CardActions = ({
   card,
-  feedbackId,
+  describedBy,
   kind,
   waiting,
 }: {
   readonly card: Card;
-  readonly feedbackId: string;
+  readonly describedBy: string;
   readonly kind: CourseSubject['kind'];
   readonly waiting: boolean;
 }) => {
@@ -87,7 +89,7 @@ const CardActions = ({
   }
   return (
     <ContinueActions
-      feedbackId={feedbackId}
+      describedBy={describedBy}
       kind={kind}
       nextButtonRef={nextButtonRef}
       onOverrule={() => {
@@ -103,7 +105,6 @@ const CardActions = ({
 type JudgedProps = {
   readonly card: Card;
   readonly feedbackId: string;
-  readonly item: SessionItem;
   readonly kind: CourseSubject['kind'];
   readonly promptId: string;
   readonly repeated: boolean;
@@ -114,7 +115,6 @@ type JudgedProps = {
 const Judged = ({
   card,
   feedbackId,
-  item,
   kind,
   promptId,
   repeated,
@@ -148,10 +148,96 @@ const Judged = ({
       }
       retypeMessage={retype.field?.missedMessage ?? null}
       skipped={submission.skipped}
-      spellingPitfalls={shownPitfalls(item)}
       submittedAnswer={submission.submittedAnswer ?? ''}
       word={audio.word}
     />
+  );
+};
+
+type JudgedAsideProps = {
+  readonly card: Card;
+  readonly item: SessionItem;
+  readonly notesId: string;
+  readonly result: NonNullable<Card['submission']['result']>;
+  readonly subject: CourseSubject;
+};
+
+// What stands with the key once the card is judged: for a word, what there
+// is to say about it beyond the verdict, and the word in a sentence.
+const JudgedAside = ({
+  card,
+  item,
+  notesId,
+  result,
+  subject,
+}: JudgedAsideProps) => {
+  const { retype, submission } = card;
+  return (
+    <CardAside
+      example={
+        result.graded
+          ? {
+              example: card.example,
+              kind: subject.kind,
+              preparing: card.examplePreparing,
+              sentence: card.audio.sentence,
+              targetLanguage: subject.targetLanguage,
+            }
+          : null
+      }
+      notes={
+        subject.kind === 'language'
+          ? {
+              answerLanguage: card.answerLang,
+              busy: submission.busy || submission.resolution !== null,
+              id: notesId,
+              missed:
+                retype.field === null
+                  ? null
+                  : { message: retype.field.missedMessage },
+              result,
+              spellingPitfalls: shownPitfalls(item),
+              submittedAnswer: submission.submittedAnswer ?? '',
+            }
+          : null
+      }
+    />
+  );
+};
+
+type UnderKeyProps = Omit<JudgedAsideProps, 'result'>;
+
+// What stands under the key, where it can come and go without moving the
+// key: why an answer could not be checked, then what the card says about
+// the answer. Before the card is judged, that is the notice of an answer in
+// other words than the book's, which leaves the card open for another try.
+const UnderKey = ({ card, item, notesId, subject }: UnderKeyProps) => {
+  const { submission } = card;
+  const { otherWording, result } = submission;
+  return (
+    <>
+      <SubmissionNotice
+        error={submission.error}
+        reconnecting={submission.reconnecting}
+      />
+      {result === null && otherWording !== null ? (
+        // A new key for each answer replays the notice's entrance.
+        <OtherWordingNotice
+          answerLanguage={card.answerLang}
+          attempt={otherWording}
+          key={otherWording.attempt}
+        />
+      ) : null}
+      {result === null ? null : (
+        <JudgedAside
+          card={card}
+          item={item}
+          notesId={notesId}
+          result={result}
+          subject={subject}
+        />
+      )}
+    </>
   );
 };
 
@@ -166,6 +252,7 @@ export const CardPractice = ({ repeated, ...input }: CardPracticeProps) => {
   const { kind, targetLanguage } = subject;
   const promptId = useId();
   const feedbackId = useId();
+  const notesId = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const fall = useFall();
   const card = usePracticeCard({
@@ -197,21 +284,22 @@ export const CardPractice = ({ repeated, ...input }: CardPracticeProps) => {
         actions={
           <CardActions
             card={card}
-            feedbackId={feedbackId}
+            // The key reads out the verdict and then, for a word, what
+            // stands under the key.
+            describedBy={
+              kind === 'language' ? `${feedbackId} ${notesId}` : feedbackId
+            }
             kind={kind}
             waiting={waiting}
           />
         }
         aside={
-          result?.graded ? (
-            <FeedbackExample
-              example={card.example}
-              kind={kind}
-              preparing={card.examplePreparing}
-              sentence={card.audio.sentence}
-              targetLanguage={targetLanguage}
-            />
-          ) : null
+          <UnderKey
+            card={card}
+            item={item}
+            notesId={notesId}
+            subject={subject}
+          />
         }
         body={isListCourse(kind) ? 'page' : 'line'}
         instruction={practiceInstruction(item.direction, subject, repeated)}
@@ -232,14 +320,12 @@ export const CardPractice = ({ repeated, ...input }: CardPracticeProps) => {
       >
         {result === null ? (
           <AnswerEntry
-            answerLanguage={card.answerLang}
             busy={busy}
             checking={waiting && !card.skipping}
             dictation={card.dictation}
             inputRef={card.inputRef}
             kind={kind}
             onAnswerChange={submission.setAnswer}
-            otherWording={submission.otherWording}
             promptId={promptId}
             value={submission.submittedAnswer ?? submission.answer}
           />
@@ -247,17 +333,12 @@ export const CardPractice = ({ repeated, ...input }: CardPracticeProps) => {
           <Judged
             card={card}
             feedbackId={feedbackId}
-            item={item}
             kind={kind}
             promptId={promptId}
             repeated={repeated}
             result={result}
           />
         )}
-        <SubmissionNotice
-          error={submission.error}
-          reconnecting={submission.reconnecting}
-        />
       </WordCard>
     </form>
   );

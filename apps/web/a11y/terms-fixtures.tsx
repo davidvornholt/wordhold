@@ -160,7 +160,7 @@ export const TermsFeedbackFixture = () => {
       <WordCard
         actions={
           <ContinueActions
-            feedbackId={feedbackId}
+            describedBy={feedbackId}
             kind="terms"
             nextButtonRef={nextButtonRef}
             onOverrule={() => undefined}
@@ -202,7 +202,6 @@ export const TermsFeedbackFixture = () => {
           }
           retypeMessage={null}
           skipped={false}
-          spellingPitfalls={null}
           submittedAnswer={submittedAnswer}
           word={null}
         />
