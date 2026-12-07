@@ -14,7 +14,6 @@ export const fittedKey = (
 ): string =>
   JSON.stringify([narrow, ...words.map((word) => [word.hold, word.text])]);
 
-// The words such a string was made of.
 export const fittedWords = (key: string): ReadonlyArray<FittedWord> => {
   const [, ...pairs] = JSON.parse(key) as [boolean, ...Array<[Hold, string]>];
   return pairs.map(([hold, text]) => ({ hold, text }));

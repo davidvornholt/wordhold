@@ -34,10 +34,12 @@ export const CardRail = ({
   total,
   description,
 }: CardRailProps) => (
-  <div className="absolute end-(--page-margin) bottom-full flex min-h-11 items-center gap-x-4 max-sm:flex-col max-sm:items-end max-sm:justify-center max-sm:gap-y-1.5">
+  <div className="absolute end-(--page-margin) bottom-full flex min-h-11 items-center gap-x-4 max-sm:flex-col max-sm:items-end max-sm:justify-center max-sm:gap-y-1.5 forced-colors:static forced-colors:items-start">
     {/* Forced colors paint every background in the page's color, which
-        leaves nothing of the bar, so the words are shown in its place. */}
-    <p className="sr-only forced-colors:not-sr-only forced-colors:whitespace-nowrap">
+        leaves nothing of the bar, so the words are shown in its place.
+        They are longer than the bar and would run into the way out, so
+        there they stand in a row of their own over the card. */}
+    <p className="sr-only forced-colors:not-sr-only">
       {label === null ? description : `${label}: ${description}`}
     </p>
     {label === null ? null : (
