@@ -1,4 +1,5 @@
 import { scanWcag22AaViolations } from '@davidvornholt/a11y-testing/axe';
+import { mobileDeviceTag } from '@davidvornholt/a11y-testing/playwright-config';
 import { expect, test } from '@playwright/test';
 import { assertNoAccessibilityViolations } from './a11y-assertions';
 
@@ -65,12 +66,11 @@ test('a full learning section offers at most twenty more vocabulary items', asyn
   await expect(page.getByLabel('Continued learning sections')).toHaveText('1');
 });
 
-// Nothing in the learning pass is graded, but it does decide which entries the
-// scheduler is allowed to ask about, so an entry must not count as met until it
-// has actually been written correctly.
-test('the learning card covers the example sentence while the word is written from memory', async ({
-  page,
-}) => {
+// On a phone the key stands above the sentence, so there it is the sentence's
+// own place that shows whether anything moved.
+test('the learning card covers the example sentence while the word is written from memory', {
+  tag: mobileDeviceTag,
+}, async ({ page }) => {
   await page.goto('/?state=learn');
   const sentence = page.getByText('This memory still makes me smile.');
   const translation = page.getByText(
@@ -84,16 +84,20 @@ test('the learning card covers the example sentence while the word is written fr
   await expect(cover).toBeHidden();
 
   // The sentence shows the word and its translation the word asked for, so
-  // both go while the word is written. They are covered in place: the key
-  // beside them stays where it is.
+  // both go while the word is written. They are covered in place: the room
+  // they take and the key beside them stay as they are.
   const field = page.getByLabel('Schreib die Antwort');
   const advance = page.getByRole('button', { name: 'Weiter' });
+  const room = cover.locator('xpath=..');
   const keyPlace = await advance.boundingBox();
+  const sentencePlace = await room.boundingBox();
+  expect(sentencePlace?.height).toBeGreaterThan(0);
   await field.fill('mem');
   await expect(sentence).toBeHidden();
   await expect(translation).toBeHidden();
   await expect(cover).toBeVisible();
   expect(await advance.boundingBox()).toEqual(keyPlace);
+  expect(await room.boundingBox()).toEqual(sentencePlace);
   assertNoAccessibilityViolations(await scanWcag22AaViolations(page));
 
   // A copy that did not match starts again with everything in sight.
@@ -103,6 +107,9 @@ test('the learning card covers the example sentence while the word is written fr
   await expect(cover).toBeHidden();
 });
 
+// Nothing in the learning pass is graded, but it does decide which entries the
+// scheduler is allowed to ask about, so an entry must not count as met until it
+// has actually been written correctly.
 test('the learning pass asks again for a wrong copy and records only the correct ones', async ({
   page,
 }) => {
