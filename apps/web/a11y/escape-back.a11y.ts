@@ -51,7 +51,6 @@ test('Escape leaves a practice round only while no answer is typed', async ({
   expect(await wayBackTaken(page)).toBe(0);
   await expect(answer).toHaveValue('mem');
 
-  // The answer is as unsent with the keyboard on the key beside it.
   await page.getByRole('button', { name: 'Prüfen' }).focus();
   await page.keyboard.press('Escape');
   expect(await wayBackTaken(page)).toBe(0);
