@@ -158,6 +158,9 @@ const LineField = ({
         <span
           aria-hidden="true"
           className={`word-line-stand ${field.value === '' ? '' : 'invisible'}`}
+          // While it is seen, it is the word that sinks when the card moves
+          // on. Once something is typed, that is the typed text.
+          data-answer-word={field.value === '' ? '' : undefined}
         >
           {stands}
         </span>
