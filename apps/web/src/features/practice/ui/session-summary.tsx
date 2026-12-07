@@ -86,7 +86,10 @@ const Outcome = ({ queue }: { readonly queue: SessionQueue }) => {
     <RoundOutcome
       afterMistakes={queue.afterRoundCorrect}
       firstTry={queue.firstTryCorrect}
-      total={queue.total}
+      // The cards that were asked. A sitting ended between two sections
+      // leaves the rest of its cards unasked, and they say nothing about
+      // how it went.
+      total={queue.processedCardIds.length}
     >
       {newlyKnown === 0 ? null : (
         <Figure label="Neu sicher" value={`+${newlyKnown}`} />
