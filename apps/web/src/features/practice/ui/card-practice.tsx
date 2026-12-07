@@ -18,6 +18,7 @@ import { AnswerEntry, RetypeLine } from './answer-entry';
 import { CheckActions, ContinueActions } from './card-actions';
 import { CardAside } from './card-aside';
 import { FeedbackPanel } from './feedback-panel';
+import { OtherWordingNotice } from './other-wording-notice';
 import { SubmissionNotice } from './submission-notice';
 import { type PracticeCardInput, usePracticeCard } from './use-practice-card';
 
@@ -204,6 +205,42 @@ const JudgedAside = ({
   );
 };
 
+type UnderKeyProps = Omit<JudgedAsideProps, 'result'>;
+
+// What stands under the key, where it can come and go without moving the
+// key: why an answer could not be checked, then what the card says about
+// the answer. Before the card is judged, that is the notice of an answer in
+// other words than the book's, which leaves the card open for another try.
+const UnderKey = ({ card, item, notesId, subject }: UnderKeyProps) => {
+  const { submission } = card;
+  const { otherWording, result } = submission;
+  return (
+    <>
+      <SubmissionNotice
+        error={submission.error}
+        reconnecting={submission.reconnecting}
+      />
+      {result === null && otherWording !== null ? (
+        // A new key for each answer replays the notice's entrance.
+        <OtherWordingNotice
+          answerLanguage={card.answerLang}
+          attempt={otherWording}
+          key={otherWording.attempt}
+        />
+      ) : null}
+      {result === null ? null : (
+        <JudgedAside
+          card={card}
+          item={item}
+          notesId={notesId}
+          result={result}
+          subject={subject}
+        />
+      )}
+    </>
+  );
+};
+
 // One card, answered and continued in one form: Enter checks the answer,
 // and once judged, writes the missed one out or moves on. The one key does
 // both, so the hand stays in place. As the card moves on, the word that
@@ -257,15 +294,12 @@ export const CardPractice = ({ repeated, ...input }: CardPracticeProps) => {
           />
         }
         aside={
-          result === null ? null : (
-            <JudgedAside
-              card={card}
-              item={item}
-              notesId={notesId}
-              result={result}
-              subject={subject}
-            />
-          )
+          <UnderKey
+            card={card}
+            item={item}
+            notesId={notesId}
+            subject={subject}
+          />
         }
         body={isListCourse(kind) ? 'page' : 'line'}
         instruction={practiceInstruction(item.direction, subject, repeated)}
@@ -286,14 +320,12 @@ export const CardPractice = ({ repeated, ...input }: CardPracticeProps) => {
       >
         {result === null ? (
           <AnswerEntry
-            answerLanguage={card.answerLang}
             busy={busy}
             checking={waiting && !card.skipping}
             dictation={card.dictation}
             inputRef={card.inputRef}
             kind={kind}
             onAnswerChange={submission.setAnswer}
-            otherWording={submission.otherWording}
             promptId={promptId}
             value={submission.submittedAnswer ?? submission.answer}
           />
@@ -307,10 +339,6 @@ export const CardPractice = ({ repeated, ...input }: CardPracticeProps) => {
             result={result}
           />
         )}
-        <SubmissionNotice
-          error={submission.error}
-          reconnecting={submission.reconnecting}
-        />
       </WordCard>
     </form>
   );

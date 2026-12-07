@@ -53,6 +53,39 @@ test('the key of a word card keeps its place through right and missed answers', 
     page.getByText('Noch nicht ganz. Schreib die Vokabel genau so ab.'),
   ).toBeVisible();
   expect(await keyPlace(page, 'Weiter')).toEqual(open);
+
+  // Then rightly, which frees the key, and on to the next word.
+  await copy.fill('holiday');
+  await expect(
+    page.getByRole('button', { exact: true, name: 'Weiter' }),
+  ).toBeEnabled();
+  expect(await keyPlace(page, 'Weiter')).toEqual(open);
+  await copy.press('Enter');
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'Reise' }),
+  ).toBeVisible();
+  expect(await keyPlace(page, 'Prüfen')).toEqual(open);
+});
+
+// An answer just as the book has it, with no sentence to show, leaves
+// nothing to say under the key, so nothing there may take up room.
+test('a verdict with nothing more to say leaves no gap under the key', {
+  tag: mobileDeviceTag,
+}, async ({ page }) => {
+  await page.goto('/?state=practice-session');
+  const answer = page.getByLabel('Deine Antwort');
+  await answer.fill('memory');
+  await answer.press('Enter');
+  await expect(page.getByText('Richtig', { exact: true })).toBeVisible();
+  const key = page.getByRole('button', { exact: true, name: 'Weiter' });
+  const column = key.locator(
+    'xpath=ancestor::*[contains(@class,"gap-y-5")][1]',
+  );
+  const keyBox = await key.boundingBox();
+  const columnBox = await column.boundingBox();
+  expect((columnBox?.y ?? 0) + (columnBox?.height ?? 0)).toBe(
+    (keyBox?.y ?? 0) + (keyBox?.height ?? 0),
+  );
 });
 
 // The same card with more and more to say about the answer: nothing, an
@@ -85,4 +118,42 @@ test('the key of a word card keeps its place under a note on spelling', {
   await answer.press('Enter');
   await expect(page.getByText('Stolperstelle')).toBeVisible();
   expect(await keyPlace(page, 'Weiter')).toEqual(open);
+});
+
+// Before a test, a translation in other words than the book's leaves the
+// card open for another try. The notice that says so comes while the
+// learner is still answering, so it stands under the key.
+test('the key keeps its place when an answer in other words leaves the card open', {
+  tag: mobileDeviceTag,
+}, async ({ page }) => {
+  await page.goto('/?state=practice-other-wording');
+  const answer = page.getByLabel('Deine Antwort');
+  const open = await keyPlace(page, 'Prüfen');
+
+  await answer.fill('centrarse en algo');
+  await answer.press('Enter');
+  await expect(
+    page.getByText('Deine Antwort: centrarse en algo'),
+  ).toBeVisible();
+  expect(await keyPlace(page, 'Prüfen')).toEqual(open);
+
+  // A word the course teaches elsewhere adds a line on where.
+  await answer.fill('concentrarse en algo');
+  await answer.press('Enter');
+  await expect(
+    page.getByText('Deine Antwort: concentrarse en algo'),
+  ).toBeVisible();
+  expect(await keyPlace(page, 'Prüfen')).toEqual(open);
+});
+
+test('the key keeps its place when an answer could not be checked', {
+  tag: mobileDeviceTag,
+}, async ({ page }) => {
+  await page.goto('/?state=practice-deferred');
+  const open = await keyPlace(page, 'Prüfen');
+  await page.getByLabel('Deine Antwort').fill('first answer');
+  await page.getByRole('button', { exact: true, name: 'Prüfen' }).click();
+  await page.getByRole('button', { name: 'Reject submission' }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  expect(await keyPlace(page, 'Prüfen')).toEqual(open);
 });

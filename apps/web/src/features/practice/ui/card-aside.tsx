@@ -111,10 +111,12 @@ type CardAsideProps = {
   readonly example: FeedbackExampleProps | null;
 };
 
-// What stands under the key once a card is judged.
+// What stands under the key once a card is judged. Each part is its own
+// item of the card's column, so a part with nothing to say takes no room
+// there and leaves no gap under the key.
 export const CardAside = ({ notes, example }: CardAsideProps) => (
-  <div className="flex min-w-0 flex-col gap-4 empty:hidden">
+  <>
     {notes === null ? null : <WordNotes {...notes} />}
     {example === null ? null : <FeedbackExample {...example} />}
-  </div>
+  </>
 );
