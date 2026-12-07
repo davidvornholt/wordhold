@@ -61,7 +61,9 @@ const overruleLabels = {
 } as const;
 
 type ContinueActionsProps = {
-  readonly feedbackId: string;
+  // The ids of what the key reads out as its description: the verdict and
+  // whatever stands with the key.
+  readonly describedBy: string;
   readonly kind: CourseKind;
   readonly nextButtonRef: RefObject<HTMLButtonElement | null>;
   // The answer was rejected and is not stored yet, so it can be overruled.
@@ -77,7 +79,7 @@ type ContinueActionsProps = {
 // After the verdict: move on, or first count a rejected answer as right. A
 // recited text is never held back for overruling.
 export const ContinueActions = ({
-  feedbackId,
+  describedBy,
   kind,
   nextButtonRef,
   overrulable,
@@ -88,7 +90,7 @@ export const ContinueActions = ({
   <ActionBar
     primary={
       <Button
-        aria-describedby={feedbackId}
+        aria-describedby={describedBy}
         disabled={saving !== null || retypeMissing}
         enter={true}
         ref={nextButtonRef}

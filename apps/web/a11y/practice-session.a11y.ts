@@ -81,7 +81,9 @@ test('a learned alternative still shows the book answer', async ({ page }) => {
   await page.getByLabel('Deine Antwort').fill('recollection');
   await page.getByRole('button', { name: 'Prüfen' }).click();
   await expect(page.getByText('Richtig', { exact: true })).toBeVisible();
-  await expect(page.getByRole('status')).toContainText('Im Buch: memory');
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Im Buch' }),
+  ).toContainText('Im Buch: memory');
   assertNoAccessibilityViolations(await scanWcag22AaViolations(page));
 });
 

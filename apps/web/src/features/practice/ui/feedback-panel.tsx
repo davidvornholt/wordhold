@@ -1,4 +1,3 @@
-import type { SpellingPitfall } from '@wordhold/ai/pitfalls/schema';
 import type { CourseKind, LanguageCode } from '@wordhold/db/schema/courses';
 import type { ReactNode } from 'react';
 import type { SoundControl } from '../../../shared/audio/use-pronunciation-audio';
@@ -7,15 +6,12 @@ import {
   formatReturn,
 } from '../../../shared/dates/learning-date';
 import { useOwnerTimeZone } from '../../../shared/dates/owner-time-zone';
-import type { PreparedExampleSentence } from '../../../shared/examples/example-model';
 import {
   compareRecitation,
   type Recitation,
 } from '../../../shared/grading/recitation';
-import { ExampleSentence } from '../../../shared/ui/example-sentence';
 import { KeyPointList } from '../../../shared/ui/key-point-list';
 import { SoundButton } from '../../../shared/ui/sound-button';
-import { SpellingPitfallNote } from '../../../shared/ui/spelling-pitfall-note';
 import { Unfold } from '../../../shared/ui/unfold';
 import type { FeedbackResult } from '../schemas/practice-models';
 import {
@@ -31,7 +27,7 @@ type StoredResult = Extract<
   { readonly graded: true; readonly stored: true }
 >;
 
-type FeedbackPanelProps = {
+export type FeedbackPanelProps = {
   readonly busy: boolean;
   // Links the "Weiter" action to the verdict as its description.
   readonly id: string;
@@ -42,17 +38,13 @@ type FeedbackPanelProps = {
   readonly word: SoundControl | null;
   readonly repeated: boolean;
   readonly skipped: boolean;
-  // Where the word is most often misspelled, for a word written in the
-  // course's language. Shown beside the answer whatever the outcome, since a
-  // word spelled right once can still be misspelled in a test.
-  readonly spellingPitfalls: ReadonlyArray<SpellingPitfall> | null;
   // The language of the expected answer, for hyphenation and speech.
   readonly answerLanguage: LanguageCode;
   readonly kind: CourseKind;
   // The field a missed answer is written out on, or null.
   readonly retype: ReactNode;
-  // What the last copy of the missed answer got wrong, or null before one
-  // was checked.
+  // What the last copy of a missed definition or text got wrong, or null
+  // before one was checked. A word's is in WordNotes.
   readonly retypeMessage: string | null;
 };
 
@@ -109,7 +101,7 @@ const ReturnNote = ({
 // whether the answer now counts as an alternative. An answer in other words
 // than the book's comes without an explanation, which would read as a
 // rejection.
-const JudgeNotes = ({
+export const JudgeNotes = ({
   result,
 }: {
   readonly result: Extract<FeedbackResult, { readonly graded: true }>;
@@ -129,56 +121,20 @@ const JudgeNotes = ({
   </>
 );
 
-type FeedbackExampleProps = {
-  readonly example: PreparedExampleSentence | null;
-  readonly kind: CourseKind;
-  // The example has been asked for and has not come yet.
-  readonly preparing: boolean;
-  readonly sentence: SoundControl | null;
-  readonly targetLanguage: LanguageCode;
-};
-
-// The word in use, once it is ready, beside the key. It unfolds, so what is
-// below it slides down rather than jumping when a sentence prepared late
-// arrives.
-export const FeedbackExample = ({
-  example,
-  kind,
-  preparing,
-  sentence,
-  targetLanguage,
-}: FeedbackExampleProps) => {
-  if (example !== null) {
-    return (
-      <Unfold>
-        <ExampleSentence
-          example={example}
-          sentence={sentence}
-          targetLanguage={targetLanguage}
-        />
-      </Unfold>
-    );
-  }
-  return kind === 'language' && preparing ? (
-    <p className="text-muted-foreground">Beispielsatz wird vorbereitet …</p>
-  ) : null;
-};
-
 type VerdictProps = Pick<
   FeedbackPanelProps,
   'answerLanguage' | 'result' | 'submittedAnswer' | 'word'
 > & {
   readonly heading: string;
-  // A word was missed: the struck attempt follows the verdict, and so does
-  // what to do next, or what the last copy got wrong.
-  readonly missed: { readonly message: string | null } | null;
+  // A word was missed: the struck attempt follows the verdict.
+  readonly missed: boolean;
 };
 
 // The verdict under the line: what the answer was worth and when the card
-// returns, then the missed attempt struck through, the word to listen to,
-// and for a missed word what to do next or what the last copy got wrong.
-// Where there is room it is one row, as tall as the row kept free for it
-// before the answer was checked, so the key under it keeps its place.
+// returns, then the missed attempt struck through and the word to listen
+// to. It is one row, as tall as the row kept free for it before the answer
+// was checked, so the key under it keeps its place. Whatever else there is
+// to say about a word stands with the key (WordNotes).
 const Verdict = ({
   answerLanguage,
   heading,
@@ -196,24 +152,35 @@ const Verdict = ({
           <ReturnNote result={result} timeZone={timeZone} />
         ) : null}
       </p>
-      {missed === null ? null : (
+      {missed ? (
         <StruckAttempt
           answerLanguage={answerLanguage}
           expected={result.expectedAnswer}
           submittedAnswer={submittedAnswer}
         />
-      )}
+      ) : null}
       {word === null ? null : <SoundButton label="Wort anhören" sound={word} />}
-      {missed === null ? null : (
-        <p
-          className={`text-base ${missed.message === null ? 'text-muted-foreground' : 'font-[650]'}`}
-        >
-          {missed.message ?? 'Einmal abschreiben, dann geht es weiter.'}
-        </p>
-      )}
     </div>
   );
 };
+
+// What follows the verdict of a definition or a text: the book's wording
+// where the answer stands above the verdict, and what the judge found.
+const PageNotes = ({
+  record,
+  recorded,
+}: {
+  readonly record: Pick<
+    FeedbackPanelProps,
+    'answerLanguage' | 'kind' | 'result' | 'submittedAnswer'
+  >;
+  readonly recorded: boolean;
+}) => (
+  <>
+    {recorded ? <BookAnswer {...record} /> : null}
+    {record.result.graded ? <JudgeNotes result={record.result} /> : null}
+  </>
+);
 
 // A missed definition or text is copied after the verdict, whose key points
 // or marked mistakes say what to look out for while copying.
@@ -237,10 +204,11 @@ const CopyBelow = ({
 );
 
 // What became of the answer, where the field was once it is judged: the
-// answer itself on its line, under it the verdict and when the card
-// returns, the book's word where it differs, and where the word is easy to
-// misspell, all of which "Weiter" reads out as its description. A recited
-// text shows the original with every mistake marked in place.
+// answer itself on its line, and under it the verdict and when the card
+// returns, which "Weiter" reads out as its description. A word's card ends
+// there (the rest is in WordNotes). A definition or a text goes on with the
+// book's wording and what the judge found, and a recited text shows the
+// original with every mistake marked in place.
 //
 // A missed answer is written out before the card moves on. A word is
 // written on the very line it was answered on, where the right word now
@@ -254,7 +222,6 @@ export const FeedbackPanel = ({
   word,
   repeated,
   skipped,
-  spellingPitfalls,
   answerLanguage,
   kind,
   retype,
@@ -299,7 +266,7 @@ export const FeedbackPanel = ({
         <Verdict
           answerLanguage={answerLanguage}
           heading={feedbackHeading(result, recitation, repeated, skipped)}
-          missed={missedWord ? { message: retypeMessage } : null}
+          missed={missedWord}
           result={result}
           submittedAnswer={submittedAnswer}
           word={word}
@@ -307,12 +274,9 @@ export const FeedbackPanel = ({
         {recitation === null ? null : (
           <RecitationCount recitation={recitation} />
         )}
-        {recorded ? <BookAnswer {...record} /> : null}
-        {result.graded ? <JudgeNotes result={result} /> : null}
-        <SpellingPitfallNote
-          language={answerLanguage}
-          pitfalls={spellingPitfalls}
-        />
+        {kind === 'language' ? null : (
+          <PageNotes record={record} recorded={recorded} />
+        )}
       </div>
       {missedWord || retype === null ? null : (
         <CopyBelow message={retypeMessage} retype={retype} />

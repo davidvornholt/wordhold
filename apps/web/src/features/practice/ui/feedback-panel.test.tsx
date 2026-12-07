@@ -4,7 +4,8 @@ import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { OwnerTimeZoneContext } from '../../../shared/dates/owner-time-zone';
 import type { FeedbackResult } from '../schemas/practice-models';
-import { FeedbackExample, FeedbackPanel } from './feedback-panel';
+import { CardAside, FeedbackExample } from './card-aside';
+import { FeedbackPanel } from './feedback-panel';
 import {
   type OtherWordingAttempt,
   OtherWordingNotice,
@@ -33,37 +34,72 @@ const feedbackId = 'feedback';
 // Stands in for the line a missed answer is written out on.
 const copyLine = <input aria-label="Schreib die Antwort ab" />;
 
+type Shown = {
+  readonly retype?: ReactNode;
+  readonly skipped?: boolean;
+  readonly spellingPitfalls?: ReadonlyArray<SpellingPitfall> | null;
+  readonly explanation?: string | null;
+};
+
+// The verdict of a word as the card draws it under the line.
+const verdict = (
+  submittedAnswer: string,
+  overrides: Partial<FeedbackResult>,
+  { retype = null, skipped = false }: Shown,
+) => (
+  <FeedbackPanel
+    answerLanguage="en"
+    busy={false}
+    dictated={false}
+    id={feedbackId}
+    kind="language"
+    repeated={false}
+    result={{ ...result, ...overrides } as FeedbackResult}
+    retype={retype}
+    retypeMessage={null}
+    skipped={skipped}
+    submittedAnswer={submittedAnswer}
+    word={null}
+  />
+);
+
+// What the card draws with the key for the same answer.
+const aside = (
+  submittedAnswer: string,
+  overrides: Partial<FeedbackResult>,
+  { retype = null, spellingPitfalls = null }: Shown,
+) => (
+  <CardAside
+    example={null}
+    notes={{
+      answerLanguage: 'en',
+      busy: false,
+      id: `${feedbackId}-notes`,
+      missed: retype === null ? null : { message: null },
+      result: { ...result, ...overrides } as FeedbackResult,
+      spellingPitfalls,
+      submittedAnswer,
+    }}
+  />
+);
+
+const inZone = (node: ReactNode) =>
+  renderToStaticMarkup(
+    <OwnerTimeZoneContext value="Europe/Berlin">{node}</OwnerTimeZoneContext>,
+  );
+
+// Everything a judged word's card says: the verdict and what stands with
+// the key.
 const render = (
   submittedAnswer: string,
   overrides: Partial<FeedbackResult> = {},
-  {
-    retype = null,
-    skipped = false,
-    spellingPitfalls = null,
-  }: {
-    readonly retype?: ReactNode;
-    readonly skipped?: boolean;
-    readonly spellingPitfalls?: ReadonlyArray<SpellingPitfall> | null;
-  } = {},
+  shown: Shown = {},
 ) =>
-  renderToStaticMarkup(
-    <OwnerTimeZoneContext value="Europe/Berlin">
-      <FeedbackPanel
-        answerLanguage="en"
-        busy={false}
-        dictated={false}
-        id={feedbackId}
-        kind="language"
-        repeated={false}
-        result={{ ...result, ...overrides } as FeedbackResult}
-        retype={retype}
-        retypeMessage={null}
-        skipped={skipped}
-        spellingPitfalls={spellingPitfalls}
-        submittedAnswer={submittedAnswer}
-        word={null}
-      />
-    </OwnerTimeZoneContext>,
+  inZone(
+    <>
+      {verdict(submittedAnswer, overrides, shown)}
+      {aside(submittedAnswer, overrides, shown)}
+    </>,
   );
 
 const heldResult: Partial<FeedbackResult> = {
@@ -173,6 +209,45 @@ const renderNotice = (attempt: Omit<OtherWordingAttempt, 'attempt'>) =>
       attempt={{ ...attempt, attempt: 1 }}
     />,
   );
+
+// The key stands right under the verdict's one row. Whatever says more
+// than that would move the key from card to card, so it stands with the key.
+describe('what stands between the line and the key', () => {
+  const said: Partial<FeedbackResult> = {
+    explanation: 'Im Alltag sagt man meist waiter.',
+    acceptedAsAlternative: true,
+  };
+
+  it('is the verdict of a right word and nothing more', () => {
+    const markup = inZone(verdict('server', said, {}));
+    expect(markup).toContain('>Richtig</span>');
+    expect(markup).not.toContain('Im Buch:');
+    expect(markup).not.toContain('Im Alltag sagt man meist waiter.');
+    expect(markup).not.toContain('als gültige Alternative gespeichert');
+    expect(markup).not.toContain('Stolperstelle');
+  });
+
+  it('is the verdict of a missed word without what to do next', () => {
+    const markup = inZone(
+      verdict('waitor', pendingWrongResult, { retype: copyLine }),
+    );
+    expect(markup).toContain('Noch nicht sicher');
+    expect(markup).not.toContain('Einmal abschreiben');
+  });
+
+  it('leaves all of it to what stands with the key', () => {
+    const markup = inZone(
+      aside('server', said, { spellingPitfalls: [pitfall] }),
+    );
+    expect(markup).toContain('Im Buch:');
+    expect(markup).toContain('Im Alltag sagt man meist waiter.');
+    expect(markup).toContain('als gültige Alternative gespeichert');
+    expect(markup).toContain('Stolperstelle');
+    expect(
+      inZone(aside('waitor', pendingWrongResult, { retype: copyLine })),
+    ).toContain('Einmal abschreiben, dann geht es weiter.');
+  });
+});
 
 describe('answer in other wording', () => {
   const answer = 'concentrarse en algo';

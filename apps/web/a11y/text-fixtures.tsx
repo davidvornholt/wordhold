@@ -198,7 +198,6 @@ export const TextsFeedbackFixture = () => {
           retype={null}
           retypeMessage={null}
           skipped={false}
-          spellingPitfalls={null}
           submittedAnswer={nearlyRecited}
           word={null}
         />
