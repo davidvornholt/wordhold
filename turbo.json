@@ -26,14 +26,10 @@
       "env": ["DATABASE_URL"],
       "outputs": []
     },
-    "test:a11y": {
+    "test:browser": {
       "dependsOn": ["build"],
-      "cache": false
-    },
-    "test:smoke": {
-      "dependsOn": ["build"],
-      "env": ["DATABASE_URL"],
-      "cache": false
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL"]
     }
   }
 }

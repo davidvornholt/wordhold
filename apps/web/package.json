@@ -11,8 +11,7 @@
     "icons:render": "bun scripts/render-app-icons.ts",
     "provider:verify": "bun scripts/verify-ai-provider.ts",
     "test": "bun test",
-    "test:a11y": "playwright install chromium && a11y-playwright",
-    "test:smoke": "playwright install chromium && playwright test --config smoke/playwright.config.ts",
+    "test:browser": "playwright test",
     "practice:repair": "bun --env-file=.env.local scripts/repair-practice-reviews.ts",
     "practice:repair:production": "bun .output/maintenance/repair-practice-reviews.js",
     "db:seed:preview": "bun .output/maintenance/seed-sample-data.js"
@@ -39,9 +38,10 @@
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.13.0",
-    "@davidvornholt/a11y-testing": "workspace:*",
+    "@axe-core/playwright": "^4.14.0",
+    "@davidvornholt/browser-testing": "workspace:*",
     "@davidvornholt/typescript-config": "workspace:*",
+    "@effect/sql-pg": "^4.2.0",
     "@playwright/test": "1.65.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/bun": "^1.4.2",
