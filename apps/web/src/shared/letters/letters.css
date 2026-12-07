@@ -405,12 +405,12 @@
 
 /*
  * The field of a word line, set like a standing word that was just typed
- * (the hold "typed"), so the letters that take its place stand where it
- * stood. A field centers its one line of text, which is 1.2em tall with its
- * baseline 0.93em below its top; the padding moves that baseline onto the
- * line's. Checked in Chromium and Firefox. Its text and its cursor are
- * drawn by what lies under it (typed-line), so its own are not seen, except
- * for a selected stretch, which the field draws as every selection.
+ * (the hold "typed"). A field centers its one line of text, which is 1.2em
+ * tall with its baseline 0.93em below its top; the padding moves that
+ * baseline onto the line's. Checked in Chromium and Firefox. Its text and
+ * its cursor are drawn by what lies under it (typed-line), so its own are
+ * not seen, except for a selected stretch, which the field draws as every
+ * selection.
  */
 @utility word-input {
   position: absolute;

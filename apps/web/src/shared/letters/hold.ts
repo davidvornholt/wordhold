@@ -44,7 +44,7 @@ const spring = (tuning: Tuning): HoldSpring => {
 const FIRM_TRACKING = -0.028;
 
 export const HOLDS: Readonly<Record<Hold, HoldSpring>> = {
-  // Just typed: set like the text field it replaces, straight and still.
+  // Just typed: straight and still.
   typed: spring({
     lean: 0,
     tracking: -0.014,
