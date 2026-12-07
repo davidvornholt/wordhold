@@ -118,9 +118,15 @@ describe('costsPerPerson', () => {
 });
 
 describe('formatUsd', () => {
-  it('keeps fractions of a cent', () => {
-    // German currency formatting puts a no-break space before the sign.
-    expect(formatUsd(0.0012)).toBe('0,0012\u00a0$');
+  // German currency formatting puts a no-break space before the sign.
+  it('gives an amount to the cent', () => {
     expect(formatUsd(2)).toBe('2,00\u00a0$');
+    expect(formatUsd(2.7387)).toBe('2,74\u00a0$');
+    expect(formatUsd(0.0077)).toBe('0,01\u00a0$');
+    expect(formatUsd(0)).toBe('0,00\u00a0$');
+  });
+
+  it('says that a cost under half a cent is less than a cent, not nothing', () => {
+    expect(formatUsd(0.0012)).toBe('<\u00a00,01\u00a0$');
   });
 });

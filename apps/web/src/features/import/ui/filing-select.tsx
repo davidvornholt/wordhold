@@ -5,15 +5,18 @@ import type { ComponentProps } from 'react';
 const filingFieldClass =
   'min-h-11 w-full border-input border-b-(length:--rule-thin) bg-transparent py-1.5 font-[650] text-lg placeholder:font-normal placeholder:text-muted-foreground focus-visible:shadow-[0_var(--rule-thin)_0_0_var(--ring)] focus-visible:outline-none disabled:text-muted-foreground';
 
+// The arrow at the field's end is the page's own. Where the browser lets a
+// page draw a select's list, every select is given its arrow and the room
+// for it there (styles.css), so this one is left out.
 export const FilingSelect = (props: ComponentProps<'select'>) => (
   <div className="relative">
     <select
       {...props}
-      className={`${filingFieldClass} appearance-none truncate pe-8`}
+      className={`${filingFieldClass} not-supports-[appearance:base-select]:appearance-none not-supports-[appearance:base-select]:truncate not-supports-[appearance:base-select]:pe-8`}
     />
     <svg
       aria-hidden="true"
-      className="pointer-events-none absolute end-1 top-1/2 -translate-y-1/2"
+      className="pointer-events-none absolute end-1 top-1/2 -translate-y-1/2 supports-[appearance:base-select]:hidden"
       fill="none"
       height="10"
       viewBox="0 0 16 10"

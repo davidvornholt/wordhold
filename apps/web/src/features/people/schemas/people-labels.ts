@@ -103,8 +103,14 @@ export const costsPerPerson = (
 const usd = new Intl.NumberFormat('de-DE', {
   style: 'currency',
   currency: 'USD',
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 4,
 });
 
-export const formatUsd = (amount: number): string => usd.format(amount);
+const CENT = 0.01;
+
+// An estimate is given to the cent, as a bill is. What rounds to no cent
+// but did cost something is said to cost less than one, since "0,00 $"
+// would read as free.
+export const formatUsd = (amount: number): string =>
+  amount > 0 && amount < CENT / 2
+    ? `<\u00a0${usd.format(CENT)}`
+    : usd.format(amount);

@@ -61,11 +61,19 @@ test('the rule of a word is drawn as its letters drop in', async ({ page }) => {
   }
 });
 
-test('a shelf that carries several words is there from the start', async ({
+// A shelf that carries several words has no word to grow with: its rule
+// comes whole, with the first word that stands on it.
+test('a shelf that carries several words comes whole with its first word', async ({
   page,
 }) => {
   await page.goto('/?state=practice-session');
-  const shelf = page.getByRole('list', { name: 'Geübt' });
+  const shelf = page.getByRole('list', { name: 'Geübt', includeHidden: true });
+  await expect(shelf).toBeHidden();
+  const answer = page.getByLabel('Deine Antwort');
+  await answer.fill('memory');
+  await answer.press('Enter');
+  await page.getByRole('button', { name: 'Weiter' }).click();
+  await expect(shelf).toBeVisible();
   await expect(shelf).toHaveCSS('background-size', wholeRule);
 });
 

@@ -27,8 +27,12 @@ type StandingWordProps = {
   // once it is.
   readonly hollow?: boolean;
   // How the letters come in when the word is first shown: they drop onto
-  // the rule. Without it they stand at once.
-  readonly entrance?: DropIn | undefined;
+  // the rule. Without it they stand at once. Where that depends on where
+  // the word is on the page, it is asked for once the word is there.
+  readonly entrance?:
+    | DropIn
+    | ((word: HTMLElement) => DropIn | undefined)
+    | undefined;
   readonly className?: string | undefined;
   // The text is given to assistive technology by something else nearby.
   readonly silent?: boolean;
@@ -54,13 +58,19 @@ const Letters = ({
   const [built, setBuilt] = useState(false);
 
   const stand = useEffectEvent((element: HTMLElement): WordBody => {
+    // Asked before the letters are built, while the text that keeps their
+    // room says where the word is.
+    const drop =
+      typeof entrance === 'function'
+        ? entrance(element.parentElement ?? element)
+        : entrance;
     const word = createWord(element, text, hold, { compact });
     if (hollow) {
       hollowLetters(word, () => true);
     }
-    if (entrance) {
-      dropWordIn(word, entrance);
-      drawShelfIn(element, entrance, word.letters.length);
+    if (drop) {
+      dropWordIn(word, drop);
+      drawShelfIn(element, drop, word.letters.length);
     }
     onStand?.(word);
     return word;

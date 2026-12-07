@@ -182,7 +182,13 @@ export const CardPractice = ({ repeated, ...input }: CardPracticeProps) => {
   });
   const { submission } = card;
   const { result, busy } = submission;
-  const waiting = useLingering(busy);
+  // A definition is read by a model, which takes seconds, so the wait for
+  // its verdict is shown from the key on. A word or a text is compared at
+  // once, and so is whatever is only stored.
+  const waiting = useLingering(
+    busy,
+    kind === 'terms' && result === null && !card.skipping,
+  );
 
   return (
     <form aria-busy={busy} onSubmit={card.onSubmit} ref={formRef}>

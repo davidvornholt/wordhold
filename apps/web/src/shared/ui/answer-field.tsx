@@ -5,6 +5,7 @@ import {
   answerFieldStates,
   answerLineType,
   answerPageType,
+  pageMeasure,
 } from './field-styles';
 import { submitOnEnter, submitOnEveryEnter } from './submit-on-enter';
 import { WordLine } from './word-line';
@@ -100,7 +101,9 @@ const PageField = ({
     fieldRef.current = node;
   };
   return (
-    <div className="grid gap-3">
+    // The rule a definition is written on is as long as its lines, and so
+    // is what runs along it while the answer is checked.
+    <div className={`grid gap-3 ${multiline ? pageMeasure : ''}`}>
       <FieldShadow
         className={type}
         placeholder={field.placeholder}

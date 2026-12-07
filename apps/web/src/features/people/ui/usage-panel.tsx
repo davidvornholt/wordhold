@@ -98,8 +98,10 @@ export const UsagePanel = ({
           <label className="eyebrow" htmlFor={`${id}-period`}>
             Zeitraum
           </label>
+          {/* As wide as its list, so the list hangs flush under it and the
+              field keeps its width whichever period is chosen. */}
           <select
-            className={fieldClass}
+            className={`${fieldClass} min-w-48`}
             id={`${id}-period`}
             onChange={(event) => {
               const next = usagePeriods.find(

@@ -33,11 +33,15 @@ export const longCodeFieldClass = `min-h-12 py-1.5 font-word text-[1.375rem] tab
 export const answerLineType =
   'min-h-12 w-full border-b-(length:--rule-shelf) pt-1 pb-1.5 font-word text-3xl leading-snug';
 
+// How wide text that runs on is set on a card: about ninety letters to a
+// line, as the card's hints and explanations are. The card's column is far
+// wider on a large screen, where a line that long is hard to follow back.
+export const pageMeasure = 'max-w-[44rem]';
+
 // A definition, a text or a sentence wraps, so it is written in the body
 // face, which reads better at length, above a single rule that moves down
 // as the answer grows.
-export const answerPageType =
-  'min-h-12 w-full border-b-(length:--rule-thin) pt-2 pb-2 text-lg leading-8';
+export const answerPageType = `min-h-12 w-full ${pageMeasure} border-b-(length:--rule-thin) pt-2 pb-2 text-lg leading-8`;
 
 export const answerFieldStates =
   'bg-transparent placeholder:text-muted-foreground focus-visible:outline-none disabled:text-foreground';

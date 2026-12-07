@@ -5,6 +5,7 @@ import { assertNoAccessibilityViolations } from './a11y-assertions';
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 const daysInWeek = 7;
+const HALF = 0.5;
 const firstReviewPattern = /erste Abfrage/u;
 const backlogPattern = /6 noch kennenlernen/u;
 
@@ -23,6 +24,13 @@ test('the overview opens with today, one primary action and the week', async ({
   await expect(week.getByText('Heute: geübt')).toBeAttached();
   await expect(page.getByText('4 Tage in Folge')).toBeVisible();
   await expect(page.getByText('9 von 18 sicher')).toBeVisible();
+  // The same as a bar: solid for the half of the course that is known.
+  const bar = page.locator('[data-known-bar]').first();
+  const [whole, solid] = await Promise.all([
+    bar.boundingBox(),
+    bar.locator('span').first().boundingBox(),
+  ]);
+  expect((solid?.width ?? 0) / (whole?.width ?? 1)).toBeCloseTo(HALF, 2);
   // The wordmark is read once, though its letters stand over its text.
   await expect(
     page.getByRole('link', { name: 'Wordhold', exact: true }),
