@@ -76,6 +76,17 @@ const missedPoint: SubmitResult = {
   assessmentId: '00000000-0000-0000-0000-000000000053',
 };
 
+// How long the model takes to read a definition, in milliseconds, as the
+// page's address says (`latency`).
+const answered = (result: SubmitResult): Promise<SubmitResult> => {
+  const latency = Number(
+    new URLSearchParams(globalThis.location.search).get('latency') ?? '0',
+  );
+  return new Promise((resolve) => {
+    globalThis.setTimeout(() => resolve(result), latency);
+  });
+};
+
 // The first answer misses a key point; once the definition has been copied,
 // the card is stored as wrong.
 const submitDefinition = ({
@@ -84,7 +95,7 @@ const submitDefinition = ({
   readonly data: SubmitPayloadData;
 }): Promise<SubmitResult> => {
   if (!('skipped' in data) && data.wrongAnswerResolution === 'defer') {
-    return Promise.resolve(missedPoint);
+    return answered(missedPoint);
   }
   return Promise.resolve({
     graded: true,

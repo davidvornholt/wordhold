@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { dropInTurn } from '../../../shared/letters/entrance';
+import { dropDownWindow } from '../../../shared/letters/entrance';
 import { StandingWord } from '../../../shared/letters/standing-word';
 import { useIsNarrow } from '../../../shared/letters/use-is-narrow';
 import type { EntryStanding } from './vocabulary-schedule-status';
 
-// The words a list opens with drop onto their lines. The rest stand at
-// once, so a long list is not still arriving when it is scrolled.
-const DROPPING_WORDS = 12;
+// The words a list can open with: those of them in the window drop onto
+// their lines. Their letters are built at once, and until then nothing of
+// them is seen, so none is shown, taken away and dropped. Every other word
+// stands as text until its row comes near the window.
+const OPENING_WORDS = 24;
+
+// Asked once the word is on the page (dropDownWindow).
+const dropWhereSeen = (word: HTMLElement) =>
+  dropDownWindow(word.getBoundingClientRect(), globalThis.innerHeight);
 
 // A word up to this long stands in single letters, on a phone and
 // elsewhere. A longer one is a phrase, which is set as text so it can wrap.
@@ -63,8 +69,8 @@ export const VocabularyEntryWord = ({
   position,
 }: VocabularyEntryWordProps) => {
   const narrow = useIsNarrow();
-  const drops = position < DROPPING_WORDS;
-  const [ref, near] = useNearWindow(drops);
+  const opening = position < OPENING_WORDS;
+  const [ref, near] = useNearWindow(opening);
   if ([...text].length > (narrow ? STANDS_UP_TO_NARROW : STANDS_UP_TO_WIDE)) {
     return (
       <span className={phraseClass} lang={lang}>
@@ -78,7 +84,7 @@ export const VocabularyEntryWord = ({
         <StandingWord
           className="cursor-pointer!"
           compact={true}
-          entrance={drops ? dropInTurn(position) : undefined}
+          entrance={opening ? dropWhereSeen : undefined}
           hold={standing.hold}
           hollow={standing.hollow}
           lang={lang}

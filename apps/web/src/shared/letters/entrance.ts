@@ -8,6 +8,26 @@ export const dropInTurn = (position: number): DropIn => ({
   kick: 26,
 });
 
+// The words of a list that may be long. The last of those in the window
+// starts to drop this many seconds after the first, however many they are.
+const WINDOW_SECONDS = 0.4;
+
+// How a word of such a list comes in, from where it is in a window of this
+// height: the words in the window drop onto their lines from its top to its
+// bottom, and one outside it stands at once. Dropping in turn by its place
+// in the list, a word far down would still be arriving when it is scrolled
+// to, beside words that stood from the start.
+export const dropDownWindow = (
+  { top, bottom }: { readonly top: number; readonly bottom: number },
+  height: number,
+): DropIn | undefined =>
+  bottom <= 0 || top >= height
+    ? undefined
+    : {
+        ...dropInTurn(0),
+        delay: 0.06 + WINDOW_SECONDS * Math.max(0, top / height),
+      };
+
 // The title of a page is being read at once, so its letters land nearly
 // together and stand still.
 export const TITLE_DROP: DropIn = {

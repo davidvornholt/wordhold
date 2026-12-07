@@ -7,8 +7,14 @@ const PATIENCE_MILLISECONDS = 400;
 
 // Whether a wait has lasted long enough to be shown. What must not happen
 // twice during the wait has to be refused by other means: until it shows,
-// the page looks as if nothing were pending.
-export const useLingering = (waiting: boolean): boolean => {
+// the page looks as if nothing were pending. A wait that is usually long,
+// such as for a model to read an answer, is shown from its start
+// (`showImmediately`): nothing changing for a moment after the key reads
+// as a key that was not taken.
+export const useLingering = (
+  waiting: boolean,
+  showImmediately = false,
+): boolean => {
   const [lingering, setLingering] = useState(false);
   useEffect(() => {
     if (!waiting) {
@@ -23,5 +29,5 @@ export const useLingering = (waiting: boolean): boolean => {
       setLingering(false);
     };
   }, [waiting]);
-  return waiting && lingering;
+  return waiting && (showImmediately || lingering);
 };

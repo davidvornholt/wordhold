@@ -91,15 +91,26 @@ test('the practised words stand under their label from the left edge', async ({
 }) => {
   await page.goto('/?state=practice-session');
   const answer = page.getByLabel('Deine Antwort');
-  const shelf = page.getByRole('list', { name: 'Geübt' });
-  await expect(shelf).toBeAttached();
-  await expect(shelf.getByRole('listitem')).toHaveCount(0);
+  // A shelf nothing stands on yet is not shown, but keeps its room, so the
+  // card stays where it is when the first word comes.
+  const shelf = page.getByRole('list', { name: 'Geübt', includeHidden: true });
+  await expect(shelf).toBeHidden();
+  await expect(page.getByText('Geübt', { exact: true })).toBeHidden();
+  const empty = await shelf.boundingBox();
+  const cardBefore = await page
+    .getByRole('heading', { level: 2 })
+    .boundingBox();
 
   await answer.fill('memory');
   await answer.press('Enter');
   await page.getByRole('button', { name: 'Weiter' }).click();
   const practised = shelf.getByRole('listitem');
   await expect(practised).toHaveCount(1);
+  await expect(shelf).toBeVisible();
+  expect((await shelf.boundingBox())?.y).toBe(empty?.y);
+  expect((await page.getByRole('heading', { level: 2 }).boundingBox())?.y).toBe(
+    cardBefore?.y,
+  );
   await expect(practised).toContainText('memory');
 
   // The label stands over the shelf, and the first word under the label's

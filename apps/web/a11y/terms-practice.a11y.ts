@@ -5,6 +5,14 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } });
 const definition =
   'Ein Stoff, der die Aktivierungsenergie einer Reaktion senkt und dabei nicht verbraucht wird.\nBeispiel: Platin im Abgaskatalysator.';
 const slippedCopy = definition.replace('senkt', 'erhöht');
+// How soon after the key the wait for a definition's check is said, in
+// milliseconds: within a few frames, long before a wait is shown that may
+// be over at once.
+const SAID_WITHIN = 100;
+// The longest line of a definition in pixels (44rem), and about the height
+// of one.
+const WIDEST_LINE = 704;
+const ONE_LINE = 32;
 // innerText keeps a line break only where the page shows one.
 const secondLine = 'Beispiel: Platin im Abgaskatalysator.';
 
@@ -127,4 +135,62 @@ test('the special characters write a formula at the cursor', async ({
     page.getByRole('button', { name: 'Sonderzeichen' }),
   ).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByRole('group', { name: 'Tiefgestellt' })).toBeVisible();
+});
+
+// The fixture keeps the verdict back for a moment, as a model that reads a
+// definition does. Left as it is for the first moments, the key would look
+// as if it had not been taken.
+test('the key says from the first moment that a definition is being checked', async ({
+  page,
+}) => {
+  await page.goto('/?state=terms-practice&latency=600');
+  const answer = page.getByLabel('Deine Antwort');
+  await answer.fill('Ein Stoff, der die Aktivierungsenergie senkt.');
+  // When Enter is pressed, and when the key first says what it waits for.
+  await page.locator('form').evaluate((form) => {
+    const times: { pressed?: number; said?: number } = {};
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key === 'Enter') {
+          times.pressed ??= performance.now();
+        }
+      },
+      true,
+    );
+    new MutationObserver(() => {
+      const key = form.querySelector('button[type="submit"]');
+      if (key?.textContent?.includes('Wird geprüft')) {
+        times.said ??= performance.now();
+      }
+    }).observe(form, { characterData: true, childList: true, subtree: true });
+    Object.defineProperty(globalThis, '__keyTimes', { get: () => times });
+  });
+
+  await answer.press('Enter');
+  await expect(
+    page.getByRole('button', { name: 'Wird geprüft …' }),
+  ).toBeDisabled();
+  const times = await page.evaluate(
+    () =>
+      Reflect.get(globalThis, '__keyTimes') as {
+        pressed: number;
+        said: number;
+      },
+  );
+  expect(times.said - times.pressed).toBeLessThan(SAID_WITHIN);
+  await expect(page.getByText('Noch nicht sicher')).toBeVisible();
+});
+
+test('a definition is written on a rule no longer than a line that reads well', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1680, height: 1050 });
+  await page.goto('/?state=terms-practice');
+  const answer = page.getByLabel('Deine Antwort');
+  await answer.fill(`${definition} ${definition}`);
+  const box = await answer.boundingBox();
+  expect(box?.width).toBeLessThanOrEqual(WIDEST_LINE);
+  // The text wraps within it.
+  expect(box?.height).toBeGreaterThan(2 * ONE_LINE);
 });

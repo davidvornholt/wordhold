@@ -27,8 +27,12 @@ type StandingWordProps = {
   // once it is.
   readonly hollow?: boolean;
   // How the letters come in when the word is first shown: they drop onto
-  // the rule. Without it they stand at once.
-  readonly entrance?: DropIn | undefined;
+  // the rule. Without it they stand at once. Where that depends on where
+  // the word is on the page, it is asked for once the word is there.
+  readonly entrance?:
+    | DropIn
+    | ((word: HTMLElement) => DropIn | undefined)
+    | undefined;
   readonly className?: string | undefined;
   // The text is given to assistive technology by something else nearby.
   readonly silent?: boolean;
@@ -53,14 +57,17 @@ const Letters = ({
   const bodyRef = useRef<WordBody | undefined>(undefined);
   const [built, setBuilt] = useState(false);
 
-  const stand = useEffectEvent((element: HTMLElement): WordBody => {
+  const entranceOf = useEffectEvent((outer: HTMLElement) =>
+    typeof entrance === 'function' ? entrance(outer) : entrance,
+  );
+  const stand = useEffectEvent((element: HTMLElement, drop?: DropIn) => {
     const word = createWord(element, text, hold, { compact });
     if (hollow) {
       hollowLetters(word, () => true);
     }
-    if (entrance) {
-      dropWordIn(word, entrance);
-      drawShelfIn(element, entrance, word.letters.length);
+    if (drop) {
+      dropWordIn(word, drop);
+      drawShelfIn(element, drop, word.letters.length);
     }
     onStand?.(word);
     return word;
@@ -78,11 +85,15 @@ const Letters = ({
     }
     let live = true;
     let undoPush: (() => void) | undefined;
+    // Asked as the word comes onto the page, where the text that keeps the
+    // letters' room says where it is. The letters may be built much later,
+    // once the typeface has loaded, when the page may have been scrolled.
+    const drop = entranceOf(outer);
     whenLettersReady(text, () => {
       if (!live) {
         return;
       }
-      const word = stand(element);
+      const word = stand(element, drop);
       bodyRef.current = word;
       undoPush = makePushable(outer, ({ clientX, speed }) =>
         pushWordAt(word, clientX, speed),

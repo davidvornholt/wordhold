@@ -19,6 +19,7 @@ import {
   hasAvailablePractice,
 } from '../schemas/dashboard-models';
 import { courseNameClass } from './course-name-styles';
+import { KnownBar } from './known-bar';
 
 type Course = CourseSubject & {
   readonly id: string;
@@ -129,6 +130,7 @@ const CourseLines = ({
       <p className={lineClass}>
         {stats.known} von {stats.entries} sicher
       </p>
+      <KnownBar entries={stats.entries} known={stats.known} />
     </>
   );
 };

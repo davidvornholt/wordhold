@@ -96,6 +96,130 @@
 }
 
 /*
+ * A choice from a list. Where the browser lets a page draw the list itself,
+ * the list is part of the page: it hangs from the rule the choice is written
+ * on, on the page's ground and in its letters, and the entry the pointer or
+ * the keyboard is on is set in the page's colors turned around, as selected
+ * text is. Elsewhere the browser's own list opens.
+ */
+@layer base {
+  @supports (appearance: base-select) {
+    /*
+     * Where colors are forced, the browser draws the choice and its list: it
+     * takes away the ground the arrow is drawn as, and marks the entry the
+     * keyboard is on in its own way.
+     */
+    @media not (forced-colors: active) {
+      select,
+      ::picker(select) {
+        appearance: base-select;
+      }
+
+      /*
+       * The arrow at the field's end is drawn as the field's ground, from two
+       * strokes in the color of its text, and the choice is cut off where the
+       * arrow's room begins. An arrow that was a part inside the field would
+       * be cut off with a choice too long for it, or be written over.
+       */
+      select {
+        --arrow-stroke: 1.25px;
+        --arrow-half: 0.4375rem;
+
+        display: inline-block;
+        align-content: center;
+        overflow: clip;
+        overflow-clip-margin: content-box;
+        padding-inline: 0 1.75rem;
+        background-image:
+          linear-gradient(
+            to top right,
+            transparent calc(50% - var(--arrow-stroke)),
+            currentcolor calc(50% - var(--arrow-stroke) + 0.5px)
+              calc(50% + var(--arrow-stroke) - 0.5px),
+            transparent calc(50% + var(--arrow-stroke))
+          ),
+          linear-gradient(
+            to top left,
+            transparent calc(50% - var(--arrow-stroke)),
+            currentcolor calc(50% - var(--arrow-stroke) + 0.5px)
+              calc(50% + var(--arrow-stroke) - 0.5px),
+            transparent calc(50% + var(--arrow-stroke))
+          );
+        background-position:
+          right calc(0.25rem + var(--arrow-half)) center,
+          right 0.25rem center;
+        background-size: var(--arrow-half) var(--arrow-half);
+        background-repeat: no-repeat;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+
+      select:disabled {
+        cursor: default;
+      }
+
+      /* The browser's own arrow, a part inside the field, is left out. */
+      /* biome-ignore lint/nursery/useBaseline: The condition above holds only in a browser that has this part. */
+      select::picker-icon {
+        display: none;
+      }
+
+      /*
+       * The list's upper edge is the rule of the field it hangs from. It is
+       * moved onto the rule rather than given a margin, which would count as
+       * not fitting under the field and send the list above it. The list
+       * opens downward wherever it fits, not to the side with more room.
+       */
+      ::picker(select) {
+        position-try-order: normal;
+        max-inline-size: min(28rem, calc(100vw - 1rem));
+        margin: 0;
+        translate: 0 calc(-1 * var(--rule-thin));
+        padding: 0;
+        border: var(--rule-thin) solid var(--input);
+        border-radius: 0;
+        background-color: var(--background);
+        color: var(--foreground);
+        box-shadow: none;
+      }
+
+      /* A long entry runs on to a second line instead of off the page. */
+      option {
+        min-block-size: 2.75rem;
+        padding: 0.5rem 0.75rem;
+        gap: 1rem;
+        white-space: normal;
+      }
+
+      option:checked {
+        font-weight: 650;
+      }
+
+      option:hover,
+      option:focus-visible {
+        outline: none;
+        background-color: var(--foreground);
+        color: var(--background);
+      }
+
+      /* The chosen entry is marked at its end, where the eye leaves the line. */
+      /* biome-ignore lint/nursery/useBaseline: The condition above holds only in a browser that draws this mark. */
+      option::checkmark {
+        content: "";
+        order: 1;
+        inline-size: 0.875rem;
+        block-size: 0.75rem;
+        margin-inline-start: auto;
+        background-color: currentcolor;
+        mask:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 12' fill='none'%3E%3Cpath d='m1.5 6.5 3.5 3.5 7.5-8.5' stroke='black' stroke-width='2.4'/%3E%3C/svg%3E")
+          center / contain no-repeat;
+      }
+    }
+  }
+}
+
+/*
  * Route changes cross-fade through the View Transitions API (enabled on the
  * router). The header keeps its own group so it stays put while the page
  * content fades. Reduced motion disables the captured animations outright;

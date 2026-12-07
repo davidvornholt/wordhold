@@ -182,7 +182,14 @@ export const CardPractice = ({ repeated, ...input }: CardPracticeProps) => {
   });
   const { submission } = card;
   const { result, busy } = submission;
-  const waiting = useLingering(busy);
+  // A definition is mostly read by a model, which takes seconds, so the
+  // wait for its verdict is shown from the key on, also the few times the
+  // verdict is there at once: for the book's own wording, and for an answer
+  // judged before. Every other wait is shown once it has lasted.
+  const waiting = useLingering(
+    busy,
+    kind === 'terms' && result === null && !card.skipping,
+  );
 
   return (
     <form aria-busy={busy} onSubmit={card.onSubmit} ref={formRef}>
