@@ -45,7 +45,9 @@ export const fixtureBackControl = (
   destination: FixtureState,
 ) => (
   <button
+    aria-keyshortcuts="Escape"
     className="inline-flex min-h-11 w-fit items-center gap-2.5 font-[650] focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-offset-3"
+    data-back-link=""
     onClick={() => navigateToFixture(destination)}
     type="button"
   >

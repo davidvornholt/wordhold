@@ -6,8 +6,8 @@ import { actionClass } from '../ui/action-styles';
 import { AppShell } from '../ui/app-shell';
 import { Button } from '../ui/button';
 import { EnterGlyph } from '../ui/enter-glyph';
-import { listenForEnterKey } from '../ui/enter-key';
 import { FallenWord } from '../ui/fallen-word';
+import { listenForScreenKeys } from '../ui/screen-keys';
 import { wordmarkLinkClass } from '../ui/shell-styles';
 import { Wordmark } from '../ui/wordmark';
 import { isMissingRecordError } from './missing-record';
@@ -44,8 +44,9 @@ const RecoveryPage = ({ scene, children }: RecoveryPageProps) => (
 // before the router is ready, so they use plain anchors instead of typed
 // router links.
 const Bare = ({ children }: { readonly children: ReactNode }) => {
-  // The root layout listens for Enter; where it is replaced, this does.
-  useEffect(listenForEnterKey, []);
+  // The root layout listens for Enter and Escape; where it is replaced,
+  // this does.
+  useEffect(listenForScreenKeys, []);
   return (
     <AppShell
       home={

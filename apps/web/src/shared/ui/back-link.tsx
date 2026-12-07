@@ -6,9 +6,15 @@ const backAnchorClass =
 
 // The one way back. Every screen's upper-left return control renders through
 // this component so label prefix, size, and focus treatment never drift.
+// Escape takes it from anywhere on the screen (see screen-keys.ts).
 export const BackLink = createLink(
   ({ children, ...props }: Omit<ComponentPropsWithRef<'a'>, 'className'>) => (
-    <a {...props} className={backAnchorClass}>
+    <a
+      {...props}
+      aria-keyshortcuts="Escape"
+      className={backAnchorClass}
+      data-back-link=""
+    >
       <svg
         aria-hidden="true"
         className="shrink-0"
