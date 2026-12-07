@@ -152,7 +152,25 @@ test('the list of periods is part of the page', async ({ page }) => {
     (field?.x ?? 0) + (field?.width ?? 0),
   );
 
+  // The open list is read as well as the page behind it.
+  assertNoAccessibilityViolations(await scanWcag22AaViolations(page));
+  if (await chosen.isHidden()) {
+    await period.click();
+  }
+
   await page.getByRole('option', { name: 'Letzte 7 Tage' }).click();
   await expect(period).toHaveValue('7');
   await expect(period).toBeFocused();
+});
+
+// Forced colors take away the ground the field's arrow is drawn as, and
+// the page's mark for the entry the keyboard is on.
+test('where colors are forced the browser draws the list of periods', async ({
+  page,
+}) => {
+  await page.goto('/?state=people');
+  const period = page.getByLabel('Zeitraum');
+  await expect(period).toHaveCSS('appearance', 'base-select');
+  await page.emulateMedia({ forcedColors: 'active' });
+  await expect(period).toHaveCSS('appearance', 'auto');
 });
