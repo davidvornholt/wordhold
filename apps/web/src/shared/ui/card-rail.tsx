@@ -35,18 +35,23 @@ export const CardRail = ({
   description,
 }: CardRailProps) => (
   <div className="absolute end-(--page-margin) bottom-full flex min-h-11 items-center gap-x-4 max-sm:flex-col max-sm:items-end max-sm:justify-center max-sm:gap-y-1.5">
-    <p className="sr-only">
+    {/* Forced colors paint every background in the page's color, which
+        leaves nothing of the bar, so the words are shown in its place. */}
+    <p className="sr-only forced-colors:not-sr-only forced-colors:whitespace-nowrap">
       {label === null ? description : `${label}: ${description}`}
     </p>
     {label === null ? null : (
       <p
         aria-hidden="true"
-        className="whitespace-nowrap font-[650] max-sm:text-sm max-sm:leading-none"
+        className="whitespace-nowrap font-[650] max-sm:text-sm max-sm:leading-none forced-colors:hidden"
       >
         {label}
       </p>
     )}
-    <span aria-hidden="true" className="flex h-(--rule-shelf) w-24 sm:w-44">
+    <span
+      aria-hidden="true"
+      className="flex h-(--rule-shelf) w-24 sm:w-44 forced-colors:hidden"
+    >
       <span
         className={`${stretch} bg-foreground`}
         data-stretch="done"

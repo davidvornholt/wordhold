@@ -394,6 +394,13 @@
   inset-inline: 0;
   block-size: var(--rule-shelf);
   background-color: var(--foreground);
+
+  /* Forced colors paint a background in the page's color, so the rule is
+   * given the color of the text there. */
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
 }
 
 /*
