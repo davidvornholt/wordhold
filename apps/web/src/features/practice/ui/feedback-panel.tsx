@@ -132,9 +132,10 @@ type VerdictProps = Pick<
 
 // The verdict under the line: what the answer was worth and when the card
 // returns, then the missed attempt struck through and the word to listen
-// to. It is one row, as tall as the row kept free for it before the answer
-// was checked, so the key under it keeps its place. Whatever else there is
-// to say about a word stands with the key (WordNotes).
+// to. It takes the row kept free for it before the answer was checked, so
+// the key under it keeps its place as long as the verdict fits one line.
+// Whatever else there is to say about a word stands under the key
+// (WordNotes).
 const Verdict = ({
   answerLanguage,
   heading,
