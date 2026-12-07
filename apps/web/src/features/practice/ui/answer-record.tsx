@@ -2,6 +2,10 @@ import type { CourseKind, LanguageCode } from '@wordhold/db/schema/courses';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { normalizeAnswerForComparison } from '../../../shared/grading/normalize';
 import { fitsLine, standsOnOneLine } from '../../../shared/letters/line-size';
+import {
+  lettersLoaded,
+  whenLettersReady,
+} from '../../../shared/letters/metrics';
 import { StandingWord } from '../../../shared/letters/standing-word';
 import { TypedWord } from '../../../shared/letters/typed-line';
 import {
@@ -52,12 +56,24 @@ const StandingAnswer = ({
   const lineRef = useRef<HTMLDivElement>(null);
   const [tooWide, setTooWide] = useState(false);
   // Before the browser paints the line, so a text that is too wide for it
-  // is never seen cut off. A judged answer does not change.
+  // is never seen cut off. The letters are measured in the typeface, which
+  // has loaded for what was just typed. A judged answer does not change.
   useLayoutEffect(() => {
-    const line = lineRef.current?.querySelector<HTMLElement>('.word-line');
-    if (line && !fitsLine(line, submittedAnswer, 'typed')) {
-      setTooWide(true);
+    let live = true;
+    const measure = () => {
+      const line = lineRef.current?.querySelector<HTMLElement>('.word-line');
+      if (live && line && !fitsLine(line, submittedAnswer, 'typed')) {
+        setTooWide(true);
+      }
+    };
+    if (lettersLoaded(submittedAnswer)) {
+      measure();
+    } else {
+      whenLettersReady(submittedAnswer, measure);
     }
+    return () => {
+      live = false;
+    };
   }, [submittedAnswer]);
   if (tooWide) {
     return (
