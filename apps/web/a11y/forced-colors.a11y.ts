@@ -65,6 +65,8 @@ test('a summary says how the round went in numbers where its bar cannot be drawn
       .getByRole('term')
       .filter({ hasText: label })
       .locator('xpath=following-sibling::dd');
+  await expect(page.getByText('Auf Anhieb richtig')).toBeVisible();
+  await expect(page.getByText('Nach Fehlern richtig')).toBeVisible();
   await expect(count('Auf Anhieb richtig')).toBeVisible();
   await expect(count('Auf Anhieb richtig')).toHaveText('1');
   await expect(count('Nach Fehlern richtig')).toBeVisible();

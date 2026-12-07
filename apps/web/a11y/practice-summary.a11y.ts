@@ -142,7 +142,9 @@ test('the summary draws how the round went as a bar', async ({ page }) => {
       .locator('[data-figure-mark]'),
   ).toBeVisible();
   const [solid, broken] = await paint(page, '[data-stretch]');
-  expect(solid).not.toEqual(broken);
+  // The first stretch is filled, the second is a pattern of strokes.
+  expect(solid).toContain('none');
+  expect(broken).toContain('repeating-linear-gradient');
   expect(await paint(page, '[data-figure-mark]')).toEqual([solid, broken]);
   assertNoAccessibilityViolations(await scanWcag22AaViolations(page));
 });
