@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 import type { ResolvedSubmitResult } from '../schemas/practice-models';
-import { practisedHold, recordPractised } from './practised-words';
+import {
+  practisedHold,
+  recordPractised,
+  settledWords,
+} from './practised-words';
 
 const now = new Date('2026-12-05T10:00:00Z');
 const inTenDays = new Date('2026-12-15T10:00:00Z');
@@ -97,5 +101,20 @@ describe('practised words', () => {
     expect(missed === undefined ? null : practisedHold(missed, now)).toBe(
       'shaky',
     );
+  });
+
+  it('leaves out a word that is still to be asked', () => {
+    const words = recordPractised(
+      recordPractised([], answer(memory, graded(false, inTenMinutes))),
+      answer(holiday, graded(true, inTenDays)),
+    );
+    // The missed word comes once more, so its answer may not be seen.
+    expect(settledWords(words, [memory]).map((word) => word.text)).toEqual([
+      'holiday',
+    ]);
+    expect(settledWords(words, []).map((word) => word.text)).toEqual([
+      'memory',
+      'holiday',
+    ]);
   });
 });

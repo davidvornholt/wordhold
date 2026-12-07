@@ -27,6 +27,7 @@ import {
   type PractisedWord,
   practisedHold,
   recordPractised,
+  settledWords,
 } from '../services/practised-words';
 import {
   advanceQueue,
@@ -145,7 +146,11 @@ export const SessionRunner = ({
         <WordShelf
           label="Geübt"
           listRef={shelfRef}
-          words={practised.map((word) => ({
+          words={settledWords(practised, [
+            ...queue.pending,
+            ...queue.repeatCards,
+            ...queue.remaining,
+          ]).map((word) => ({
             id: word.entryId,
             text: word.text,
             language: word.language,

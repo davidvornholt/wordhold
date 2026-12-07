@@ -111,3 +111,38 @@ test('the practised words stand under their label from the left edge', async ({
   expect(word?.x).toBe(prompt?.x);
   expect(word?.y).toBeGreaterThan((label?.y ?? 0) + (label?.height ?? 0) - 1);
 });
+
+test('a word that is asked once more stays off the shelf until then', async ({
+  page,
+}) => {
+  await page.goto('/?state=practice-session');
+  const answer = page.getByLabel('Deine Antwort');
+  const practised = page
+    .getByRole('list', { name: 'Geübt' })
+    .getByRole('listitem');
+
+  await missCard(page, 'memory');
+  await page.getByRole('button', { name: 'Weiter' }).click();
+  await expect(answer).toBeFocused();
+  // The missed word comes back in the after-round, so the shelf may not
+  // show its answer meanwhile.
+  await expect(practised).toHaveCount(0);
+
+  await answer.fill('holiday');
+  await answer.press('Enter');
+  await page.getByRole('button', { name: 'Weiter' }).click();
+  await expect(page.getByText('Nachrunde', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2 })).toContainText(
+    'Erinnerung',
+  );
+  await expect(practised).toHaveCount(1);
+  await expect(practised).toContainText('holiday');
+  await expect(page.locator('main')).not.toContainText('memory');
+
+  // Once it is answered, the summary names both words.
+  await answer.fill('memory');
+  await answer.press('Enter');
+  await page.getByRole('button', { name: 'Weiter' }).click();
+  await expect(page.getByText('memory').first()).toBeAttached();
+  await expect(page.getByText('holiday').first()).toBeAttached();
+});

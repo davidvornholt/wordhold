@@ -59,6 +59,18 @@ export const recordPractised = (
     : words.map((other) => (other === before ? word : other));
 };
 
+// The practised words that are done with for this sitting, which may stand
+// where the learner sees them while answering. A word that is still to be
+// asked, in the after-round or in its other direction, is left out: it
+// would give its answer away.
+export const settledWords = (
+  words: ReadonlyArray<PractisedWord>,
+  upcoming: ReadonlyArray<Pick<PracticeItem, 'entryId'>>,
+): ReadonlyArray<PractisedWord> => {
+  const asked = new Set(upcoming.map((card) => card.entryId));
+  return words.filter((word) => !asked.has(word.entryId));
+};
+
 // How firmly a practised word stands: a word missed in this sitting does
 // not hold yet, whatever its next date.
 export const practisedHold = (word: PractisedWord, now: Date): Hold =>
