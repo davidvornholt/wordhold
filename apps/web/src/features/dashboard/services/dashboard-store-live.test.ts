@@ -238,7 +238,9 @@ describe('DashboardStore fragile-entry contract', () => {
               (${card.id}, now(), ${ratings.again}, 'scheduled', 'immer noch falsch')
           `;
 
-          expect(yield* store.fragileEntries(fixtureOwnerId)).toContainEqual(
+          expect(
+            yield* store.fragileEntries(fixtureOwnerId, fixtureNow),
+          ).toContainEqual(
             expect.objectContaining({
               entryId: dueEntryId,
               courseKind: 'language',
@@ -252,7 +254,7 @@ describe('DashboardStore fragile-entry contract', () => {
             where id = ${fixtureCourseId}
           `;
           expect(
-            yield* store.fragileEntries(fixtureOwnerId),
+            yield* store.fragileEntries(fixtureOwnerId, fixtureNow),
           ).not.toContainEqual(
             expect.objectContaining({ entryId: dueEntryId }),
           );
@@ -262,8 +264,27 @@ describe('DashboardStore fragile-entry contract', () => {
             set directions = '{to_target,to_native}'::answer_direction[]
             where id = ${fixtureCourseId}
           `;
-          expect(yield* store.fragileEntries(fixtureOwnerId)).toContainEqual(
-            expect.objectContaining({ entryId: dueEntryId, failures: 2 }),
+          expect(
+            yield* store.fragileEntries(fixtureOwnerId, fixtureNow),
+          ).toContainEqual(
+            expect.objectContaining({
+              entryId: dueEntryId,
+              failures: 2,
+              nativeAskedNext: false,
+              targetAskedNext: true,
+            }),
+          );
+          expect(
+            yield* store.fragileEntries(
+              fixtureOwnerId,
+              new Date('2026-08-21T12:00:00.000Z'),
+            ),
+          ).toContainEqual(
+            expect.objectContaining({
+              entryId: dueEntryId,
+              nativeAskedNext: true,
+              targetAskedNext: true,
+            }),
           );
         }).pipe(
           Effect.provide(
@@ -323,8 +344,12 @@ describe('DashboardStore owner contract', () => {
           expect(
             courseIds(yield* store.courseCounts(otherOwnerId, fixtureNow)),
           ).toEqual([otherCourseId]);
-          expect(yield* store.fragileEntries(fixtureOwnerId)).toHaveLength(1);
-          expect(yield* store.fragileEntries(otherOwnerId)).toEqual([]);
+          expect(
+            yield* store.fragileEntries(fixtureOwnerId, fixtureNow),
+          ).toHaveLength(1);
+          expect(yield* store.fragileEntries(otherOwnerId, fixtureNow)).toEqual(
+            [],
+          );
           expect(
             yield* store.activityBetween(fixtureOwnerId, start, end),
           ).toEqual({ answers: 2, cards: 1 });

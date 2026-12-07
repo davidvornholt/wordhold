@@ -1,5 +1,8 @@
 import { Database } from '@wordhold/db/client';
-import type { AnswerDirection } from '@wordhold/db/schema/directions';
+import type {
+  AnswerDirection,
+  TranslationDirection,
+} from '@wordhold/db/schema/directions';
 import { Context, Effect, Layer } from 'effect';
 import { earliestDate } from '../../../shared/dates/learning-date';
 import { ratings } from '../../../shared/grading/rating';
@@ -52,6 +55,7 @@ export class DashboardStore extends Context.Service<
     ) => Effect.Effect<ReadonlyArray<CourseStats>, DashboardDatabaseError>;
     readonly fragileEntries: (
       ownerId: string,
+      now: Date,
     ) => Effect.Effect<ReadonlyArray<FragileEntry>, DashboardDatabaseError>;
     readonly activityBetween: (
       ownerId: string,
@@ -189,12 +193,24 @@ export class DashboardStore extends Context.Service<
           }),
           Effect.mapError(databaseError),
         );
-      const fragileEntries = (ownerId: string) =>
+      const askedNext = (direction: TranslationDirection, now: Date) => sql`
+        exists (
+          select 1 from cards asked
+          where asked.entry_id = e.id
+            and asked.direction = ${direction}
+            and asked.direction = any(co.directions)
+            and asked.introduced_at is not null
+            and (asked.state = 'new' or asked.due_at <= ${now})
+        )
+      `;
+      const fragileEntries = (ownerId: string, now: Date) =>
         sql<FragileEntry>`
           select e.id as "entryId", e.course_id as "courseId",
             co.kind as "courseKind", e.target_text as "targetText",
             e.native_text as "nativeText", co.name as "courseName",
-            count(*)::int as failures
+            count(*)::int as failures,
+            ${askedNext('to_native', now)} as "nativeAskedNext",
+            ${askedNext('to_target', now)} as "targetAskedNext"
           from reviews r
           join cards c on c.id = r.card_id
           join entries e on e.id = c.entry_id
@@ -203,7 +219,7 @@ export class DashboardStore extends Context.Service<
             and r.rating = ${ratings.again}
             and c.direction = any(${practisedDirections(sql)})
             and r.reviewed_at >= now() - make_interval(days => ${fragileWindowDays})
-          group by e.id, e.target_text, e.native_text, co.name, co.kind
+          group by e.id, co.id
           having count(*) >= ${fragileMinFailures}
           order by failures desc limit ${fragileLimit}
         `.pipe(Effect.mapError(databaseError));
