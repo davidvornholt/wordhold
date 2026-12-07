@@ -57,13 +57,10 @@ const Letters = ({
   const bodyRef = useRef<WordBody | undefined>(undefined);
   const [built, setBuilt] = useState(false);
 
-  const stand = useEffectEvent((element: HTMLElement): WordBody => {
-    // Asked before the letters are built, while the text that keeps their
-    // room says where the word is.
-    const drop =
-      typeof entrance === 'function'
-        ? entrance(element.parentElement ?? element)
-        : entrance;
+  const entranceOf = useEffectEvent((outer: HTMLElement) =>
+    typeof entrance === 'function' ? entrance(outer) : entrance,
+  );
+  const stand = useEffectEvent((element: HTMLElement, drop?: DropIn) => {
     const word = createWord(element, text, hold, { compact });
     if (hollow) {
       hollowLetters(word, () => true);
@@ -88,11 +85,15 @@ const Letters = ({
     }
     let live = true;
     let undoPush: (() => void) | undefined;
+    // Asked as the word comes onto the page, where the text that keeps the
+    // letters' room says where it is. The letters may be built much later,
+    // once the typeface has loaded, when the page may have been scrolled.
+    const drop = entranceOf(outer);
     whenLettersReady(text, () => {
       if (!live) {
         return;
       }
-      const word = stand(element);
+      const word = stand(element, drop);
       bodyRef.current = word;
       undoPush = makePushable(outer, ({ clientX, speed }) =>
         pushWordAt(word, clientX, speed),
