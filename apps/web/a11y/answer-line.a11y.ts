@@ -79,6 +79,50 @@ test('the cursor of the answer line stands on its rule', async ({ page }) => {
   await expect(cursor).toBeVisible();
 });
 
+type TypedStep = {
+  // Where the cursor stands and how long the drawn text is, in em.
+  readonly cursor: number;
+  readonly text: number;
+  readonly place: string | undefined;
+};
+
+test('the cursor moves in the same step as the typed letter', async ({
+  page,
+}) => {
+  await page.goto('/?state=practice-session');
+  const answer = page.getByLabel('Deine Antwort');
+  await expect(answer).toBeFocused();
+  // The cursor is read at the end of the step that types each letter, so
+  // before any frame can be drawn with the letter and the old cursor.
+  await page.evaluate(() => {
+    const steps: Array<TypedStep> = [];
+    document.addEventListener('input', () => {
+      const cursor = document.querySelector<HTMLElement>('.typed-caret');
+      const drawn = document.querySelector<HTMLElement>('.typed-text');
+      if (!(cursor && drawn)) {
+        return;
+      }
+      steps.push({
+        cursor: Number.parseFloat(cursor.style.getPropertyValue('--caret-at')),
+        text:
+          drawn.getBoundingClientRect().width /
+          Number.parseFloat(getComputedStyle(drawn).fontSize),
+        place: cursor.dataset.place,
+      });
+    });
+    Object.defineProperty(globalThis, '__typedSteps', { get: () => steps });
+  });
+  await answer.pressSequentially('memory');
+  const steps = await page.evaluate(
+    () => Reflect.get(globalThis, '__typedSteps') as Array<TypedStep>,
+  );
+  expect(steps).toHaveLength(6);
+  for (const step of steps) {
+    expect(step.place).toBe('trails');
+    expect(Math.abs(step.cursor - step.text)).toBeLessThan(0.01);
+  }
+});
+
 for (const height of [600, 700, 800]) {
   test(`straight letters touch their rule in a window ${height}px tall`, async ({
     page,

@@ -1,5 +1,6 @@
 import type { RefObject } from 'react';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { Fall } from './fall';
 import { whenLettersReady } from './metrics';
 import { keptLetters, revealMissed, standMissed } from './reveal';
@@ -51,7 +52,9 @@ const Letters = ({ typed, right, lang, fall, playedRef }: LettersProps) => {
     whenLettersReady(`${typed}${right}`, () => {
       if (live) {
         word = reveal(element);
-        setBuilt(true);
+        // In the same step as the letters, so no frame shows them beside
+        // the text that kept their room.
+        flushSync(() => setBuilt(true));
       }
     });
     return () => {

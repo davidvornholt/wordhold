@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { Hold } from './hold';
 import { whenLettersReady } from './metrics';
 import { makePushable } from './pointer';
@@ -86,7 +87,9 @@ const Letters = ({
       undoPush = makePushable(outer, ({ clientX, speed }) =>
         pushWordAt(word, clientX, speed),
       );
-      setBuilt(true);
+      // In the same step as the letters, so no frame shows them beside the
+      // text that kept their room.
+      flushSync(() => setBuilt(true));
     });
     return () => {
       live = false;

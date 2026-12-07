@@ -1,4 +1,5 @@
 import type { ReactNode, RefObject } from 'react';
+import { useCallback } from 'react';
 import { TypedLine } from '../letters/typed-line';
 import {
   answerFieldStates,
@@ -140,35 +141,45 @@ const LineField = ({
   missed: _missed,
   judged: _judged,
   ...field
-}: LineFieldProps) => (
-  <WordLine fits={[field.value, fits ?? '']} pending={pending}>
-    {stands === undefined ? null : (
-      <span
-        aria-hidden="true"
-        className={`word-line-stand ${field.value === '' ? '' : 'invisible'}`}
-      >
-        {stands}
-      </span>
-    )}
-    <TypedLine
-      disabled={field.disabled}
-      fieldRef={fieldRef}
-      text={field.value}
-    />
-    <input
-      {...field}
-      autoCapitalize="off"
-      autoComplete="off"
-      autoCorrect="off"
-      className="word-input bg-transparent placeholder:text-transparent focus-visible:outline-none disabled:opacity-100"
-      onChange={(event) => onChange(event.target.value)}
-      ref={(node) => {
-        fieldRef.current = node;
-      }}
-      spellCheck={false}
-    />
-  </WordLine>
-);
+}: LineFieldProps) => {
+  // The same function on every render. Given a new one, React takes the
+  // field out of the reference before it draws the typed letter and puts it
+  // back afterwards, and the line would place its cursor in between, without
+  // a field to ask (use-typed-caret.ts).
+  const attach = useCallback(
+    (node: HTMLInputElement | null) => {
+      fieldRef.current = node;
+    },
+    [fieldRef],
+  );
+  return (
+    <WordLine fits={[field.value, fits ?? '']} pending={pending}>
+      {stands === undefined ? null : (
+        <span
+          aria-hidden="true"
+          className={`word-line-stand ${field.value === '' ? '' : 'invisible'}`}
+        >
+          {stands}
+        </span>
+      )}
+      <TypedLine
+        disabled={field.disabled}
+        fieldRef={fieldRef}
+        text={field.value}
+      />
+      <input
+        {...field}
+        autoCapitalize="off"
+        autoComplete="off"
+        autoCorrect="off"
+        className="word-input bg-transparent placeholder:text-transparent focus-visible:outline-none disabled:opacity-100"
+        onChange={(event) => onChange(event.target.value)}
+        ref={attach}
+        spellCheck={false}
+      />
+    </WordLine>
+  );
+};
 
 // The one field a practice or learning card answers in. A word is typed on
 // a line of standing letters; a definition, a text or a sentence wraps, so
