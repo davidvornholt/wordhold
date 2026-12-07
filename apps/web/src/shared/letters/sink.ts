@@ -10,6 +10,9 @@ const SIDE_ROOM = 12;
 // of a letter that leans or carries an accent, and of a tail.
 const HEAD_ROOM = 0.5;
 const TAIL_ROOM = 0.4;
+// How far a round letter dips under the line it stands on, in em. That is
+// no tail, so it is not seen under the rule.
+const DIP = 0.03;
 // How far past its own height the word sinks, in em.
 const SUNK_PAST = 0.12;
 // The tails are gone within this share of the time the word takes.
@@ -79,11 +82,19 @@ export const sinkWord = (word: HTMLElement): void => {
     bounds.bottom,
     bounds.bottom + size * TAIL_ROOM,
   );
+  // Of the copy under the rule only the tails are seen, however far it has
+  // sunk: without this the feet of its letters would follow them into view.
+  // What cuts them off moves with the copy, and holds it, so that the copy
+  // keeps a cut of its own (a line that scrolls is cut off at its ends).
+  const tails = document.createElement('div');
+  tails.style.cssText = `position:absolute;inset:0;clip-path:inset(${size * DIP}px 0 0)`;
+  below.frame.append(tails);
+  tails.append(below.copy);
   const remove = () => {
     above.frame.remove();
     below.frame.remove();
   };
-  below.copy.animate(sinking, timing);
+  tails.animate(sinking, timing);
   below.frame.animate([{ opacity: 1 }, { opacity: 0 }], {
     duration: SINK_MILLISECONDS * TAILS_GONE,
     fill: 'forwards',

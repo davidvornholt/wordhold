@@ -154,7 +154,7 @@ for (const { typed: wrong, right, kept, later } of missed) {
     // which the engine has built the letters and not yet put them where
     // they were typed, which it does before that frame is drawn.
     for (const [number, frame] of frames.slice(1).entries()) {
-      // All of them are seen in every frame, each where it was typed.
+      // All of them are seen in every frame.
       expect(frame).toHaveLength(typed.length);
       for (const [index, left] of frame.entries()) {
         expect(Math.abs(left - (typed[index] ?? 0))).toBeLessThan(
