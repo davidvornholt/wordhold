@@ -93,8 +93,8 @@ export const fragileWord = {
   nativeText: 'Erinnerung',
   courseName: 'English A2',
   failures: 2,
-  nativeAskedNext: false,
-  targetAskedNext: false,
+  nativeAskedToday: false,
+  targetAskedToday: false,
 };
 
 export const fragileTerm = {
@@ -105,6 +105,6 @@ export const fragileTerm = {
   nativeText: 'Ein Stoff, der die Aktivierungsenergie einer Reaktion senkt.',
   courseName: 'Chemie',
   failures: 3,
-  nativeAskedNext: false,
-  targetAskedNext: false,
+  nativeAskedToday: false,
+  targetAskedToday: false,
 };

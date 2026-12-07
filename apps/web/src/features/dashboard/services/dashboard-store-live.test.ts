@@ -8,9 +8,11 @@ import { Effect, Layer } from 'effect';
 import { ratings } from '../../../shared/grading/rating';
 import {
   dueEntryId,
+  fixtureBookId,
   fixtureCourseId,
   fixtureNow,
   fixtureOwnerId,
+  fixtureUnitId,
   seedIntroducedCardFixture,
 } from '../../../shared/testing/introduced-card-fixture';
 import { seedOwner } from '../../../shared/testing/owner-fixture';
@@ -267,24 +269,7 @@ describe('DashboardStore fragile-entry contract', () => {
           expect(
             yield* store.fragileEntries(fixtureOwnerId, fixtureNow),
           ).toContainEqual(
-            expect.objectContaining({
-              entryId: dueEntryId,
-              failures: 2,
-              nativeAskedNext: false,
-              targetAskedNext: true,
-            }),
-          );
-          expect(
-            yield* store.fragileEntries(
-              fixtureOwnerId,
-              new Date('2026-08-21T12:00:00.000Z'),
-            ),
-          ).toContainEqual(
-            expect.objectContaining({
-              entryId: dueEntryId,
-              nativeAskedNext: true,
-              targetAskedNext: true,
-            }),
+            expect.objectContaining({ entryId: dueEntryId, failures: 2 }),
           );
         }).pipe(
           Effect.provide(
@@ -292,6 +277,150 @@ describe('DashboardStore fragile-entry contract', () => {
           ),
           Effect.provide(databaseLayer),
         );
+      }),
+    );
+  });
+});
+
+describe('DashboardStore fragile-entry sides', () => {
+  const dayEnd = new Date('2026-08-21T12:00:00.000Z');
+  const later = new Date('2026-08-21T12:00:01.000Z');
+
+  // Two misses on the entry's card that asks for the foreign side, whose
+  // card that asks for the German side is due exactly at dayEnd.
+  const seedMissed = Effect.gen(function* () {
+    yield* seedIntroducedCardFixture;
+    const sql = yield* Database;
+    yield* sql`
+      insert into reviews (card_id, reviewed_at, rating, mode, answer_text)
+      select c.id, now(), ${ratings.again}, 'scheduled', 'falsch'
+      from cards c, generate_series(1, 2)
+      where c.entry_id = ${dueEntryId} and c.direction = 'to_target'
+    `;
+    yield* sql`
+      update courses
+      set directions = '{to_target,to_native}'::answer_direction[]
+      where id = ${fixtureCourseId}
+    `;
+  });
+
+  const sidesAt = (end: Date) =>
+    Effect.gen(function* () {
+      const store = yield* DashboardStore;
+      const entry = (yield* store.fragileEntries(fixtureOwnerId, end)).find(
+        (fragile) => fragile.entryId === dueEntryId,
+      );
+      return entry === undefined
+        ? undefined
+        : {
+            native: entry.nativeAskedToday,
+            target: entry.targetAskedToday,
+          };
+    });
+
+  const run = <A, E>(effect: Effect.Effect<A, E, Database | DashboardStore>) =>
+    Effect.runPromise(
+      withMigratedTestDatabase((database) => {
+        const databaseLayer = testDatabaseLayer(database.url);
+        return effect.pipe(
+          Effect.provide(
+            DashboardStore.live.pipe(Layer.provide(databaseLayer)),
+          ),
+          Effect.provide(databaseLayer),
+        );
+      }),
+    );
+
+  it('counts a card due before the end of the day, a first review, and only enabled directions', async () => {
+    await run(
+      Effect.gen(function* () {
+        yield* seedMissed;
+        const sql = yield* Database;
+        expect(yield* sidesAt(dayEnd)).toEqual({ native: false, target: true });
+        expect(yield* sidesAt(later)).toBeUndefined();
+
+        // The card that asks for the foreign side waits until tomorrow, and
+        // the other one for its first review.
+        yield* sql`
+          update cards set due_at = ${later}
+          where entry_id = ${dueEntryId} and direction = 'to_target'
+        `;
+        yield* sql`
+          update cards set state = 'new', due_at = null
+          where entry_id = ${dueEntryId} and direction = 'to_native'
+        `;
+        expect(yield* sidesAt(dayEnd)).toEqual({ native: true, target: false });
+
+        yield* sql`
+          update cards set introduced_at = null
+          where entry_id = ${dueEntryId} and direction = 'to_native'
+        `;
+        expect(yield* sidesAt(dayEnd)).toEqual({
+          native: false,
+          target: false,
+        });
+
+        yield* sql`
+          update cards set introduced_at = ${fixtureNow}
+          where entry_id = ${dueEntryId} and direction = 'to_native'
+        `;
+        yield* sql`
+          update courses set directions = '{to_target}'::answer_direction[]
+          where id = ${fixtureCourseId}
+        `;
+        expect(yield* sidesAt(dayEnd)).toEqual({
+          native: false,
+          target: false,
+        });
+      }),
+    );
+  });
+
+  it('leaves out a word asked both ways today before the limit', async () => {
+    await run(
+      Effect.gen(function* () {
+        yield* seedMissed;
+        const sql = yield* Database;
+        expect(yield* sidesAt(later)).toBeUndefined();
+
+        // More words with more misses than the limit, none of them asked
+        // today, push the entry out.
+        yield* sql`
+          with added as (
+            insert into entries (course_id, book_id, unit_id, target_text, native_text)
+            select ${fixtureCourseId}, ${fixtureBookId}, ${fixtureUnitId},
+              'mot ' || n, 'Wort ' || n
+            from generate_series(1, 8) as n
+            returning id
+          ), carded as (
+            insert into cards (entry_id, direction, introduced_at, state, due_at)
+            select id, 'to_target', ${fixtureNow}, 'review', ${later}
+            from added
+            returning id
+          )
+          insert into reviews (card_id, reviewed_at, rating, mode, answer_text)
+          select carded.id, now(), ${ratings.again}, 'scheduled', 'falsch'
+          from carded, generate_series(1, 3)
+        `;
+        expect(yield* sidesAt(dayEnd)).toBeUndefined();
+
+        // Asked both ways today, those words give their places back.
+        yield* sql`
+          insert into cards (entry_id, direction, introduced_at, state, due_at)
+          select e.id, 'to_native', ${fixtureNow}, 'new', null
+          from entries e
+          where e.target_text like 'mot %'
+        `;
+        yield* sql`
+          update cards set due_at = ${fixtureNow}
+          where entry_id in (
+            select id from entries where target_text like 'mot %'
+          )
+        `;
+        expect(yield* sidesAt(dayEnd)).toEqual({
+          native: false,
+          target: true,
+        });
       }),
     );
   });

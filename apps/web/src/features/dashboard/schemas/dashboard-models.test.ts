@@ -74,8 +74,8 @@ const fragile = (
   targetText: entryId,
   nativeText: entryId,
   failures: 2,
-  nativeAskedNext: false,
-  targetAskedNext: false,
+  nativeAskedToday: false,
+  targetAskedToday: false,
 });
 
 const spanish = {
@@ -128,8 +128,8 @@ describe('fragileCandidates', () => {
     targetText: 'recuerdo',
     nativeText: 'Erinnerung',
     failures: 2,
-    nativeAskedNext: false,
-    targetAskedNext: false,
+    nativeAskedToday: false,
+    targetAskedToday: false,
   };
   const term: FragileEntry = {
     ...chemistry,
@@ -137,8 +137,8 @@ describe('fragileCandidates', () => {
     targetText: 'Katalysator',
     nativeText: 'Ein Stoff, der eine Reaktion beschleunigt.',
     failures: 3,
-    nativeAskedNext: true,
-    targetAskedNext: false,
+    nativeAskedToday: true,
+    targetAskedToday: false,
   };
   const courses = [
     {
@@ -177,32 +177,32 @@ describe('fragileCandidates', () => {
     ]);
   });
 
-  it('shows the side that the card in the next round asks with', () => {
+  it('shows the side that the card asked today asks with', () => {
     const both = asked('to_target', 'to_native');
     expect(
-      fragileCandidates([{ ...word, nativeAskedNext: true }], both, courses),
+      fragileCandidates([{ ...word, nativeAskedToday: true }], both, courses),
     ).toEqual([
       {
-        entry: { ...word, nativeAskedNext: true },
+        entry: { ...word, nativeAskedToday: true },
         text: 'recuerdo',
         language: 'es',
       },
     ]);
     expect(
-      fragileCandidates([{ ...word, targetAskedNext: true }], both, courses),
+      fragileCandidates([{ ...word, targetAskedToday: true }], both, courses),
     ).toEqual([
       {
-        entry: { ...word, targetAskedNext: true },
+        entry: { ...word, targetAskedToday: true },
         text: 'Erinnerung',
         language: undefined,
       },
     ]);
   });
 
-  it('leaves out a word whose cards in both directions are in the next round', () => {
+  it('leaves out a word whose cards in both directions may be asked today', () => {
     expect(
       fragileCandidates(
-        [{ ...word, nativeAskedNext: true, targetAskedNext: true }],
+        [{ ...word, nativeAskedToday: true, targetAskedToday: true }],
         asked('to_target', 'to_native'),
         courses,
       ),

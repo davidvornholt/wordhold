@@ -34,11 +34,9 @@ export type FragileEntry = {
   readonly courseName: string;
   readonly failures: number;
   // Whether the card that asks for the German side, or the one that asks
-  // for the foreign side, is in the next round: introduced and either due
-  // or still waiting for its first review. Only the course's enabled
-  // translation directions count.
-  readonly nativeAskedNext: boolean;
-  readonly targetAskedNext: boolean;
+  // for the foreign side, may be asked today (DashboardStore).
+  readonly nativeAskedToday: boolean;
+  readonly targetAskedToday: boolean;
 };
 
 export type PracticeDay = {
@@ -139,13 +137,12 @@ export const fragileActionLabel = (
 };
 
 // What stands on the overview for a fragile entry: one side only, and
-// never the answer of a card in the next round. It is the German side of a
-// word whose course asks for the foreign word, and the foreign side of a word
-// only asked for in German, unless that side is the answer of a card in the
-// next round. Then the other side stands, and when both cards are in the next
-// round the word is left out, because today's round practises it anyway. A
-// term or a text shows its term or title, whose definition or wording is
-// what is asked.
+// never the answer of a card that may be asked today. It is the German side
+// of a word whose course asks for the foreign word, and the foreign side of
+// a word only asked for in German, unless that side is the answer of a card
+// asked today. Then the other side stands, and when both sides are answers
+// the word is left out. A term or a text shows its term or title, whose
+// definition or wording is what is asked.
 export type FragileCandidate = {
   readonly entry: FragileEntry;
   readonly text: string;
@@ -170,7 +167,7 @@ export const fragileCandidates = (
       directions.some((stats) => stats.direction === 'to_target');
     const native = {
       candidate: { entry, text: entry.nativeText, language: undefined },
-      isAnswerNext: entry.nativeAskedNext,
+      isAnswerToday: entry.nativeAskedToday,
     };
     const target = {
       candidate: {
@@ -179,10 +176,10 @@ export const fragileCandidates = (
         language: courses.find((course) => course.id === entry.courseId)
           ?.targetLanguage,
       },
-      isAnswerNext: entry.targetAskedNext,
+      isAnswerToday: entry.targetAskedToday,
     };
     const shown = (asksForForeign ? [native, target] : [target, native]).find(
-      (side) => !side.isAnswerNext,
+      (side) => !side.isAnswerToday,
     );
     return shown === undefined ? [] : [shown.candidate];
   });
