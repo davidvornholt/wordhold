@@ -3,9 +3,22 @@ import { compareAnswer } from './compare';
 
 describe('comparing a typed answer with the right word', () => {
   it('keeps every letter of a right answer', () => {
-    const result = compareAnswer('Journey', 'journey');
+    const result = compareAnswer('journey', 'journey');
     expect(result.dropped).toEqual([]);
     expect(result.kept).toHaveLength(7);
+  });
+
+  it('drops a small letter where the word has a capital', () => {
+    // Grading keeps case, so "haus" is wrong, and the letters have to show
+    // which of them was.
+    expect(compareAnswer('haus', 'Haus')).toEqual({
+      kept: [
+        [1, 1],
+        [2, 2],
+        [3, 3],
+      ],
+      dropped: [0],
+    });
   });
 
   it('drops both letters of a swapped pair', () => {

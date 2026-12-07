@@ -173,8 +173,12 @@
       // The standing letters are a small physics model. Its numbers are
       // spring rates, angles and proportions of a letter, tuned by eye and
       // each used once beside the comment that says what it does, so a name
-      // would only repeat that comment.
-      "includes": ["apps/web/src/shared/letters/**"],
+      // would only repeat that comment. Comparing an answer with the right
+      // word is no part of that model.
+      "includes": [
+        "apps/web/src/shared/letters/**",
+        "!apps/web/src/shared/letters/compare.ts"
+      ],
       "linter": {
         "rules": {
           "style": { "noMagicNumbers": "off" }

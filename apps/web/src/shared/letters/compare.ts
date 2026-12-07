@@ -1,6 +1,7 @@
 // Which typed letters were right and stay, which were wrong and fall, and
 // which letters of the right word were missing. Positions count characters
-// of the two texts as they were given; letters are compared without case.
+// of the two texts as they were given. A capital letter is not its small
+// one: grading keeps case, so a small h where the book has a capital falls.
 
 export type Comparison = {
   // Pairs of a typed position and the position it holds in the right word.
@@ -13,6 +14,11 @@ const allDropped = (length: number): Comparison => ({
   kept: [],
   dropped: Array.from({ length }, (_unused, index) => index),
 });
+
+// How many letters of an equally long answer may be wrong for it to be
+// compared letter for letter: two, or a third of a longer answer.
+const FEW_WRONG = 2;
+const WRONG_SHARE = 3;
 
 // Equally long and wrong in only a few places: letter for letter, so a
 // swapped pair falls as two letters instead of shifting half the word.
@@ -32,7 +38,8 @@ const samePlaces = (
       dropped.push(index);
     }
   }
-  return dropped.length <= Math.max(2, Math.floor(typed.length / 3))
+  return dropped.length <=
+    Math.max(FEW_WRONG, Math.floor(typed.length / WRONG_SHARE))
     ? { kept, dropped }
     : undefined;
 };
@@ -64,8 +71,8 @@ export const compareAnswer = (
   typedText: string,
   rightText: string,
 ): Comparison => {
-  const typed = [...typedText.toLowerCase()];
-  const right = [...rightText.toLowerCase()];
+  const typed = [...typedText];
+  const right = [...rightText];
   const letterForLetter = samePlaces(typed, right);
   if (letterForLetter) {
     return letterForLetter;
