@@ -31,6 +31,11 @@ export default defineConfig({
     }),
     nitro({
       preset: 'bun',
+      // The server sends static files as they are on disk, and Caddy in front
+      // of it doesn't compress either. Brotli and gzip copies written at build
+      // time cut the JavaScript and CSS a first visit downloads to about a
+      // third.
+      compressPublicAssets: { brotli: true, gzip: true },
       plugins: ['./src/shared/runtime/exit-on-close.ts'],
     }),
     viteReact(),
