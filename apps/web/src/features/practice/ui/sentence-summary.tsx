@@ -1,71 +1,79 @@
 import type { ReactNode } from 'react';
 import { countNoun } from '../../../shared/format/count';
 import { Callout } from '../../../shared/ui/callout';
-import { CardRail } from '../../../shared/ui/card-rail';
+import { Figure } from '../../../shared/ui/figure';
 import { ManagedHeading } from '../../../shared/ui/managed-heading';
+import { RoundNotice } from '../../../shared/ui/round-notice';
+import { roundHeadingClass } from '../../../shared/ui/round-styles';
 import type { SentenceRoundCounts } from '../services/sentence-round';
-import { Figure } from './session-summary';
 
 type SentenceSummaryProps = {
   readonly counts: SentenceRoundCounts;
   // Why nothing was asked, shown when no sentence was.
   readonly emptyReason: string;
-  readonly backControl: ReactNode;
+  // The way back. Where no round can follow, it is the key of the page,
+  // which the flag says.
+  readonly renderBackControl: (key: boolean) => ReactNode;
   readonly continueControl: ReactNode;
 };
 
+// The end of a round of sentences, set like the end of a practice sitting:
+// what the round was, its figures beside it, and the key to the next round.
 export const SentenceSummary = ({
   counts,
   emptyReason,
-  backControl,
+  renderBackControl,
   continueControl,
 }: SentenceSummaryProps) => {
   if (counts.firstPass.length === 0) {
     return (
-      <section className="flex animate-rise flex-col gap-6">
-        <ManagedHeading className="text-balance font-display text-3xl sm:text-4xl">
-          Noch keine Sätze zum Übersetzen
-        </ManagedHeading>
-        <p className="text-muted-foreground">{emptyReason}</p>
-        <div className="flex flex-wrap items-center gap-4">{backControl}</div>
-      </section>
+      <RoundNotice
+        actions={renderBackControl(true)}
+        title="Noch keine Sätze zum Übersetzen"
+      >
+        <p>{emptyReason}</p>
+      </RoundNotice>
     );
   }
   const { ungraded } = counts;
   return (
-    <section className="flex animate-rise flex-col gap-8">
-      <ManagedHeading className="text-balance font-display text-3xl sm:text-4xl">
-        Runde beendet
-      </ManagedHeading>
-      <CardRail
-        activeIndex={null}
-        activeOutcome={null}
-        description={countNoun(counts.firstPass.length, 'Satz', 'Sätze')}
-        label="Erster Durchgang"
-        progress={countNoun(counts.firstPass.length, 'Satz', 'Sätze')}
-        ticks={counts.firstPass}
-      />
-      <dl className="grid grid-cols-2 gap-6">
-        <Figure
-          label="Auf Anhieb richtig"
-          value={String(counts.firstTryCorrect)}
-        />
-        <Figure
-          label="Nach Fehlern richtig"
-          value={String(counts.afterRoundCorrect)}
-        />
-      </dl>
-      {ungraded === 0 ? null : (
-        <Callout tone="warning">
-          <p className="text-sm">
-            {ungraded === 1 ? 'Ein Satz konnte' : `${ungraded} Sätze konnten`}{' '}
-            nicht geprüft werden.
+    <section className="flex flex-col gap-10 sm:gap-14">
+      <div className="flex flex-wrap items-start justify-between gap-x-16 gap-y-7">
+        <div className="flex flex-col gap-1.5">
+          <ManagedHeading className={roundHeadingClass}>
+            Runde beendet
+          </ManagedHeading>
+          <p className="text-muted-foreground">
+            <span>Erster Durchgang · </span>
+            <span>{countNoun(counts.firstPass.length, 'Satz', 'Sätze')}</span>
           </p>
-        </Callout>
-      )}
-      <div className="flex flex-wrap items-center gap-4">
-        {continueControl}
-        {backControl}
+        </div>
+        <dl className="flex flex-wrap gap-x-11 gap-y-6">
+          <Figure
+            label="Auf Anhieb richtig"
+            position={0}
+            value={String(counts.firstTryCorrect)}
+          />
+          <Figure
+            label="Nach Fehlern richtig"
+            position={1}
+            value={String(counts.afterRoundCorrect)}
+          />
+        </dl>
+      </div>
+      <div className="flex flex-col gap-4">
+        {ungraded === 0 ? null : (
+          <Callout tone="warning">
+            <p className="max-w-[44em]">
+              {ungraded === 1 ? 'Ein Satz konnte' : `${ungraded} Sätze konnten`}{' '}
+              nicht geprüft werden.
+            </p>
+          </Callout>
+        )}
+        <div className="flex flex-wrap items-center gap-x-7 gap-y-2 pt-1">
+          {continueControl}
+          {renderBackControl(false)}
+        </div>
       </div>
     </section>
   );

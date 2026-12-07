@@ -11,6 +11,19 @@ const underwayPattern = /^läuft/u;
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
+// Playwright's Page type reaches this file only through the test fixtures.
+type Page = Parameters<Parameters<typeof test>[2]>[0]['page'];
+
+// A figure or a standing word as it is read out. Its letters are drawn
+// beside that text, hidden from assistive technology.
+const figures = (page: Page) =>
+  page.getByRole('definition').locator('span.sr-only');
+const missedPrompts = (page: Page) =>
+  page
+    .getByRole('list', { name: 'In der letzten Runde falsch' })
+    .getByRole('listitem')
+    .locator('span.sr-only');
+
 // A test covers whole units, with single words left out after opening one.
 test('a test is put together from a unit without one of its words', async ({
   page,
@@ -44,9 +57,9 @@ test('a test is put together from a unit without one of its words', async ({
   );
 });
 
-// The standing is numbers only: the last round, the change, each round's
-// share right and how the last round's cards went. The missed cards show only
-// what they ask, and a given-up round stays in the history.
+// The standing is numbers only: the last round and how its cards went as
+// figures, the change, and each round's share right. The missed cards show
+// only what they ask, and a given-up round stays in the history.
 test('a test shows its standing and its rounds', async ({ page }) => {
   await page.goto('/?state=exam');
   await expect(
@@ -59,19 +72,19 @@ test('a test shows its standing and its rounds', async ({ page }) => {
       name: 'Richtig je Runde: 4.11. 42 %, 6.11. 58 %, 9.11. 83 %',
     }),
   ).toBeVisible();
-  for (const part of [
-    '6 zweimal richtig',
-    '4 nur zuletzt richtig',
-    '2 falsch',
-  ]) {
-    await expect(page.getByText(part, { exact: true })).toBeVisible();
-  }
-  await expect(page.getByText('der Strand', { exact: true })).toBeVisible();
-  await expect(page.getByText('to win', { exact: true })).toBeVisible();
+  await expect(page.getByRole('term')).toHaveText([
+    'Letzte Runde, 9.11.2026',
+    'zweimal richtig',
+    'nur zuletzt richtig',
+    'falsch',
+  ]);
+  await expect(figures(page)).toHaveText(['83 %', '6', '4', '2']);
+  await expect(missedPrompts(page)).toHaveText(['der Strand', 'to win']);
   await expect(page.getByText('beach')).toHaveCount(0);
   await expect(page.getByText('gewinnen')).toHaveCount(0);
   await expect(page.getByText(givenUpPattern)).toBeVisible();
   await expect(page.getByText(underwayPattern)).toBeVisible();
+  assertNoAccessibilityViolations(await scanWcag22AaViolations(page));
   await page.getByRole('button', { name: 'Diese Fehler üben' }).click();
   await expect(page.locator('body')).toHaveAttribute(
     'data-fixture',

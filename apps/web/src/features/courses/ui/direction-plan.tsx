@@ -3,14 +3,21 @@ import { formatLearningDateInline } from '../../../shared/dates/learning-date';
 import { useOwnerTimeZone } from '../../../shared/dates/owner-time-zone';
 import {
   type CourseSubject,
-  directionDescription,
   directionLabel,
   isRelationDirection,
 } from '../../../shared/directions';
 import { countNoun } from '../../../shared/format/count';
 import type { ActionVariant } from '../../../shared/ui/action-styles';
-import { ProgressMeter } from '../../../shared/ui/progress-meter';
-import { cardListClass } from '../../../shared/ui/surface-styles';
+import { BesideKey } from '../../../shared/ui/key-label';
+import { PageFloor } from '../../../shared/ui/page-floor';
+import {
+  actionRowClass,
+  bodyTextClass,
+  rowListClass,
+  rowNameClass,
+  sectionHeadingClass,
+  sectionTextClass,
+} from '../../../shared/ui/page-styles';
 import {
   type DirectionProgress,
   type RecommendedAction,
@@ -22,6 +29,7 @@ type DirectionPlanProps = {
   // A unit's words, or the words that live directly in a book.
   readonly progress: WordProgress;
   readonly subject: CourseSubject;
+  // The key is labelled without its direction, which stands beside it.
   readonly renderLearnAction: (
     progress: DirectionProgress,
     variant: ActionVariant,
@@ -61,20 +69,42 @@ const practiceStatus = (
     : 'Üben: für jetzt geschafft';
 };
 
-// A translation direction counts what has been learned. Synonyms and
-// antonyms are not learned on their own, so theirs counts what their learned
-// words have brought into the plan.
-const meterTexts = (progress: DirectionProgress, label: string) =>
-  isRelationDirection(progress.direction)
-    ? {
-        accessibleName: `${label}: Anteil im Lernplan`,
-        description: `${progress.introduced} von ${progress.total} im Lernplan`,
-      }
-    : {
-        accessibleName: `${label}: Kennenlernfortschritt`,
-        description: `${progress.introduced} von ${progress.total} kennengelernt`,
-      };
+type DirectionRowProps = {
+  readonly progress: DirectionProgress;
+  readonly label: string;
+  readonly status: string | null;
+  // Learning this direction, where that is not the page's key already.
+  readonly action: ReactNode | null;
+};
 
+// One direction as a line of the plan: its name, how much of it is learned
+// and what practising it has open. A translation direction counts what has
+// been learned. Synonyms and antonyms are not learned on their own, so
+// theirs counts what their learned words have brought into the plan.
+const DirectionRow = ({
+  progress,
+  label,
+  status,
+  action,
+}: DirectionRowProps) => (
+  <li className="grid gap-x-8 py-3.5 sm:min-h-17 sm:grid-cols-[minmax(0,4fr)_minmax(0,4fr)_minmax(0,7fr)] sm:items-center sm:py-2">
+    <h3 className={rowNameClass}>{label}</h3>
+    <p>
+      <b className="font-[650]">{progress.introduced}</b> von {progress.total}{' '}
+      {isRelationDirection(progress.direction)
+        ? 'im Lernplan'
+        : 'kennengelernt'}
+    </p>
+    <div className="flex flex-wrap items-center gap-x-6 text-muted-foreground">
+      {status === null ? null : <p>{status}</p>}
+      {action === null ? null : <div className="text-foreground">{action}</div>}
+    </div>
+  </li>
+);
+
+// The recommended step leads the page like the course page's own key, with
+// its direction beside it; the plan below the floor says where it comes
+// from.
 export const DirectionPlan = ({
   progress: words,
   subject,
@@ -94,19 +124,26 @@ export const DirectionPlan = ({
         ? renderLearnAction(recommendedProgress, 'primary')
         : renderScheduledAction(recommendedProgress, 'primary');
   }
-  // The recommended step leads the page like the course page's own primary
-  // action; the per-direction detail below explains where it comes from.
   return (
     <>
-      {leadingAction === null ? null : (
-        <div className="flex flex-col sm:items-start">{leadingAction}</div>
+      {leadingAction === null || recommendedProgress === undefined ? null : (
+        <div className={actionRowClass}>
+          {leadingAction}
+          <BesideKey>
+            {directionLabel(recommendedProgress.direction, subject)}
+          </BesideKey>
+        </div>
       )}
-      <section aria-labelledby={headingId} className="flex flex-col gap-3">
+      <PageFloor />
+      <section
+        aria-labelledby={headingId}
+        className={`flex flex-col gap-3 ${bodyTextClass}`}
+      >
         <div className="flex flex-col gap-1">
-          <h2 className="font-display text-xl" id={headingId}>
+          <h2 className={sectionHeadingClass} id={headingId}>
             Lernstand nach Richtung
           </h2>
-          <p className="text-muted-foreground text-sm">
+          <p className={sectionTextClass}>
             Jede Richtung wird einzeln kennengelernt und geübt.
             {words.directions.some((progress) =>
               isRelationDirection(progress.direction),
@@ -115,48 +152,22 @@ export const DirectionPlan = ({
               : ''}
           </p>
         </div>
-        <ul className={cardListClass}>
+        <ul className={rowListClass}>
           {words.directions.map((progress) => {
-            const label = directionLabel(progress.direction, subject);
-            const learnIsNext = isRecommended(
-              recommendation,
-              'learn',
-              progress,
-            );
             const hasInlineAction =
               !isRelationDirection(progress.direction) &&
               progress.unintroduced > 0 &&
-              !learnIsNext;
-            const status = practiceStatus(progress, timeZone);
-            const meter = meterTexts(progress, label);
+              !isRecommended(recommendation, 'learn', progress);
             return (
-              <li
-                className={
-                  hasInlineAction ? 'grid gap-4 p-4 sm:grid-cols-2' : 'p-4'
+              <DirectionRow
+                action={
+                  hasInlineAction ? renderLearnAction(progress, 'quiet') : null
                 }
-                key={label}
-              >
-                <div className="flex min-w-0 flex-col gap-3">
-                  <div className="flex flex-col gap-1">
-                    <h3 className="font-display text-xl">{label}</h3>
-                    <p className="text-muted-foreground text-sm">
-                      {directionDescription(progress.direction, subject)}
-                    </p>
-                  </div>
-                  <ProgressMeter
-                    accessibleName={meter.accessibleName}
-                    description={meter.description}
-                    total={progress.total}
-                    value={progress.introduced}
-                  />
-                  {status === null ? null : <p className="text-sm">{status}</p>}
-                </div>
-                {hasInlineAction ? (
-                  <div className="flex flex-col items-stretch sm:items-end sm:self-end">
-                    {renderLearnAction(progress, 'outline')}
-                  </div>
-                ) : null}
-              </li>
+                key={progress.direction}
+                label={directionLabel(progress.direction, subject)}
+                progress={progress}
+                status={practiceStatus(progress, timeZone)}
+              />
             );
           })}
         </ul>

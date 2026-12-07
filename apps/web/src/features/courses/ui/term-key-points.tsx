@@ -1,6 +1,7 @@
 import { type SubmitEvent, useEffect, useRef, useState } from 'react';
 import { Button } from '../../../shared/ui/button';
-import { fieldOnCardClass } from '../../../shared/ui/field-styles';
+import { faultClass } from '../../../shared/ui/fault-styles';
+import { entryTextLineClass } from '../../../shared/ui/field-styles';
 import { parseKeyPointLines } from './key-point-lines';
 
 type KeyPoints = ReadonlyArray<string>;
@@ -15,7 +16,7 @@ type TermKeyPointsProps = {
 };
 
 const focusTargetClass =
-  'focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2';
+  'focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-offset-3';
 
 const failureMessage = (cause: unknown, fallback: string): string =>
   cause instanceof Error ? cause.message : fallback;
@@ -54,13 +55,13 @@ const KeyPointForm = ({ initial, save, cancel }: KeyPointFormProps) => {
   };
 
   return (
-    <form className="grid gap-2" onSubmit={submit}>
+    <form className="flex flex-col gap-3" onSubmit={submit}>
       <label className="flex flex-col gap-1">
-        <span className="font-medium">Kernpunkte, einer pro Zeile</span>
+        <span className="eyebrow">Kernpunkte, einer pro Zeile</span>
         <textarea
           // biome-ignore lint/a11y/noAutofocus: The field appears on request; the learner asked to edit, so it takes focus.
           autoFocus={true}
-          className={`${fieldOnCardClass} field-sizing-content min-h-24 resize-none`}
+          className={`${entryTextLineClass} field-sizing-content min-h-24 resize-none`}
           disabled={busy}
           onChange={(event) => setText(event.target.value)}
           rows={4}
@@ -68,15 +69,15 @@ const KeyPointForm = ({ initial, save, cancel }: KeyPointFormProps) => {
         />
       </label>
       {error === null ? null : (
-        <p className="text-destructive text-sm" role="alert">
+        <p className={faultClass} role="alert">
           {error}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-4">
-        <Button disabled={busy} type="submit">
+      <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
+        <Button disabled={busy} enter={true} type="submit">
           {busy ? 'Kernpunkte werden gespeichert …' : 'Speichern'}
         </Button>
-        <Button disabled={busy} onClick={cancel} variant="quiet-muted">
+        <Button disabled={busy} onClick={cancel} variant="quiet">
           Abbrechen
         </Button>
       </div>
@@ -158,26 +159,26 @@ export const TermKeyPoints = ({
           Noch keine Kernpunkte. Sie werden spätestens bei der ersten Abfrage
           bestimmt.
         </p>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-7">
           <Button
             disabled={deriving}
             onClick={() => {
               deriveNow().catch(() => undefined);
             }}
-            variant="quiet-muted"
+            variant="quiet"
           >
             {deriving ? 'Kernpunkte werden bestimmt …' : 'Kernpunkte bestimmen'}
           </Button>
           <Button
             disabled={deriving}
             onClick={() => setEditing(true)}
-            variant="quiet-muted"
+            variant="quiet"
           >
             Selbst eintragen
           </Button>
         </div>
         {error === null ? null : (
-          <p className="text-destructive text-sm" role="alert">
+          <p className={faultClass} role="alert">
             {error}
           </p>
         )}
@@ -188,21 +189,21 @@ export const TermKeyPoints = ({
   return (
     <div className="flex flex-col items-start gap-1">
       <div
-        className={`grid gap-1 border-border border-l pl-3 ${focusTargetClass}`}
+        className={`flex flex-col gap-1 ${focusTargetClass}`}
         ref={resultRef}
         tabIndex={-1}
       >
-        <p className="font-medium">Kernpunkte</p>
-        <ul className="list-disc pl-5 text-muted-foreground">
+        <p className="eyebrow">Kernpunkte</p>
+        <ul className="max-w-[44em] list-disc ps-5">
           {current.map((point) => (
             <li key={point}>{point}</li>
           ))}
         </ul>
-        <p className="text-muted-foreground text-xs">
+        <p className="text-muted-foreground text-sm">
           Eine Antwort zählt, wenn sie alle Kernpunkte enthält.
         </p>
       </div>
-      <Button onClick={() => setEditing(true)} variant="quiet-muted">
+      <Button onClick={() => setEditing(true)} variant="quiet">
         Kernpunkte bearbeiten
       </Button>
     </div>

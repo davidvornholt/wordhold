@@ -28,8 +28,10 @@ const tokenSets = async (): Promise<{
 const isColorToken = (token: string): boolean =>
   !(
     token === '--radius' ||
+    token === '--word-stretch' ||
     token.startsWith('--font-') ||
-    token.startsWith('--motion-')
+    token.startsWith('--motion-') ||
+    token.startsWith('--rule-')
   );
 
 describe('theme tokens', () => {

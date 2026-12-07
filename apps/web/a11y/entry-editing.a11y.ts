@@ -122,7 +122,7 @@ test('a deleted word leaves the list and its selection', async ({ page }) => {
   await confirm.click();
   await expect(dialog).toBeHidden();
   await expect(
-    page.getByText('Termine gelten pro Abfragerichtung.', { exact: false }),
+    page.getByText('Hake an, was du gezielt üben möchtest.', { exact: false }),
   ).toBeFocused();
   await expect(
     page.getByRole('button', { exact: true, name: 'memory' }),

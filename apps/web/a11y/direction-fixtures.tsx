@@ -41,7 +41,7 @@ export const PracticeStartFixture = ({
       preferenceKey="english-a2:practice"
       renderStartAction={(option, rememberDirection) => (
         <Button
-          className="w-fit"
+          enter={true}
           onClick={() => {
             rememberDirection();
             navigateToFixture('practice-session');

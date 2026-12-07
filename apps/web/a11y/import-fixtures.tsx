@@ -2,8 +2,9 @@ import { useRef, useState } from 'react';
 import { AudioRecovery } from '../src/features/import/ui/audio-recovery';
 import type { DraftEntry } from '../src/features/import/ui/entry-row';
 import { ExtractionRecovery } from '../src/features/import/ui/extraction-recovery';
-import { VerificationImage } from '../src/features/import/ui/verification-image';
+import { VerificationPage } from '../src/features/import/ui/verification-page';
 import { VerifyForm } from '../src/features/import/ui/verify-form';
+import { PageLayout } from '../src/shared/ui/page-layout';
 import { fixtureBackControl } from './fixture-controls';
 import { completeAudioRecovery, navigateToFixture } from './fixture-state';
 import {
@@ -54,67 +55,55 @@ export const VerificationFixture = ({
 }: VerificationFixtureProps) => {
   const existingEntries = entriesForVerification(allDuplicates, duplicates);
   return (
-    <main className="verification-screen">
-      <div className="verification-header">
-        {fixtureBackControl(
-          'Übersicht',
-          audioRecovery ? 'dashboard-audio-recovery' : 'dashboard',
-        )}
-        <h1 className="font-display font-semibold text-2xl">
-          English A2: Seite überprüfen
-        </h1>
-      </div>
-      <div className="verification-workbench">
-        <div className="verification-image-pane">
-          <VerificationImage
-            alt="Fotografierte Vokabelseite"
-            src={photographedPage}
-          />
-        </div>
-        <div className="verification-form-pane">
-          {audioRecovery ? (
-            <AudioRecovery
-              busy={false}
-              error={null}
-              imported={1}
-              onRetry={() => {
-                completeAudioRecovery();
-                navigateToFixture('dashboard-audio-recovery');
-              }}
-            />
-          ) : null}
-          {!audioRecovery && empty ? (
-            <ExtractionRecovery
-              disabled={false}
-              message="Die Seite wurde noch nicht ausgelesen oder das Auslesen ist fehlgeschlagen."
-              onRetry={() => navigateToFixture('verification')}
-              retrying={false}
-            />
-          ) : null}
-          {audioRecovery || empty ? null : (
-            <VerifyForm
-              books={noUnits ? [] : verificationBooks}
-              busy={false}
-              existingEntries={existingEntries}
-              generateExample={async () => ({
-                target: 'This memory makes me smile.',
-                native: 'Diese Erinnerung bringt mich zum Lächeln.',
-              })}
-              translateExample={async (sentence) => ({
-                native: `Übersetzt: ${sentence}`,
-              })}
-              initialEntries={verificationEntries}
-              initialUnitName={
-                noUnits ? undefined : '  GREEN LINE 3 ·  Unit   2  '
-              }
-              onSubmit={() => navigateToFixture('dashboard')}
-              targetLabel="Englisch"
-              units={noUnits ? [] : verificationUnits}
-            />
-          )}
-        </div>
-      </div>
-    </main>
+    <VerificationPage
+      backControl={fixtureBackControl(
+        'Übersicht',
+        audioRecovery ? 'dashboard-audio-recovery' : 'dashboard',
+      )}
+      batch={null}
+      error={null}
+      image={{ alt: 'Fotografierte Vokabelseite', src: photographedPage }}
+      title="English A2: Seite überprüfen"
+    >
+      {audioRecovery ? (
+        <AudioRecovery
+          busy={false}
+          error={null}
+          imported={1}
+          onRetry={() => {
+            completeAudioRecovery();
+            navigateToFixture('dashboard-audio-recovery');
+          }}
+        />
+      ) : null}
+      {!audioRecovery && empty ? (
+        <ExtractionRecovery
+          disabled={false}
+          message="Die Seite wurde noch nicht ausgelesen oder das Auslesen ist fehlgeschlagen."
+          onRetry={() => navigateToFixture('verification')}
+          retrying={false}
+        />
+      ) : null}
+      {audioRecovery || empty ? null : (
+        <VerifyForm
+          books={noUnits ? [] : verificationBooks}
+          busy={false}
+          existingEntries={existingEntries}
+          generateExample={async () => ({
+            target: 'This memory makes me smile.',
+            native: 'Diese Erinnerung bringt mich zum Lächeln.',
+          })}
+          initialEntries={verificationEntries}
+          initialUnitName={noUnits ? undefined : '  GREEN LINE 3 ·  Unit   2  '}
+          onSubmit={() => navigateToFixture('dashboard')}
+          targetLabel="Englisch"
+          translateExample={async (sentence) => ({
+            native: `Übersetzt: ${sentence}`,
+          })}
+          units={noUnits ? [] : verificationUnits}
+        />
+      )}
+    </VerificationPage>
   );
 };
 
@@ -147,8 +136,7 @@ export const DeferredVerificationFixture = () => {
   const [snapshot, setSnapshot] = useState('none');
   const [status, setStatus] = useState('idle');
   return (
-    <main className="page-column flex flex-col gap-4 p-6">
-      <h1 className="font-semibold text-2xl">Seite überprüfen</h1>
+    <PageLayout backControl={null} title="Seite überprüfen">
       <VerifyForm
         books={verificationBooks}
         busy={busy}
@@ -183,7 +171,7 @@ export const DeferredVerificationFixture = () => {
       <output aria-label="Verification calls">{calls}</output>
       <output aria-label="Verification snapshot">{snapshot}</output>
       <output aria-label="Verification status">{status}</output>
-      <fieldset>
+      <fieldset className="flex flex-col items-start *:min-h-6">
         <legend>Test controls</legend>
         {translations.map(({ sentence, pending }, index) => (
           <button key={sentence} onClick={pending.resolve} type="button">
@@ -202,6 +190,6 @@ export const DeferredVerificationFixture = () => {
           Reject verification
         </button>
       </fieldset>
-    </main>
+    </PageLayout>
   );
 };

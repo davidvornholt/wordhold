@@ -42,6 +42,13 @@ test('the administrator recovers, suspends and deletes accounts', async ({
       has: page.getByRole('heading', { level: 3, name, exact: true }),
     });
 
+  // What is done to an account now and then is folded away under "Verwalten".
+  await expect(
+    row('Anna').getByRole('button', {
+      name: 'Wiederherstellungscode erstellen',
+    }),
+  ).toHaveCount(0);
+  await row('Anna').getByRole('button', { name: 'Verwalten' }).click();
   await row('Anna')
     .getByRole('button', { name: 'Wiederherstellungscode erstellen' })
     .click();
@@ -60,6 +67,7 @@ test('the administrator recovers, suspends and deletes accounts', async ({
     row('Anna').getByRole('button', { name: 'Zugang freigeben' }),
   ).toBeVisible();
 
+  await row('Clara').getByRole('button', { name: 'Verwalten' }).click();
   await row('Clara').getByRole('button', { name: 'Löschen' }).click();
   const dialog = page.getByRole('dialog', { name: 'Clara löschen?' });
   await expect(
@@ -69,7 +77,7 @@ test('the administrator recovers, suspends and deletes accounts', async ({
   await dialog.getByRole('button', { name: 'Endgültig löschen' }).click();
   await expect(row('Clara')).toHaveCount(0);
   await expect(
-    page.getByRole('heading', { level: 2, name: 'Personen' }),
+    page.getByRole('heading', { level: 2, name: 'Konten' }),
   ).toBeFocused();
 
   // The administrator's own account is managed through GitHub.

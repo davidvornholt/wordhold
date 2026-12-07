@@ -1,28 +1,31 @@
 /*
- * The single source for action styling. Every button and link-as-button in
- * the app composes these classes so weight, height, focus ring, and disabled
- * treatment stay identical everywhere.
+ * The single source for action styling. A screen has one key, the solid
+ * block that moves it on, and every other action is an underlined link, so
+ * what to press next never has to be looked for. Every button and
+ * link-as-button composes these classes.
  */
+// A label that takes a second line reads from the left, on a button as on a
+// link.
 const base =
-  'inline-flex items-center justify-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+  'inline-flex items-center gap-2 text-start *:shrink-0 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring';
 
 // Every action is a 44px touch target, except a link set inside fine print,
 // which keeps the 24px minimum so it does not stretch its line.
 const touchTarget = 'min-h-11';
 
+const link = `${touchTarget} font-[650] underline decoration-2 underline-offset-4 hover:decoration-4 disabled:font-normal disabled:text-muted-foreground disabled:no-underline`;
+
 const variants = {
-  primary: `${touchTarget} bg-primary px-4 py-2 font-medium text-primary-foreground disabled:opacity-50`,
-  outline: `${touchTarget} border border-input px-4 py-2 underline-offset-4 hover:underline disabled:opacity-50`,
-  destructive: `${touchTarget} border border-destructive px-4 py-2 font-medium text-destructive underline-offset-4 hover:underline disabled:opacity-50`,
-  quiet: `${touchTarget} underline underline-offset-4 disabled:opacity-50`,
-  'quiet-muted': `${touchTarget} text-muted-foreground underline underline-offset-4 disabled:opacity-50`,
-  // A secondary action beside a primary one, as plain text that answers the
-  // pointer with a tint, so the pair reads as one row of buttons.
-  text: `${touchTarget} px-3 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50 disabled:hover:bg-transparent`,
+  // The key. It goes down when pressed. Where it cannot be pressed yet it
+  // is hollow: an outline in place of the block.
+  primary:
+    'min-h-12 justify-center gap-3.5 whitespace-nowrap bg-primary py-3.5 pr-4.5 pl-5 font-bold text-[1.0625rem] text-primary-foreground leading-none active:translate-y-[3px] disabled:bg-transparent disabled:text-muted-foreground disabled:shadow-[inset_0_0_0_2.5px_var(--input)] disabled:active:translate-y-0 sm:text-lg',
+  quiet: link,
+  'quiet-muted': `${touchTarget} text-muted-foreground underline decoration-2 underline-offset-4 hover:text-foreground disabled:no-underline`,
   // A square, unlabelled glyph; callers give it an aria-label and a title.
-  icon: `${touchTarget} min-w-11 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50 disabled:hover:bg-transparent`,
+  icon: `${touchTarget} min-w-11 justify-center hover:bg-accent disabled:text-muted-foreground disabled:hover:bg-transparent`,
   'fine-print':
-    'min-h-6 text-muted-foreground text-xs underline underline-offset-4 disabled:opacity-50',
+    'min-h-6 text-muted-foreground text-sm underline underline-offset-4 hover:text-foreground disabled:no-underline',
 } as const;
 
 export type ActionVariant = keyof typeof variants;

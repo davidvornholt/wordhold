@@ -1,6 +1,7 @@
 import { OwnerTimeZoneContext } from '../src/shared/dates/owner-time-zone';
 import { AppShell } from '../src/shared/ui/app-shell';
-import { wordmarkClass } from '../src/shared/ui/shell-styles';
+import { wordmarkLinkClass } from '../src/shared/ui/shell-styles';
+import { Wordmark } from '../src/shared/ui/wordmark';
 import {
   DeviceFixture,
   JoinFixture,
@@ -51,8 +52,9 @@ import { verificationFixture } from './verification-fixture-router';
 import { VocabularyFixture } from './vocabulary-fixtures';
 import { WordRelationFixture } from './word-relation-fixtures';
 
-// States that production renders without the home shell: focus routes and
-// the root feedback screens, which replace the root layout entirely.
+// States that production renders without the home shell: focus routes, and
+// the loading and error screens, which replace the root layout and draw the
+// top bar themselves. A page that is not found is shown inside the layout.
 const bareStates: ReadonlySet<FixtureState> = new Set<FixtureState>([
   'learn',
   'learn-audio',
@@ -77,6 +79,7 @@ const bareStates: ReadonlySet<FixtureState> = new Set<FixtureState>([
   'practice-deferred',
   'french-practice',
   'sentence-practice',
+  'synonym-practice',
   'practice-other-wording',
   'practice-other-wording-accepted',
   'terms-learn',
@@ -87,7 +90,6 @@ const bareStates: ReadonlySet<FixtureState> = new Set<FixtureState>([
   'texts-feedback',
   'loading',
   'error',
-  'not-found',
 ]);
 
 const importFixture = (state: FixtureState) => {
@@ -343,8 +345,8 @@ export const FixtureApp = () => {
       ) : (
         <AppShell
           home={
-            <a className={wordmarkClass} href="/?state=dashboard">
-              Wordhold
+            <a className={wordmarkLinkClass} href="/?state=dashboard">
+              <Wordmark />
             </a>
           }
         >

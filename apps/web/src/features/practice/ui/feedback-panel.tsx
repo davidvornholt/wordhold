@@ -14,12 +14,17 @@ import {
 } from '../../../shared/grading/recitation';
 import { ExampleSentence } from '../../../shared/ui/example-sentence';
 import { KeyPointList } from '../../../shared/ui/key-point-list';
+import { SoundButton } from '../../../shared/ui/sound-button';
 import { SpellingPitfallNote } from '../../../shared/ui/spelling-pitfall-note';
 import { Unfold } from '../../../shared/ui/unfold';
 import type { FeedbackResult } from '../schemas/practice-models';
-import { AnswerRecord, MissedWord, MissedWordSummary } from './answer-record';
-import { feedbackTone, toneText } from './feedback-tone';
-import { RecitationFeedback } from './recitation-feedback';
+import {
+  AnswerRecord,
+  BookAnswer,
+  MissedWordSummary,
+  StruckAttempt,
+} from './answer-record';
+import { RecitationCount, RecitationFeedback } from './recitation-feedback';
 
 type StoredResult = Extract<
   FeedbackResult,
@@ -34,8 +39,6 @@ type FeedbackPanelProps = {
   readonly submittedAnswer: string;
   // Whether speech recognition wrote the answer.
   readonly dictated: boolean;
-  readonly example: PreparedExampleSentence | null;
-  readonly sentence: SoundControl | null;
   readonly word: SoundControl | null;
   readonly repeated: boolean;
   readonly skipped: boolean;
@@ -43,12 +46,14 @@ type FeedbackPanelProps = {
   // course's language. Shown beside the answer whatever the outcome, since a
   // word spelled right once can still be misspelled in a test.
   readonly spellingPitfalls: ReadonlyArray<SpellingPitfall> | null;
-  readonly targetLanguage: LanguageCode;
   // The language of the expected answer, for hyphenation and speech.
   readonly answerLanguage: LanguageCode;
   readonly kind: CourseKind;
   // The field a missed answer is written out on, or null.
   readonly retype: ReactNode;
+  // What the last copy of the missed answer got wrong, or null before one
+  // was checked.
+  readonly retypeMessage: string | null;
 };
 
 // A recited text with a few mistakes still counts, but not as right.
@@ -82,12 +87,10 @@ const ReturnNote = ({
 }) => {
   const { advanced, dueAt } = result.schedule;
   if (dueAt === null) {
-    return (
-      <span className="text-muted-foreground"> · kein weiterer Termin</span>
-    );
+    return <span> · kein weiterer Termin</span>;
   }
   return (
-    <span className="text-muted-foreground">
+    <span>
       {result.correct && !advanced
         ? ' · Zusätzliche Übung, kommt wie geplant '
         : ' · kommt '}
@@ -116,28 +119,35 @@ const JudgeNotes = ({
       <KeyPointList items={result.keyPoints} titled={false} />
     )}
     {result.explanation === null ? null : (
-      <p className="text-sm">{result.explanation}</p>
+      <p className="max-w-[44em] text-muted-foreground">{result.explanation}</p>
     )}
     {result.acceptedAsAlternative ? (
-      <p className="text-accent-foreground text-sm">
+      <p className="max-w-[44em] text-muted-foreground">
         Deine Antwort wurde als gültige Alternative gespeichert.
       </p>
     ) : null}
   </>
 );
 
-// The word in use, once it is ready. It unfolds into the card, so the card
-// grows rather than jumping when a sentence prepared late arrives.
-const FeedbackExample = ({
-  busy,
+type FeedbackExampleProps = {
+  readonly example: PreparedExampleSentence | null;
+  readonly kind: CourseKind;
+  // The example has been asked for and has not come yet.
+  readonly preparing: boolean;
+  readonly sentence: SoundControl | null;
+  readonly targetLanguage: LanguageCode;
+};
+
+// The word in use, once it is ready, beside the key. It unfolds, so what is
+// below it slides down rather than jumping when a sentence prepared late
+// arrives.
+export const FeedbackExample = ({
   example,
   kind,
+  preparing,
   sentence,
   targetLanguage,
-}: Pick<
-  FeedbackPanelProps,
-  'busy' | 'example' | 'kind' | 'sentence' | 'targetLanguage'
->) => {
+}: FeedbackExampleProps) => {
   if (example !== null) {
     return (
       <Unfold>
@@ -149,62 +159,126 @@ const FeedbackExample = ({
       </Unfold>
     );
   }
-  return kind === 'language' && busy ? (
-    <p className="text-muted-foreground text-sm">
-      Beispielsatz wird vorbereitet …
-    </p>
+  return kind === 'language' && preparing ? (
+    <p className="text-muted-foreground">Beispielsatz wird vorbereitet …</p>
   ) : null;
 };
 
-// The back of the card, written where the field was once the answer is
-// judged: the answer itself, the verdict and when the card returns, and
-// where the word is easy to misspell, all of which "Weiter" reads out as its
-// description; then the word in use. A recited text shows the original with
-// every mistake marked in place.
+type VerdictProps = Pick<
+  FeedbackPanelProps,
+  'answerLanguage' | 'result' | 'submittedAnswer' | 'word'
+> & {
+  readonly heading: string;
+  // A word was missed: the struck attempt follows the verdict, and so does
+  // what to do next, or what the last copy got wrong.
+  readonly missed: { readonly message: string | null } | null;
+};
+
+// The verdict under the line: what the answer was worth and when the card
+// returns, then the missed attempt struck through, the word to listen to,
+// and for a missed word what to do next or what the last copy got wrong.
+// Where there is room it is one row, as tall as the row kept free for it
+// before the answer was checked, so the key under it keeps its place.
+const Verdict = ({
+  answerLanguage,
+  heading,
+  missed,
+  result,
+  submittedAnswer,
+  word,
+}: VerdictProps) => {
+  const timeZone = useOwnerTimeZone();
+  return (
+    <div className="flex min-h-9 animate-appear flex-wrap items-center gap-x-5 text-[1.0625rem] sm:text-lg">
+      <p>
+        <span className="font-bold">{heading}</span>
+        {result.graded && result.stored ? (
+          <ReturnNote result={result} timeZone={timeZone} />
+        ) : null}
+      </p>
+      {missed === null ? null : (
+        <StruckAttempt
+          answerLanguage={answerLanguage}
+          expected={result.expectedAnswer}
+          submittedAnswer={submittedAnswer}
+        />
+      )}
+      {word === null ? null : <SoundButton label="Wort anhören" sound={word} />}
+      {missed === null ? null : (
+        <p
+          className={`text-base ${missed.message === null ? 'text-muted-foreground' : 'font-[650]'}`}
+        >
+          {missed.message ?? 'Einmal abschreiben, dann geht es weiter.'}
+        </p>
+      )}
+    </div>
+  );
+};
+
+// A missed definition or text is copied after the verdict, whose key points
+// or marked mistakes say what to look out for while copying.
+const CopyBelow = ({
+  retype,
+  message,
+}: {
+  readonly retype: ReactNode;
+  readonly message: string | null;
+}) => (
+  <Unfold>
+    <div className="flex flex-col gap-2 pt-7 sm:pt-9">
+      {retype}
+      {message === null ? null : (
+        <p className="font-[650]" role="status">
+          {message}
+        </p>
+      )}
+    </div>
+  </Unfold>
+);
+
+// What became of the answer, where the field was once it is judged: the
+// answer itself on its line, under it the verdict and when the card
+// returns, the book's word where it differs, and where the word is easy to
+// misspell, all of which "Weiter" reads out as its description. A recited
+// text shows the original with every mistake marked in place.
 //
-// A missed answer is written out before the card moves on. A word is written
-// right under the struck attempt, where the eye already is, so the verdict
-// follows it. A definition or text is copied after the verdict, whose key
-// points or marked mistakes say what to look out for while copying.
+// A missed answer is written out before the card moves on. A word is
+// written on the very line it was answered on, where the right word now
+// stands, so the verdict follows the line.
 export const FeedbackPanel = ({
   busy,
   id,
   result,
   submittedAnswer,
   dictated,
-  example,
-  sentence,
   word,
   repeated,
   skipped,
   spellingPitfalls,
-  targetLanguage,
   answerLanguage,
   kind,
   retype,
+  retypeMessage,
 }: FeedbackPanelProps) => {
   const recitation =
     kind === 'texts' && result.graded && !skipped
       ? compareRecitation(result.expectedAnswer, submittedAnswer, { dictated })
       : null;
-  const timeZone = useOwnerTimeZone();
   const missedWord = kind === 'language' && retype !== null;
+  const record = { answerLanguage, kind, result, submittedAnswer };
+  // The answer as it was given stands above the verdict, unless the right
+  // word has taken its line or a recited text is marked in place.
+  const recorded = !missedWord && recitation === null;
 
   return (
-    <div className="flex flex-col gap-6">
-      {missedWord ? (
-        <MissedWord
-          answerLanguage={answerLanguage}
-          expected={result.expectedAnswer}
-          retype={retype}
-          submittedAnswer={submittedAnswer}
-          word={word}
-        />
-      ) : null}
+    // The verdict stands as far under the line a word is copied on as under
+    // an answer that stands, so the key under it keeps its place.
+    <div className={`flex flex-col ${missedWord ? 'gap-2' : ''}`}>
+      {missedWord ? retype : null}
       <div
         aria-busy={busy}
         aria-live="polite"
-        className="flex flex-col gap-3"
+        className="flex flex-col gap-2"
         id={id}
         role="status"
       >
@@ -215,45 +289,34 @@ export const FeedbackPanel = ({
             submittedAnswer={submittedAnswer}
           />
         ) : null}
-        {!missedWord && recitation === null ? (
-          <AnswerRecord
-            answerLanguage={answerLanguage}
-            kind={kind}
-            result={result}
-            submittedAnswer={submittedAnswer}
-            word={word}
-          />
-        ) : null}
+        {recorded ? <AnswerRecord {...record} /> : null}
         {recitation === null ? null : (
           <RecitationFeedback
             original={result.expectedAnswer}
             recitation={recitation}
           />
         )}
-        <p className="animate-ink text-sm [animation-delay:var(--motion-slow)]">
-          <span className={`font-medium ${toneText[feedbackTone(result)]}`}>
-            {feedbackHeading(result, recitation, repeated, skipped)}
-          </span>
-          {result.graded && result.stored ? (
-            <ReturnNote result={result} timeZone={timeZone} />
-          ) : null}
-        </p>
+        <Verdict
+          answerLanguage={answerLanguage}
+          heading={feedbackHeading(result, recitation, repeated, skipped)}
+          missed={missedWord ? { message: retypeMessage } : null}
+          result={result}
+          submittedAnswer={submittedAnswer}
+          word={word}
+        />
+        {recitation === null ? null : (
+          <RecitationCount recitation={recitation} />
+        )}
+        {recorded ? <BookAnswer {...record} /> : null}
         {result.graded ? <JudgeNotes result={result} /> : null}
         <SpellingPitfallNote
           language={answerLanguage}
           pitfalls={spellingPitfalls}
         />
       </div>
-      {missedWord || retype === null ? null : <Unfold>{retype}</Unfold>}
-      {result.graded ? (
-        <FeedbackExample
-          busy={busy}
-          example={example}
-          kind={kind}
-          sentence={sentence}
-          targetLanguage={targetLanguage}
-        />
-      ) : null}
+      {missedWord || retype === null ? null : (
+        <CopyBelow message={retypeMessage} retype={retype} />
+      )}
     </div>
   );
 };

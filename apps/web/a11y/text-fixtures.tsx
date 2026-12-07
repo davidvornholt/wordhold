@@ -1,7 +1,10 @@
 import { useId, useState } from 'react';
 import type { VocabularyEntry } from '../src/features/courses/schemas/course-units';
 import type { CourseEntryActions } from '../src/features/courses/ui/entry-actions';
-import type { StudyAction } from '../src/features/courses/ui/study-action';
+import {
+  type StudyAction,
+  studyActionLabels,
+} from '../src/features/courses/ui/study-action';
 import { SubjectOverview } from '../src/features/courses/ui/subject-overview';
 import { SubjectSettings } from '../src/features/courses/ui/subject-settings';
 import {
@@ -38,7 +41,7 @@ import { textsSubject } from './course-fixture-data';
 import { FixtureExamSection } from './exam-fixtures';
 import {
   fixtureBackControl,
-  fixtureControl,
+  fixtureKey,
   fixtureSettingsControl,
 } from './fixture-controls';
 import { changeLearning } from './fixture-learning';
@@ -129,11 +132,7 @@ const submitRecitation = ({
 export const TextsLearnFixture = () => (
   <FocusLayout exit={backControl} title={`${collectionName} · Kennenlernen`}>
     <LearnPass
-      completionControls={fixtureControl(
-        'Jetzt üben · Titel → Text',
-        'texts-practice',
-        'primary',
-      )}
+      completionControls={fixtureKey('Jetzt üben', 'texts-practice')}
       directionLabel={directionLabel('to_native', textsSubject)}
       items={[learnItem]}
       onIntroduce={() => Promise.resolve()}
@@ -147,18 +146,14 @@ export const TextsLearnFixture = () => (
 export const TextsPracticeFixture = () => (
   <FocusLayout exit={backControl} title={title}>
     <CardRail
-      activeIndex={0}
-      activeOutcome={null}
       description="0 von 1 Karte bearbeitet"
+      done={0}
       label={null}
-      progress="0 von 1"
-      ticks={[null]}
+      total={1}
     />
     <CardPractice
-      deck={0}
       item={practiceItem}
       mode="scheduled"
-      onJudged={() => undefined}
       onNext={() => navigateToFixture('practice-empty')}
       prepareExamples={withoutExamples}
       repeated={false}
@@ -174,11 +169,13 @@ export const TextsFeedbackFixture = () => {
   return (
     <FocusLayout exit={backControl} title={title}>
       <WordCard
-        deck={0}
         actions={
           <ActionBar
             primary={
-              <Button onClick={() => navigateToFixture('practice-empty')}>
+              <Button
+                enter={true}
+                onClick={() => navigateToFixture('practice-empty')}
+              >
                 Weiter
               </Button>
             }
@@ -194,17 +191,15 @@ export const TextsFeedbackFixture = () => {
           answerLanguage="de"
           busy={false}
           dictated={false}
-          example={null}
           id={feedbackId}
           kind="texts"
           repeated={false}
           result={recitedResult(nearlyRecited, false, 1)}
           retype={null}
-          sentence={null}
+          retypeMessage={null}
           skipped={false}
           spellingPitfalls={null}
           submittedAnswer={nearlyRecited}
-          targetLanguage="de"
           word={null}
         />
       </WordCard>
@@ -264,14 +259,15 @@ const useFixtureTexts = (initial: ReadonlyArray<VocabularyEntry>) => {
 
 const textsStudyAction = (action: StudyAction) => (
   <Button
+    aria-label={studyActionLabels[action.intent].name}
     onClick={() =>
       navigateToFixture(
         action.intent === 'learn' ? 'texts-learn' : 'texts-practice',
       )
     }
-    variant={action.primary ? 'primary' : 'outline'}
+    variant={action.primary ? 'primary' : 'quiet'}
   >
-    Auswahl {action.intent === 'learn' ? 'kennenlernen' : 'üben'}
+    {studyActionLabels[action.intent].label}
   </Button>
 );
 
@@ -328,9 +324,7 @@ export const TextsCourseFixture = ({
         name={collectionName}
         photoAction={null}
         primaryAction={
-          empty
-            ? null
-            : fixtureControl('1 Karte üben', 'texts-practice', 'primary')
+          empty ? null : fixtureKey('1 Karte üben', 'texts-practice')
         }
         renderStudyAction={textsStudyAction}
         examSection={<FixtureExamSection exams={[]} subject={textsSubject} />}

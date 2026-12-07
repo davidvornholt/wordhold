@@ -16,16 +16,41 @@ export const fixtureControl = (
   </Button>
 );
 
+// The screen's key: the one solid action, which Enter presses.
+export const fixtureKey = (label: string, destination: FixtureState) => (
+  <Button
+    enter={true}
+    onClick={() => navigateToFixture(destination)}
+    variant="primary"
+  >
+    {label}
+  </Button>
+);
+
+// The way back from a summary: the screen's key where it stands alone, a
+// link beside the key otherwise.
+export const fixtureSummaryBack =
+  (label: string, destination: FixtureState) => (key: boolean) => (
+    <Button
+      enter={key}
+      onClick={() => navigateToFixture(destination)}
+      variant={key ? 'primary' : 'quiet'}
+    >
+      {label}
+    </Button>
+  );
+
 export const fixtureBackControl = (
   label: string,
   destination: FixtureState,
 ) => (
   <button
-    className="inline-flex min-h-11 w-fit items-center text-muted-foreground text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+    className="inline-flex min-h-11 w-fit items-center gap-2.5 font-[650] focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-offset-3"
     onClick={() => navigateToFixture(destination)}
     type="button"
   >
-    ← {label}
+    <span>←</span>
+    <span className="underline decoration-2 underline-offset-4">{label}</span>
   </button>
 );
 

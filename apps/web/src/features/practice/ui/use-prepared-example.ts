@@ -13,6 +13,8 @@ export const usePreparedExample = (
 ) => {
   const [loaded, setExample] = useState(initialExample);
   const example = loaded ?? initialExample;
+  // The card has asked for the example and it has not come yet.
+  const [preparing, setPreparing] = useState(false);
   const pendingRef = useRef<Promise<PreparedExampleSentence | null> | null>(
     null,
   );
@@ -20,18 +22,22 @@ export const usePreparedExample = (
     if (example !== null) {
       return Promise.resolve(example);
     }
-    pendingRef.current ??= prepareExamples({ data: [entryId] })
-      .then(
-        (prepared) =>
-          prepared.find((candidate) => candidate.entryId === entryId)
-            ?.example ?? null,
-      )
-      .catch(() => null)
-      .then((prepared) => {
-        setExample(prepared);
-        return prepared;
-      });
+    if (pendingRef.current === null) {
+      setPreparing(true);
+      pendingRef.current = prepareExamples({ data: [entryId] })
+        .then(
+          (prepared) =>
+            prepared.find((candidate) => candidate.entryId === entryId)
+              ?.example ?? null,
+        )
+        .catch(() => null)
+        .then((prepared) => {
+          setExample(prepared);
+          setPreparing(false);
+          return prepared;
+        });
+    }
     return pendingRef.current;
   };
-  return { example, loadExample } as const;
+  return { example, loadExample, preparing: preparing && example === null };
 };

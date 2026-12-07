@@ -44,7 +44,7 @@ export const WordRelationFixture = () => {
   return (
     <PageLayout
       backControl={fixtureBackControl(mixedUnit.name, 'unit')}
-      title={`${mixedUnit.name} · Synonyme und Gegenteile`}
+      title="Synonyme und Gegenteile"
     >
       <WordRelationReview
         onSaved={() => Promise.resolve()}

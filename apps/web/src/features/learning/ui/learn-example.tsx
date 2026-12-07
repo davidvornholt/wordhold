@@ -22,7 +22,7 @@ export const LearnExample = ({
   if (pending) {
     return (
       <ExampleFrame sentence={null}>
-        <p className="text-muted-foreground text-sm" role="status">
+        <p className="text-muted-foreground" role="status">
           Beispielsatz wird vorbereitet …
         </p>
       </ExampleFrame>

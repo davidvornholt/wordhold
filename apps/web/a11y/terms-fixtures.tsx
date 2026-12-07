@@ -16,7 +16,7 @@ import { CardRail } from '../src/shared/ui/card-rail';
 import { FocusLayout } from '../src/shared/ui/focus-layout';
 import { WordCard } from '../src/shared/ui/word-card';
 import { termsSubject } from './course-fixture-data';
-import { fixtureBackControl, fixtureControl } from './fixture-controls';
+import { fixtureBackControl, fixtureKey } from './fixture-controls';
 import { navigateToFixture } from './fixture-state';
 
 const term = 'Katalysator';
@@ -107,11 +107,7 @@ const submittedAnswer =
 export const TermsLearnFixture = () => (
   <FocusLayout exit={backControl} title="Chemie · Kennenlernen">
     <LearnPass
-      completionControls={fixtureControl(
-        'Jetzt üben · Begriff → Definition',
-        'terms-practice',
-        'primary',
-      )}
+      completionControls={fixtureKey('Jetzt üben', 'terms-practice')}
       directionLabel={directionLabel('to_native', termsSubject)}
       items={[learnItem]}
       onIntroduce={() => Promise.resolve()}
@@ -125,18 +121,14 @@ export const TermsLearnFixture = () => (
 export const TermsPracticeFixture = () => (
   <FocusLayout exit={backControl} title={title}>
     <CardRail
-      activeIndex={0}
-      activeOutcome={null}
       description="0 von 1 Karte bearbeitet"
+      done={0}
       label={null}
-      progress="0 von 1"
-      ticks={[null]}
+      total={1}
     />
     <CardPractice
-      deck={0}
       item={practiceItem}
       mode="scheduled"
-      onJudged={() => undefined}
       onNext={() => navigateToFixture('practice-empty')}
       prepareExamples={withoutExamples}
       repeated={false}
@@ -155,17 +147,15 @@ export const TermsFeedbackFixture = () => {
   return (
     <FocusLayout exit={backControl} title={title}>
       <WordCard
-        deck={0}
         actions={
           <ContinueActions
-            busy={false}
             feedbackId={feedbackId}
             kind="terms"
             nextButtonRef={nextButtonRef}
             onOverrule={() => undefined}
             overrulable={true}
-            resolution={null}
             retypeMissing={typed.trim() === ''}
+            saving={null}
           />
         }
         instruction="Erkläre den Begriff"
@@ -177,15 +167,14 @@ export const TermsFeedbackFixture = () => {
           answerLanguage="de"
           busy={false}
           dictated={false}
-          example={null}
           id={feedbackId}
           kind="terms"
           repeated={false}
           result={missedPoint}
           retype={
             <RetypeLine
+              attempt={submittedAnswer}
               busy={false}
-              characters={null}
               hintId={`${promptId}-retype-hint`}
               inputRef={retypeRef}
               kind="terms"
@@ -200,11 +189,10 @@ export const TermsFeedbackFixture = () => {
               showSource={true}
             />
           }
-          sentence={null}
+          retypeMessage={null}
           skipped={false}
           spellingPitfalls={null}
           submittedAnswer={submittedAnswer}
-          targetLanguage="de"
           word={null}
         />
       </WordCard>

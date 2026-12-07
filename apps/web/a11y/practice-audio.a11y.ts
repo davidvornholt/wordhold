@@ -99,9 +99,33 @@ test('pending feedback preparation cannot outlive its practice card', async ({
   await page.getByRole('button', { name: 'Prüfen' }).click();
 
   await expect(page.getByText('Richtig')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Weiter' })).toBeDisabled();
+  await expect(page.getByText('Beispielsatz wird vorbereitet …')).toBeVisible();
 
   await page.getByRole('button', { name: 'Sitzung ausblenden' }).click();
+  await page.getByRole('button', { name: 'Beispielsatz freigeben' }).click();
+  await expect
+    .poll(() => page.evaluate(() => Reflect.get(globalThis, '__audioUrls')))
+    .toEqual([]);
+});
+
+test('a card moves on while its example sentence is still being prepared', async ({
+  page,
+}) => {
+  await page.addInitScript(audioRecorderScript);
+  await page.goto('/?state=practice-session&deferred-example=true');
+  const answer = page.getByLabel('Deine Antwort');
+  await answer.fill('memory');
+  await answer.press('Enter');
+
+  // The verdict is there, so the card does not wait for the sentence.
+  const next = page.getByRole('button', { name: 'Weiter' });
+  await expect(page.getByText('Beispielsatz wird vorbereitet …')).toBeVisible();
+  await expect(next).toBeFocused();
+  await next.press('Enter');
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'Erinnerung' }),
+  ).toHaveCount(0);
+
   await page.getByRole('button', { name: 'Beispielsatz freigeben' }).click();
   await expect
     .poll(() => page.evaluate(() => Reflect.get(globalThis, '__audioUrls')))

@@ -4,7 +4,7 @@ import {
   redirect,
   useRouter,
 } from '@tanstack/react-router';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import type {
   CourseOutline,
   CourseUnit,
@@ -19,20 +19,20 @@ import {
   reorderCourseUnits,
 } from '../../../../../features/courses/services/server-fns';
 import { EditableBook } from '../../../../../features/courses/ui/book-editor';
-import { listItemNameClass } from '../../../../../features/courses/ui/list-item-name-styles';
 import { bookSummary } from '../../../../../features/courses/ui/progress-status';
-import { UnitList } from '../../../../../features/courses/ui/unit-list';
+import { UnitSection } from '../../../../../features/courses/ui/unit-list';
 import { getCourse } from '../../../../../features/import/server-fns';
 import { isListCourse } from '../../../../../shared/directions';
 import { notFoundOnMissingRecord } from '../../../../../shared/routing/missing-record';
 import { ActionLink } from '../../../../../shared/ui/action-link';
 import { BackLink } from '../../../../../shared/ui/back-link';
+import { faultClass } from '../../../../../shared/ui/fault-styles';
+import { PageFloor } from '../../../../../shared/ui/page-floor';
 import { PageLayout } from '../../../../../shared/ui/page-layout';
-import { cardClass } from '../../../../../shared/ui/surface-styles';
+import { rowLinkClass } from '../../../../../shared/ui/page-styles';
 import {
   PlaceDirectionPlan,
-  PlaceSentencePractice,
-  PlaceWordRelations,
+  PlaceExtraLinks,
   PlaceWords,
 } from '../../-place-screen';
 
@@ -43,39 +43,31 @@ type BookUnitsProps = {
   readonly offerImport: boolean;
 };
 
-const BookUnits = ({ courseId, units, offerImport }: BookUnitsProps) => {
-  const headingId = useId();
-  return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="font-display text-xl" id={headingId}>
-          Einheiten
-        </h2>
-        {offerImport ? (
-          <ActionLink
-            params={{ courseId }}
-            to="/courses/$courseId/import"
-            variant="quiet"
-          >
-            Seite fotografieren
-          </ActionLink>
-        ) : null}
-      </div>
-      <UnitList
-        renderUnitLink={(unit) => (
-          <Link
-            className={listItemNameClass}
-            params={{ courseId, unitId: unit.id }}
-            to="/courses/$courseId/units/$unitId"
-          >
-            {unit.name}
-          </Link>
-        )}
-        units={units}
-      />
-    </section>
-  );
-};
+const BookUnits = ({ courseId, units, offerImport }: BookUnitsProps) => (
+  <UnitSection
+    importAction={
+      offerImport ? (
+        <ActionLink
+          params={{ courseId }}
+          to="/courses/$courseId/import"
+          variant="quiet"
+        >
+          Seite fotografieren
+        </ActionLink>
+      ) : null
+    }
+    renderUnitLink={(unit) => (
+      <Link
+        className={rowLinkClass}
+        params={{ courseId, unitId: unit.id }}
+        to="/courses/$courseId/units/$unitId"
+      >
+        {unit.name}
+      </Link>
+    )}
+    units={units}
+  />
+);
 
 const unitsOf = (
   outline: CourseOutline,
@@ -112,7 +104,7 @@ const BookScreen = () => {
   if (book === undefined) {
     return (
       <PageLayout backControl={backControl} title={course.name}>
-        <p className={`${cardClass} font-medium`}>
+        <p className={faultClass}>
           Dieses Buch gehört nicht zu dieser Sprache.
         </p>
       </PageLayout>
@@ -153,7 +145,9 @@ const BookScreen = () => {
         summary={bookSummary(book, units)}
         units={units}
       >
-        {book.entries === 0 || book.directions.length === 0 ? null : (
+        {book.entries === 0 || book.directions.length === 0 ? (
+          <PageFloor />
+        ) : (
           <PlaceDirectionPlan
             courseId={course.id}
             place={wordPlace}
@@ -161,13 +155,7 @@ const BookScreen = () => {
             subject={course}
           />
         )}
-        <PlaceSentencePractice
-          courseId={course.id}
-          place={wordPlace}
-          progress={book}
-          subject={course}
-        />
-        <PlaceWordRelations
+        <PlaceExtraLinks
           courseId={course.id}
           place={wordPlace}
           progress={book}

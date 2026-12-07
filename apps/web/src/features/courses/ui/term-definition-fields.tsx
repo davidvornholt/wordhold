@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { faultClass } from '../../../shared/ui/fault-styles';
 import {
   entryTextLineClass,
   entryWordLineClass,
@@ -164,16 +165,14 @@ export const TermDefinitionFields = ({
           }
         />
         <div className="flex min-h-5 flex-col gap-1 text-sm">
-          {hint === null ? null : (
-            <p className="text-warning-foreground">{hint}</p>
-          )}
+          {hint === null ? null : <p className="font-[650]">{hint}</p>}
           {suggested !== null && draft.definition === suggested ? (
-            <p className="text-muted-foreground text-xs">
+            <p className="text-muted-foreground">
               KI-Vorschlag. Prüfe ihn vor dem {reviewStep}.
             </p>
           ) : null}
           {suggestionError ? (
-            <p className="text-destructive" role="alert">
+            <p className={faultClass} role="alert">
               Die Definition konnte nicht vorgeschlagen werden. Schreib sie
               selbst oder versuche es noch einmal.
             </p>

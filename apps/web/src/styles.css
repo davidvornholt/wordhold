@@ -1,11 +1,10 @@
 /* biome-ignore lint/nursery/useLayeredStyles: The imported stylesheet declares its own cascade layers. */
 @import "tailwindcss";
-@import "@fontsource/spectral/400.css" layer(base);
-@import "@fontsource/spectral/600.css" layer(base);
-@import "@fontsource/spectral/400-italic.css" layer(base);
-@import "@fontsource-variable/hanken-grotesk" layer(base);
+@import "@fontsource-variable/bricolage-grotesque/standard.css" layer(base);
 /* biome-ignore lint/nursery/useLayeredStyles: The imported stylesheet declares its own cascade layers. */
 @import "@wordhold/ui/theme.css";
+/* biome-ignore lint/nursery/useLayeredStyles: The imported stylesheet declares Tailwind utilities, which Tailwind puts in its utilities layer. */
+@import "./shared/letters/letters.css";
 
 @source "./**/*.{ts,tsx}";
 @source "../a11y/**/*.{ts,tsx}";
@@ -32,94 +31,67 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-paper: var(--paper);
+  --color-print: var(--print);
   --radius: var(--radius);
-  --font-display: var(--font-display);
   --font-body: var(--font-body);
   --default-transition-duration: var(--motion-base);
   --default-transition-timing-function: var(--motion-ease);
   --ease-out: var(--motion-ease);
   --ease-settle: var(--motion-ease-settle);
-  --animate-rise: rise var(--motion-slow) var(--motion-ease) both;
-  --animate-settle: settle var(--motion-base) var(--motion-ease-settle) both;
-  --animate-deal-in: deal-in var(--motion-base) var(--motion-ease)
-    calc(var(--motion-fast) / 2) both;
-  --animate-draw: draw var(--motion-slow) var(--motion-ease) both;
-  --animate-ink: ink var(--motion-base) var(--motion-ease) both;
+  --animate-appear: appear var(--motion-base) var(--motion-ease) both;
   --animate-scan: scan var(--motion-loop) var(--motion-ease) infinite;
 
-  @keyframes rise {
+  /* What a verdict or a new step shows comes in without moving. */
+  @keyframes appear {
     from {
       opacity: 0;
-      transform: translateY(0.75rem);
     }
   }
 
-  @keyframes settle {
-    from {
-      transform: scale(0.985);
-    }
-  }
-
-  /*
-   * The next card rises from the stack as the answered one leaves to the
-   * left. Scaled from its foot (origin-bottom on the card), it starts where
-   * the nearest waiting card's edge shows: a little lower and narrower. It
-   * starts once the answered card has all but faded, so the words of the two
-   * cards don't show through each other.
-   */
-  @keyframes deal-in {
-    from {
-      opacity: 0;
-      transform: translateY(0.375rem) scale(0.96);
-    }
-  }
-
-  /* A pen stroke drawn along its path; the path sets pathLength="1". */
-  @keyframes draw {
-    from {
-      stroke-dashoffset: 1;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
-  /* Handwriting appearing on the card, a little after the stroke before it. */
-  @keyframes ink {
-    from {
-      opacity: 0;
-      transform: translateY(0.25rem);
-    }
-  }
-
-  /* A mark running along the answer line while the answer is checked. */
+  /* A gap running along the rule while the answer is checked. */
   @keyframes scan {
     from {
       transform: translateX(-100%);
     }
     to {
-      transform: translateX(300%);
+      transform: translateX(400%);
     }
   }
 }
 
-@keyframes strike {
-  from {
-    background-size: 0% 0.125rem;
-  }
-}
-
 /*
- * The answered card, buttons and all, slides a short way left and fades. It
- * plays only in the transition dealCard starts, which marks the root with
- * data-dealing, so a route change still cross-fades the card like the rest
- * of the page. The next card animates its own entrance (deal-in) inside the
- * live new image, so its image is not animated twice.
+ * One typeface in three settings. Running text is set at the small optical
+ * size, a heading at a middle one and heavier, and a word that is shown as
+ * a word at the display cut the standing letters use, so a word in a list
+ * and a word on a shelf are the same letters.
  */
-@keyframes deal-out {
-  to {
-    opacity: 0;
-    transform: translateX(-1.5rem);
+@layer base {
+  html {
+    background-color: var(--background);
+  }
+
+  body {
+    font-weight: 450;
+    font-variation-settings: "opsz" 14;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--foreground);
+    color: var(--background);
+  }
+
+  button,
+  [role="button"],
+  summary,
+  label:has(input:not(:disabled)) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
   }
 }
 
@@ -134,21 +106,6 @@
   ::view-transition-new(root) {
     animation-duration: var(--motion-base);
     animation-timing-function: var(--motion-ease);
-  }
-
-  ::view-transition-group(practice-card) {
-    animation-duration: var(--motion-base);
-    animation-timing-function: var(--motion-ease);
-  }
-
-  :root[data-dealing]::view-transition-old(practice-card) {
-    animation: deal-out var(--motion-fast) var(--motion-ease) both;
-    mix-blend-mode: normal;
-  }
-
-  :root[data-dealing]::view-transition-new(practice-card) {
-    animation: none;
-    mix-blend-mode: normal;
   }
 
   /*
@@ -186,38 +143,124 @@
 @custom-variant filing-card (:root[data-filing="card"] &);
 @custom-variant filing-row (:root[data-filing="row"] &);
 
+/* A heading: the middle optical size, heavy and set tight. */
+@utility font-display {
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-variation-settings: "opsz" 40;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
 /*
- * Every screen anchors navigation and titles to the same column, so moving
- * between them never shifts those landmarks. A task may widen its workbench
- * without moving the shared anchors.
+ * A word shown as a word, without the letter engine: the display cut the
+ * standing letters use, at their weight and width.
+ */
+@utility font-word {
+  font-family: var(--font-display);
+  font-weight: 620;
+  font-stretch: var(--word-stretch);
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.02em;
+}
+
+/*
+ * Every screen sets its content on the same left edge, so moving between
+ * screens never shifts the wordmark, the way back or a title. The page is
+ * as wide as the window, as words are set large; text keeps its own measure.
  */
 @utility page-column {
-  @apply mx-auto w-full max-w-3xl;
+  inline-size: 100%;
+  max-inline-size: 96rem;
+  margin-inline: auto;
+  padding-inline: var(--page-margin);
 }
 
-/* A quiet kicker above a value or heading, in sentence case like all text. */
+@layer base {
+  :root {
+    --page-margin: 1rem;
+  }
+
+  @media (min-width: 40rem) {
+    :root {
+      --page-margin: 2.5rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    :root {
+      --page-margin: 3.5rem;
+    }
+  }
+}
+
+/* A label above a value, a word or a group: small, heavy and quiet. */
 @utility eyebrow {
-  @apply text-muted-foreground text-sm;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.3;
 }
 
 /*
- * The practice or learning card keeps its own view-transition group, so
- * dealing a card moves it instead of cross-fading it with the page.
+ * The rule a word stands on, and the thin rule everything else is set on. A
+ * shelf ends where its word ends, which the tail of a letter at an end of
+ * the word goes by (tail-gap).
+ *
+ * The rule of a shelf comes with the letters of its word. Its bottom border
+ * only keeps the room, and the rule is painted there as a background, which
+ * can be as long as it has been drawn. While the letters of the word are not
+ * built yet (data-unbuilt in standing-word.tsx), the rule is not drawn. As
+ * the letters drop in, the engine draws it from the left (shelf-rule.ts). On paper, where backgrounds are left out, the border is
+ * the rule.
  */
-@utility practice-card {
-  view-transition-name: practice-card;
-}
+@utility shelf {
+  --tail-ground: var(--background);
+  --tail-ends: 1;
 
-/*
- * A wrong answer struck through, drawn from its first letter to its last.
- * The line is a background, so it follows an answer that wraps.
- */
-@utility struck {
-  background-image: linear-gradient(var(--destructive), var(--destructive));
+  border-block-end: var(--rule-shelf) solid transparent;
+  background-image: linear-gradient(var(--foreground) 0 0);
   background-repeat: no-repeat;
-  background-position: 0 58%;
-  background-size: 100% 0.125rem;
-  animation: strike var(--motion-slow) var(--motion-ease) both;
+  background-position: left bottom;
+  background-size: 100% var(--rule-shelf);
+  background-origin: border-box;
+
+  /* biome-ignore lint/nursery/useLayeredStyles: Tailwind puts a utility, and with it the rules nested in it, in its utilities layer. */
+  &:has(> .word[data-unbuilt]) {
+    background-size: 0 var(--rule-shelf);
+  }
+
+  @media print {
+    border-block-end-color: var(--foreground);
+    background-image: none;
+  }
+}
+
+@utility rule {
+  border-block-end: var(--rule-thin) solid var(--foreground);
+}
+
+@utility rule-top {
+  border-block-start: var(--rule-thin) solid var(--foreground);
+}
+
+/*
+ * The floor: a thick rule from one edge of the window to the other, on an
+ * element that keeps the width of its column. Its color is painted as a
+ * border image set far out to both sides, which widens nothing.
+ */
+@utility floor {
+  block-size: var(--rule-shelf);
+  border-image: conic-gradient(var(--foreground) 0 0) fill 0 / / 0 100vw;
+}
+
+/*
+ * What stays at the bottom of the window under a floor of its own, such as
+ * the bar of a selection: the page's ground from one edge of the window to
+ * the other, so it covers whatever scrolls behind it.
+ */
+@utility ground-across {
+  border-image: conic-gradient(var(--background) 0 0) fill 0 / / 0 100vw;
 }
 
 /* The persistent top bar keeps its own view-transition group. */
@@ -225,16 +268,14 @@
   view-transition-name: app-header;
 }
 
-@utility verification-screen {
-  @apply flex flex-col gap-4 py-6;
-}
-
-@utility verification-header {
-  @apply page-column flex flex-col gap-4 px-6 xl:max-w-7xl;
-}
-
+/*
+ * The verification workbench: the photograph beside what was read from it.
+ * From xl up the two stand side by side, and the reading runs into the
+ * page's right margin by the width of its rows' action column, so the lines
+ * written on end at the margin and both panes get their room.
+ */
 @utility verification-workbench {
-  @apply mx-auto grid w-full max-w-7xl gap-6 px-6 xl:grid-cols-2;
+  @apply grid gap-x-6 gap-y-8 pt-2 xl:-me-11 xl:grid-cols-2;
 }
 
 /*
@@ -242,9 +283,26 @@
  * checked against, capped to the viewport so the whole page stays visible.
  */
 @utility verification-image-pane {
-  @apply w-full max-w-xl justify-self-center xl:sticky xl:top-6 xl:max-w-none xl:self-start;
+  @apply w-full max-w-xl xl:sticky xl:top-6 xl:max-w-none xl:self-start;
 }
 
 @utility verification-form-pane {
-  @apply flex w-full max-w-3xl flex-col gap-4 justify-self-center xl:max-w-none;
+  @apply flex w-full min-w-0 max-w-3xl flex-col gap-7 xl:max-w-none;
+}
+
+/*
+ * A photographed page arriving on the capture screen's shelf: it comes down
+ * the last bit and settles. The duration token is zero with reduced motion,
+ * so the sheet is simply there.
+ */
+@utility capture-sheet-arrive {
+  animation: capture-sheet-arrive var(--motion-slow) var(--motion-ease-settle)
+    both;
+}
+
+@keyframes capture-sheet-arrive {
+  from {
+    opacity: 0;
+    translate: 0 -1.25rem;
+  }
 }

@@ -4,8 +4,7 @@ import {
   withoutQueuedPage,
 } from '../src/features/import/services/upload-queue';
 import { CaptureScreen } from '../src/features/import/ui/capture-screen';
-import { fixtureBackControl } from './fixture-controls';
-import { navigateToFixture } from './fixture-state';
+import { fixtureBackControl, fixtureKey } from './fixture-controls';
 import { photographedPage } from './verification-fixture-data';
 
 type ImportFixtureState =
@@ -127,15 +126,9 @@ export const ImportFixture = ({
       }}
       pages={pages}
       reviewAction={
-        pages.length > 0 && pages.every((page) => page.stage === 'ready') ? (
-          <button
-            className="bg-primary px-4 py-2 text-primary-foreground text-sm"
-            onClick={() => navigateToFixture('verification-batch-first')}
-            type="button"
-          >
-            Stapel prüfen
-          </button>
-        ) : null
+        pages.length > 0 && pages.every((page) => page.stage === 'ready')
+          ? fixtureKey('Stapel prüfen', 'verification-batch-first')
+          : null
       }
     />
   );

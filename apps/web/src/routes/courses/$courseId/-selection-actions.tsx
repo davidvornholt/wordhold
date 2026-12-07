@@ -1,4 +1,7 @@
-import type { StudyAction } from '../../../features/courses/ui/study-action';
+import {
+  type StudyAction,
+  studyActionLabels,
+} from '../../../features/courses/ui/study-action';
 import { ActionLink } from '../../../shared/ui/action-link';
 import type { StudyRouteSearch } from './-study-link';
 
@@ -10,6 +13,9 @@ type SelectionActionsProps = {
   readonly search: Omit<StudyRouteSearch, 'direction' | 'mode' | 'from'>;
   // Only a language course's words have example sentences to translate.
   readonly sentences: boolean;
+  // The page has no key of its own, so the selection's leading action is
+  // the one Enter presses.
+  readonly screenKey?: boolean;
 };
 
 // Words already met can also be practised in their example sentences. Until
@@ -19,22 +25,25 @@ export const SelectionActions = ({
   action,
   search,
   sentences,
+  screenKey = false,
 }: SelectionActionsProps) => (
   <>
     <ActionLink
+      aria-label={studyActionLabels[action.intent].name}
+      enter={screenKey && action.primary}
       params={{ courseId }}
       search={{ ...search, mode: action.intent }}
       to="/courses/$courseId/study"
-      variant={action.primary ? 'primary' : 'outline'}
+      variant={action.primary ? 'primary' : 'quiet'}
     >
-      Auswahl {action.intent === 'learn' ? 'kennenlernen' : 'üben'}
+      {studyActionLabels[action.intent].label}
     </ActionLink>
     {sentences && action.intent === 'practice' ? (
       <ActionLink
         params={{ courseId }}
         search={search}
         to="/courses/$courseId/sentences"
-        variant="outline"
+        variant="quiet"
       >
         Sätze übersetzen
       </ActionLink>

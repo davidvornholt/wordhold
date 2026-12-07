@@ -1,4 +1,5 @@
-// The name in each row of a list that opens it: a book or unit, which callers
-// render as a link, or an entry, whose button opens its details.
-export const listItemNameClass =
-  'w-fit text-left font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2';
+import { rowNameClass } from '../../../shared/ui/page-styles';
+
+// The name of a list row where the name alone opens the row, beside other
+// controls of its own. A row that is one link uses `rowLinkClass`.
+export const listItemNameClass = `${rowNameClass} w-fit text-left decoration-2 underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring`;

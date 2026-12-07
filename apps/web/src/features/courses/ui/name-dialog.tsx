@@ -1,7 +1,9 @@
 import { type ReactNode, useState } from 'react';
 import { Button } from '../../../shared/ui/button';
 import { Dialog } from '../../../shared/ui/dialog';
-import { fieldOnCardClass } from '../../../shared/ui/field-styles';
+import { faultClass } from '../../../shared/ui/fault-styles';
+import { entryWordLineClass } from '../../../shared/ui/field-styles';
+import { actionRowClass } from '../../../shared/ui/page-styles';
 import { useNameDraft } from './use-name-draft';
 
 type NameDialogProps = {
@@ -24,9 +26,10 @@ type NameDialogProps = {
   readonly failedMessage: string;
 };
 
-// Naming something new, or renaming it, in a dialog with one field. A taken
-// name or a failed save is explained in the dialog, which stays open to try
-// again; a saved name closes it.
+// Naming something new, or renaming it, in a dialog with one field, written
+// in the letters the name will stand in. A taken name or a failed save is
+// explained in the dialog, which stays open to try again; a saved name
+// closes it.
 export const NameDialog = ({
   openLabel,
   title,
@@ -70,12 +73,12 @@ export const NameDialog = ({
         open={open}
         title={title}
       >
-        <form className="flex flex-col gap-4" onSubmit={submit}>
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium">{label}</span>
+        <form className="flex flex-col gap-5" onSubmit={submit}>
+          <label className="flex flex-col gap-1">
+            <span className="eyebrow">{label}</span>
             <input
               autoFocus={true}
-              className={fieldOnCardClass}
+              className={entryWordLineClass}
               disabled={busy}
               maxLength={maxLength}
               onChange={(event) => setName(event.target.value)}
@@ -84,12 +87,12 @@ export const NameDialog = ({
             />
           </label>
           {error === null ? null : (
-            <p className="text-destructive text-sm" role="alert">
+            <p className={faultClass} role="alert">
               {error}
             </p>
           )}
-          <div className="flex flex-wrap items-center gap-4">
-            <Button disabled={!submittable} type="submit">
+          <div className={actionRowClass}>
+            <Button disabled={!submittable} enter={true} type="submit">
               {submitText}
             </Button>
             <Button

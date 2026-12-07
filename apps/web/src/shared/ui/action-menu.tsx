@@ -1,4 +1,3 @@
-import { EllipsisIcon } from 'lucide-react';
 import {
   type KeyboardEvent,
   type RefObject,
@@ -7,6 +6,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { actionClass } from './action-styles';
 import { Button } from './button';
 
 export type ActionMenuItem = {
@@ -24,9 +24,6 @@ type ActionMenuProps = {
   readonly triggerRef: RefObject<HTMLButtonElement | null>;
 };
 
-const itemClass =
-  'flex min-h-11 w-full items-center whitespace-nowrap px-4 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2';
-
 const nextIndex = (
   key: string,
   current: number,
@@ -34,8 +31,10 @@ const nextIndex = (
 ): number | null => {
   switch (key) {
     case 'ArrowDown':
+    case 'ArrowRight':
       return (current + 1) % count;
     case 'ArrowUp':
+    case 'ArrowLeft':
       return (current - 1 + count) % count;
     case 'Home':
       return 0;
@@ -46,7 +45,11 @@ const nextIndex = (
   }
 };
 
-// Opens upward, because it serves bars that sit at the bottom of the viewport.
+// The further actions of a bar at the bottom of the window. They open as a
+// strip of links above the bar and as wide as it, on the page's ground. The
+// strip covers the bar's rule with its own, so the bar looks grown by a
+// line and nothing floats over the page as a box. The bar has to be
+// positioned, since the strip is placed against it.
 export const ActionMenu = ({ label, items, triggerRef }: ActionMenuProps) => {
   const [open, setOpen] = useState(false);
   const menuId = useId();
@@ -105,23 +108,21 @@ export const ActionMenu = ({ label, items, triggerRef }: ActionMenuProps) => {
   };
 
   return (
-    <div className="relative" ref={rootRef}>
+    <div ref={rootRef}>
       <Button
         aria-controls={open ? menuId : undefined}
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label={label}
         onClick={() => (open ? closeToTrigger() : setOpen(true))}
         ref={triggerRef}
-        title={label}
-        variant="icon"
+        variant="quiet"
       >
-        <EllipsisIcon aria-hidden={true} className="size-4" />
+        {label}
       </Button>
       {open ? (
         <div
           aria-label={label}
-          className="absolute right-0 bottom-full z-10 mb-2 border border-border bg-card shadow-lg"
+          className="ground-across before:floor absolute inset-x-0 bottom-full flex animate-appear flex-wrap justify-end gap-x-7 pt-2 before:absolute before:inset-x-0 before:bottom-full"
           id={menuId}
           onKeyDown={onMenuKeyDown}
           ref={menuRef}
@@ -131,11 +132,7 @@ export const ActionMenu = ({ label, items, triggerRef }: ActionMenuProps) => {
           {items.map((item) => (
             <button
               aria-haspopup={item.opensDialog === true ? 'dialog' : undefined}
-              className={
-                item.destructive === true
-                  ? `${itemClass} text-destructive`
-                  : itemClass
-              }
+              className={actionClass('quiet')}
               key={item.label}
               onClick={() => {
                 setOpen(false);

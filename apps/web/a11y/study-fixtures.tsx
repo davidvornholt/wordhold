@@ -1,6 +1,9 @@
 import { sessionOptions } from '../src/features/practice/services/session-options';
 import { SessionStart } from '../src/features/practice/ui/session-start';
-import { UnlearnedNotice } from '../src/features/practice/ui/unlearned-notice';
+import {
+  StudyScheduleNote,
+  UnlearnedNotice,
+} from '../src/features/practice/ui/unlearned-notice';
 import { countNoun } from '../src/shared/format/count';
 import { Button } from '../src/shared/ui/button';
 import { FocusLayout } from '../src/shared/ui/focus-layout';
@@ -23,22 +26,26 @@ export const StudyStartFixture = ({
     }
     title={unlearned ? 'Auswahl · Üben' : 'Unit 3 – Holidays · Üben'}
   >
-    {unlearned ? (
-      <UnlearnedNotice
-        learnAction={
-          <Button
-            onClick={() => navigateToFixture('learn-start')}
-            variant="outline"
-          >
-            Auswahl kennenlernen
-          </Button>
-        }
-        practisable={true}
-        unlearned={1}
-      />
-    ) : null}
     <SessionStart
       itemNoun={{ singular: 'Karte', plural: 'Karten' }}
+      notes={
+        <>
+          {unlearned ? (
+            <UnlearnedNotice
+              learnAction={
+                <Button
+                  onClick={() => navigateToFixture('learn-start')}
+                  variant="quiet"
+                >
+                  Auswahl kennenlernen
+                </Button>
+              }
+              unlearned={1}
+            />
+          ) : null}
+          <StudyScheduleNote />
+        </>
+      }
       options={sessionOptions(
         ['to_target', 'to_native'],
         englishSubject,
@@ -57,7 +64,7 @@ export const StudyStartFixture = ({
       preferenceKey="english-a2:study"
       renderStartAction={(option, rememberDirection) => (
         <Button
-          className="w-fit"
+          enter={true}
           onClick={() => {
             rememberDirection();
             navigateToFixture('study-session');

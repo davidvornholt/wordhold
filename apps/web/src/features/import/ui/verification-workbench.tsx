@@ -1,12 +1,12 @@
+import type { ReactNode } from 'react';
 import { countNoun } from '../../../shared/format/count';
 import type { BatchReviewSession } from '../schemas/batch-review-search';
 import type { BookSelectionData } from '../schemas/import-payload';
 import type { Book, Unit, UnitEntry } from '../services/repository';
 import { AudioRecovery } from './audio-recovery';
-import { BatchReviewProgress } from './batch-review-progress';
 import type { DraftEntry } from './entry-row';
 import { ExtractionRecovery } from './extraction-recovery';
-import { VerificationImage } from './verification-image';
+import { VerificationPage } from './verification-page';
 import { VerifyForm } from './verify-form';
 import type { VerificationEntry } from './verify-form-selection';
 
@@ -15,6 +15,8 @@ type CompletedPage = {
 };
 
 type VerificationWorkbenchProps = {
+  readonly backControl: ReactNode;
+  readonly courseName: string;
   readonly batchIsLastPage: boolean;
   readonly batchSession: BatchReviewSession | null;
   readonly books: ReadonlyArray<Book>;
@@ -58,7 +60,12 @@ const formSubmitLabel = (
     : `${countNoun(entryCount, 'Eintrag', 'Einträge')} importieren`;
 };
 
+// The photographed vocabulary page beside the entries read from it. Once the
+// page is imported, what happens with its pronunciation stands in the
+// entries' place.
 export const VerificationWorkbench = ({
+  backControl,
+  courseName,
   batchIsLastPage,
   batchSession,
   books,
@@ -78,54 +85,53 @@ export const VerificationWorkbench = ({
   targetLabel,
   units,
 }: VerificationWorkbenchProps) => (
-  <div className="verification-workbench">
-    <div className="verification-image-pane">
-      <VerificationImage
-        alt="Fotografierte Vokabelseite"
-        src={pageImageSource}
-      />
-    </div>
-    <div className="verification-form-pane">
-      {batchSession === null ? null : (
-        <BatchReviewProgress
-          position={batchSession.position + 1}
-          total={batchSession.pageIds.length}
-        />
-      )}
-      {completed === null ? null : (
-        <AudioRecovery
-          busy={busy}
-          error={error}
-          imported={completed.imported}
-          onRetry={onRetryAudio}
-        />
-      )}
-      {completed === null && extractionKey === null ? (
-        <ExtractionRecovery
-          disabled={busy}
-          message="Die Seite wurde noch nicht ausgelesen oder das Auslesen ist fehlgeschlagen."
-          onRetry={onExtractionRetry}
-          retrying={busy}
-        />
-      ) : null}
-      {completed === null && extractionKey !== null ? (
-        <VerifyForm
-          books={books}
-          busy={busy}
-          existingEntries={existingEntries}
-          generateExample={generateExample}
-          initialEntries={initialEntries}
-          translateExample={translateExample}
-          initialUnitName={initialUnitName}
-          key={extractionKey}
-          onSubmit={onSubmit}
-          submitLabel={(entryCount) =>
-            formSubmitLabel(entryCount, batchSession, batchIsLastPage)
+  <VerificationPage
+    backControl={backControl}
+    batch={
+      batchSession === null
+        ? null
+        : {
+            position: batchSession.position + 1,
+            total: batchSession.pageIds.length,
           }
-          targetLabel={targetLabel}
-          units={units}
-        />
-      ) : null}
-    </div>
-  </div>
+    }
+    error={completed === null ? error : null}
+    image={{ alt: 'Fotografierte Vokabelseite', src: pageImageSource }}
+    title={`${courseName}: Seite überprüfen`}
+  >
+    {completed === null ? null : (
+      <AudioRecovery
+        busy={busy}
+        error={error}
+        imported={completed.imported}
+        onRetry={onRetryAudio}
+      />
+    )}
+    {completed === null && extractionKey === null ? (
+      <ExtractionRecovery
+        disabled={busy}
+        message="Die Seite wurde noch nicht ausgelesen oder das Auslesen ist fehlgeschlagen."
+        onRetry={onExtractionRetry}
+        retrying={busy}
+      />
+    ) : null}
+    {completed === null && extractionKey !== null ? (
+      <VerifyForm
+        books={books}
+        busy={busy}
+        existingEntries={existingEntries}
+        generateExample={generateExample}
+        initialEntries={initialEntries}
+        initialUnitName={initialUnitName}
+        key={extractionKey}
+        onSubmit={onSubmit}
+        submitLabel={(entryCount) =>
+          formSubmitLabel(entryCount, batchSession, batchIsLastPage)
+        }
+        targetLabel={targetLabel}
+        translateExample={translateExample}
+        units={units}
+      />
+    ) : null}
+  </VerificationPage>
 );

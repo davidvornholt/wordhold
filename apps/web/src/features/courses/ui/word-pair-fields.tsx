@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react';
 import type { ExampleDraft } from '../../../shared/examples/example-draft';
+import { faultClass } from '../../../shared/ui/fault-styles';
 import { entryWordLineClass } from '../../../shared/ui/field-styles';
 import { LineAction, LineWithAction } from '../../../shared/ui/line-action';
 import { movesOnEnter } from '../../../shared/ui/submit-on-enter';
@@ -181,21 +182,19 @@ export const WordPairFields = ({
 
   return (
     <div className="flex flex-col gap-1">
-      <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+      <div className="grid gap-x-10 gap-y-4 sm:grid-cols-2">
         {field('target', targetLabel)}
         {field('native', 'Deutsch')}
       </div>
       <div className="flex min-h-5 flex-col gap-1 text-sm">
-        {hint === null ? null : (
-          <p className="text-warning-foreground">{hint}</p>
-        )}
+        {hint === null ? null : <p className="font-[650]">{hint}</p>}
         {showHint ? (
-          <p className="text-muted-foreground text-xs">
+          <p className="text-muted-foreground">
             KI-Vorschlag. Prüfe ihn vor dem {reviewStep}.
           </p>
         ) : null}
         {suggestionError ? (
-          <p className="text-destructive" role="alert">
+          <p className={faultClass} role="alert">
             Die Übersetzung konnte nicht vorgeschlagen werden. Trage sie ein
             oder versuche es noch einmal.
           </p>

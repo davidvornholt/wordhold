@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { AudioRecovery } from '../src/features/import/ui/audio-recovery';
 import { finishAudioRecovery } from '../src/features/import/ui/audio-recovery-navigation';
+import { PageLayout } from '../src/shared/ui/page-layout';
 
 type Deferred = {
   readonly promise: Promise<void>;
@@ -46,42 +47,43 @@ export const DeferredAudioRecoveryFixture = () => {
 
   if (view === 'dashboard') {
     return (
-      <main className="page-column p-6">
-        <h1 className="font-display font-semibold text-2xl">Übersicht</h1>
-      </main>
+      <PageLayout backControl={null} title="Übersicht">
+        {null}
+      </PageLayout>
     );
   }
 
   if (view === 'stack') {
     return (
-      <main className="page-column flex flex-col gap-4 p-6">
-        <h1 className="font-display font-semibold text-2xl">
-          Seiten im Stapel
-        </h1>
+      <PageLayout backControl={null} title="Seiten im Stapel">
         <button onClick={() => deferredRef.current?.resolve()} type="button">
           Resolve pronunciation
         </button>
-      </main>
+      </PageLayout>
     );
   }
 
   return (
-    <main className="page-column flex flex-col gap-4 p-6">
-      <button
-        className="inline-flex min-h-11 w-fit items-center text-muted-foreground text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
-        onClick={() => {
-          activeRef.current = false;
-          setView('stack');
-        }}
-        type="button"
-      >
-        ← Seitenstapel
-      </button>
-      <h1 className="font-display font-semibold text-2xl">
-        English A2: Seite überprüfen
-      </h1>
+    <PageLayout
+      backControl={
+        <button
+          className="inline-flex min-h-11 w-fit items-center gap-2.5 font-[650] focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-offset-3"
+          onClick={() => {
+            activeRef.current = false;
+            setView('stack');
+          }}
+          type="button"
+        >
+          <span>←</span>
+          <span className="underline decoration-2 underline-offset-4">
+            Seitenstapel
+          </span>
+        </button>
+      }
+      title="English A2: Seite überprüfen"
+    >
       <AudioRecovery busy={busy} error={error} imported={1} onRetry={retry} />
-      <fieldset>
+      <fieldset className="flex flex-col items-start *:min-h-6">
         <legend>Test controls</legend>
         <button onClick={() => deferredRef.current?.resolve()} type="button">
           Resolve pronunciation
@@ -95,6 +97,6 @@ export const DeferredAudioRecoveryFixture = () => {
           Reject pronunciation
         </button>
       </fieldset>
-    </main>
+    </PageLayout>
   );
 };

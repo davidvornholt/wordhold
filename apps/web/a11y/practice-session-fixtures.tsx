@@ -11,7 +11,7 @@ import {
   type DeferredExamples,
   makeDeferredExamples,
 } from './deferred-examples';
-import { fixtureBackControl, fixtureControl } from './fixture-controls';
+import { fixtureBackControl, fixtureSummaryBack } from './fixture-controls';
 import { gradeFixtureAnswer } from './practice-session-grade';
 
 type FixtureCard = PracticeSession['items'][number];
@@ -74,6 +74,12 @@ export const PracticeSessionFixture = ({
   const fixtureSearch = new URLSearchParams(globalThis.location.search);
   const lateExample = fixtureSearch.get('late-example') === 'true';
   const deferredExample = fixtureSearch.get('deferred-example') === 'true';
+  // How long the server takes to answer, in milliseconds.
+  const latency = Number(fixtureSearch.get('latency') ?? '0');
+  const afterLatency = <Value,>(value: Value): Promise<Value> =>
+    new Promise((resolve) => {
+      globalThis.setTimeout(() => resolve(value), latency);
+    });
   const deferredRef = useRef<DeferredExamples | null>(null);
   const [showSession, setShowSession] = useState(true);
   let activeItems: ReadonlyArray<FixtureCard> = sessionItems ?? items;
@@ -99,11 +105,6 @@ export const PracticeSessionFixture = ({
       nextDueAt: null,
     },
   };
-  const backControl = fixtureControl(
-    'Zurück zur Übersicht',
-    'dashboard',
-    'quiet-muted',
-  );
   const preparedExamples = (entryIds: ReadonlyArray<string>) =>
     entryIds.map((entryId) => ({
       entryId,
@@ -128,13 +129,18 @@ export const PracticeSessionFixture = ({
     >
       {showSession ? (
         <SessionRunner
-          backControl={backControl}
-          emptyMessage="Für jetzt geschafft"
+          empty={{ title: 'Für jetzt geschafft', text: null, done: true }}
           mode={mode}
           prepareExamples={prepareExamples}
           preparePitfalls={withoutPitfalls}
+          renderBackControl={fixtureSummaryBack(
+            'Zurück zur Übersicht',
+            'dashboard',
+          )}
           session={session}
-          submit={(input) => gradeFixtureAnswer(activeItems, input)}
+          submit={async (input) =>
+            afterLatency(await gradeFixtureAnswer(activeItems, input))
+          }
           subject={subject}
         />
       ) : null}

@@ -7,6 +7,12 @@ import {
 } from '../../../shared/directions';
 import { countNoun } from '../../../shared/format/count';
 import { Callout } from '../../../shared/ui/callout';
+import { PageFloor } from '../../../shared/ui/page-floor';
+import {
+  bodyTextClass,
+  pageSummaryClass,
+  sectionHeadingClass,
+} from '../../../shared/ui/page-styles';
 import type { ExamDetail } from '../schemas/exam-models';
 import { MissedCards, RoundHistory } from './exam-readiness';
 import { ExamStanding } from './exam-standing';
@@ -14,10 +20,12 @@ import { ExamStanding } from './exam-standing';
 type ExamOverviewProps = {
   readonly exam: ExamDetail;
   readonly subject: CourseSubject;
-  // Starts or continues a round; null while there is nothing to ask.
-  readonly roundAction: ReactNode | null;
-  // Learns the cards a round leaves out; null when the learning pass has none
-  // of them.
+  // The page's key with what stands beside it: it starts or continues a
+  // round, or learns the test's cards while there is nothing to ask. Null
+  // when neither is possible.
+  readonly keyAction: ReactNode | null;
+  // Learns the cards a round leaves out, as a link beside the notice about
+  // them; null when the learning pass has none of them or it is the key.
   readonly learnAction: ReactNode | null;
   readonly practiceMissedAction: ReactNode;
 };
@@ -54,42 +62,41 @@ const unlearnedText = (cards: ExamDetail['cards']): string =>
     .filter((sentence): sentence is string => sentence !== null)
     .join(' ');
 
+// A test's page: the key that starts a round, then the floor, then the cards
+// no round asks yet and how the rounds went.
 export const ExamOverview = ({
   exam,
   subject,
-  roundAction,
+  keyAction,
   learnAction,
   practiceMissedAction,
 }: ExamOverviewProps) => (
   <>
-    <p className="text-muted-foreground text-sm">
-      {examSummary(exam, subject)}
-    </p>
-    {exam.cards.unlearned === 0 ? null : (
-      <Callout tone="neutral">
-        <p className="text-sm">{unlearnedText(exam.cards)}</p>
-        {learnAction}
-      </Callout>
-    )}
-    {roundAction}
-    <p className="text-muted-foreground text-sm">
-      Eine Runde fragt alle Karten des Tests in zufälliger Reihenfolge ab.
-      Gezählt wird jeweils die erste Antwort. Eine richtige Antwort vor ihrem
-      Termin verschiebt den Lernplan nicht; eine falsche wird früher wieder
-      eingeplant.
-    </p>
-    <section className="flex flex-col gap-3">
-      <h2 className="font-display text-xl">Stand</h2>
-      <ExamStanding readiness={exam.readiness} rounds={exam.rounds} />
-    </section>
-    <MissedCards
-      practiceAction={practiceMissedAction}
-      readiness={exam.readiness}
-      subject={subject}
-    />
-    <RoundHistory
-      openRoundId={exam.openRound?.id ?? null}
-      rounds={exam.rounds}
-    />
+    <p className={pageSummaryClass}>{examSummary(exam, subject)}</p>
+    {keyAction}
+    <PageFloor />
+    <div className={`flex flex-col gap-11 ${bodyTextClass}`}>
+      {exam.cards.unlearned === 0 ? null : (
+        <Callout className="max-w-[62ch]" tone="neutral">
+          <p>{unlearnedText(exam.cards)}</p>
+          {learnAction}
+        </Callout>
+      )}
+      <section className="flex flex-col gap-3">
+        <h2 className={sectionHeadingClass}>Stand</h2>
+        <ExamStanding readiness={exam.readiness} rounds={exam.rounds} />
+      </section>
+      <div className="grid gap-x-16 gap-y-11 lg:grid-cols-2">
+        <MissedCards
+          practiceAction={practiceMissedAction}
+          readiness={exam.readiness}
+          subject={subject}
+        />
+        <RoundHistory
+          openRoundId={exam.openRound?.id ?? null}
+          rounds={exam.rounds}
+        />
+      </div>
+    </div>
   </>
 );

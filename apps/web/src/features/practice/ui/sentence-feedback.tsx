@@ -2,7 +2,6 @@ import type { LanguageCode } from '@wordhold/db/schema/courses';
 import type { SoundControl } from '../../../shared/audio/use-pronunciation-audio';
 import { normalizeAnswerForComparison } from '../../../shared/grading/normalize';
 import { SoundButton } from '../../../shared/ui/sound-button';
-import { sentenceTone, toneText } from './feedback-tone';
 import type { SentenceOutcome } from './use-sentence-check';
 
 const sentenceHeading = (
@@ -35,17 +34,19 @@ const LabelledSentence = ({
   readonly sentence: string;
   readonly sound: SoundControl | null;
 }) => (
-  <div className="flex items-start gap-3">
-    <div className="grid min-w-0 flex-1 gap-1">
-      <p className="text-muted-foreground text-sm">{label}</p>
+  <div className="flex animate-appear flex-col gap-1 [animation-delay:var(--motion-base)]">
+    <p className="eyebrow">{label}</p>
+    <div className="flex items-start gap-x-4">
       <p
-        className="wrap-break-word hyphens-auto font-display text-xl leading-snug"
+        className="wrap-break-word min-w-0 max-w-[30em] hyphens-auto font-display text-[1.375rem] leading-snug sm:text-[1.625rem]"
         lang={lang}
       >
         {sentence}
       </p>
+      {sound === null ? null : (
+        <SoundButton label="Satz anhören" sound={sound} />
+      )}
     </div>
-    {sound === null ? null : <SoundButton label="Satz anhören" sound={sound} />}
   </div>
 );
 
@@ -69,9 +70,9 @@ type SentenceFeedbackProps = {
   readonly repeated: boolean;
 };
 
-// The back of a sentence card, under the learner's sentence: the verdict,
-// the sentence with the fewest changes that fix it, why, and the stored
-// translation to listen to.
+// What became of a sentence, under the learner's sentence: the verdict in
+// the row the practice card's verdict stands in, the sentence with the
+// fewest changes that fix it, why, and the stored translation to listen to.
 export const SentenceFeedback = ({
   id,
   outcome,
@@ -80,7 +81,6 @@ export const SentenceFeedback = ({
   sentence,
   repeated,
 }: SentenceFeedbackProps) => {
-  const tone = sentenceTone(outcome);
   const graded =
     outcome.kind === 'checked' && outcome.result.graded ? outcome.result : null;
   const correction = graded?.correction ?? null;
@@ -90,20 +90,16 @@ export const SentenceFeedback = ({
   return (
     <div
       aria-live="polite"
-      className="flex animate-ink flex-col gap-4"
+      className="mt-2 flex flex-col gap-4 sm:gap-5"
       id={id}
       role="status"
     >
-      <div className="flex items-center gap-3">
-        <p className={`font-medium text-sm ${toneText[tone]}`}>
-          {sentenceHeading(outcome, repeated)}
-        </p>
+      <p className="flex min-h-9 animate-appear flex-wrap items-center gap-x-5 text-[1.0625rem] sm:text-lg">
+        <span className="font-bold">{sentenceHeading(outcome, repeated)}</span>
         {repeatsReference && sentence !== null ? (
-          <span className="ml-auto flex shrink-0">
-            <SoundButton label="Satz anhören" sound={sentence} />
-          </span>
+          <SoundButton label="Satz anhören" sound={sentence} />
         ) : null}
-      </div>
+      </p>
       {correction === null || sameSentence(correction, reference) ? null : (
         <LabelledSentence
           label="Korrigiert"
@@ -112,7 +108,9 @@ export const SentenceFeedback = ({
           sound={null}
         />
       )}
-      {explanation === null ? null : <p className="text-sm">{explanation}</p>}
+      {explanation === null ? null : (
+        <p className="max-w-[44em] text-muted-foreground">{explanation}</p>
+      )}
       {repeatsReference ? null : (
         <LabelledSentence
           label={referenceLabel(outcome)}

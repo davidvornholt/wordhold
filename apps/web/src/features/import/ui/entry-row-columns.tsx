@@ -1,92 +1,62 @@
 import { maximumEntryTextLength } from '@wordhold/ai/extraction/schema';
-import { SparklesIcon } from 'lucide-react';
-import { useCallback, useId, useRef, useState } from 'react';
+import { useId } from 'react';
 import { Button } from '../../../shared/ui/button';
 import { ExampleErrors } from '../../../shared/ui/example-draft-editor';
-import { ledgerFieldClass } from '../../../shared/ui/field-styles';
 import type { useExampleDraft } from '../../../shared/ui/use-example-draft';
 import {
   relationKinds,
   relationLabels,
 } from '../../../shared/vocabulary/related-words';
 import type { DraftEntry } from './entry-row';
+import {
+  ledgerLineClass,
+  ledgerSentenceClass,
+  ledgerStruckClass,
+} from './ledger-field-styles';
+import { ledgerLeftColumn, ledgerRightColumn } from './ledger-grid';
 import { ledgerField } from './ledger-keyboard';
-
-// Example text is a sentence: it wraps instead of scrolling out of its
-// column, and Enter moves to the next line of the ledger.
-const exampleFieldClass = `${ledgerFieldClass} field-sizing-content resize-none font-display italic`;
+import type { RelationLines } from './use-relation-lines';
 
 type ColumnProps = {
   readonly entry: DraftEntry;
   readonly disabled: boolean;
   readonly example: ReturnType<typeof useExampleDraft<DraftEntry>>;
+  // The row will not be imported, so its word and German are struck through.
+  readonly struck: boolean;
   readonly onChange: (entry: DraftEntry) => void;
 };
 
-// Synonyms and antonyms are rare on a vocabulary page, so their lines stay
-// folded away until a row has some or the learner asks for them.
+// A filled line no longer shows its placeholder, so each one keeps a visible
+// name.
 const RelationFields = ({
   entry,
   disabled,
+  relations,
   onChange,
-}: Omit<ColumnProps, 'example'>) => {
+}: Pick<ColumnProps, 'entry' | 'disabled' | 'onChange'> & {
+  readonly relations: RelationLines;
+}) => {
   const fieldId = useId();
-  const hasRelations = relationKinds.some((kind) => (entry[kind] ?? '') !== '');
-  // Once open, the lines stay: clearing them must not pull the field away
-  // from under the cursor.
-  const [opened, setOpened] = useState(hasRelations);
-  const openedByToggleRef = useRef(false);
-  const focusOpened = useCallback((field: HTMLInputElement | null) => {
-    if (field !== null && openedByToggleRef.current) {
-      openedByToggleRef.current = false;
-      field.focus();
-    }
-  }, []);
-  const shown = hasRelations || opened;
-
-  return (
-    <>
-      {shown ? null : (
-        <Button
-          className="self-start px-1"
-          disabled={disabled}
-          onClick={() => {
-            openedByToggleRef.current = true;
-            setOpened(true);
-          }}
-          variant="fine-print"
-        >
-          + Synonyme, Gegenteile
-        </Button>
-      )}
-      {/* A filled line no longer shows its placeholder, so each one keeps a
-          visible name. */}
-      {shown
-        ? relationKinds.map((kind) => (
-            <div className="flex items-baseline gap-2" key={kind}>
-              <label
-                className="w-20 shrink-0 pl-1 text-muted-foreground text-xs"
-                htmlFor={`${fieldId}-${kind}`}
-              >
-                {relationLabels[kind]}
-              </label>
-              <input
-                {...ledgerField(kind)}
-                className={ledgerFieldClass}
-                disabled={disabled}
-                id={`${fieldId}-${kind}`}
-                onChange={(event) =>
-                  onChange({ ...entry, [kind]: event.target.value })
-                }
-                placeholder="mit Komma getrennt"
-                ref={kind === 'synonyms' ? focusOpened : undefined}
-                value={entry[kind] ?? ''}
-              />
-            </div>
-          ))
-        : null}
-    </>
-  );
+  return relationKinds.map((kind) => (
+    <div className="flex items-baseline gap-3" key={kind}>
+      <label
+        className="w-22 shrink-0 text-muted-foreground text-sm"
+        htmlFor={`${fieldId}-${kind}`}
+      >
+        {relationLabels[kind]}
+      </label>
+      <input
+        {...ledgerField(kind)}
+        className={ledgerSentenceClass}
+        disabled={disabled}
+        id={`${fieldId}-${kind}`}
+        onChange={(event) => onChange({ ...entry, [kind]: event.target.value })}
+        placeholder="mit Komma getrennt"
+        ref={kind === 'synonyms' ? relations.focusOpened : undefined}
+        value={entry[kind] ?? ''}
+      />
+    </div>
+  ));
 };
 
 // The left page of the notebook: the word and its example sentence.
@@ -94,14 +64,19 @@ export const TermColumn = ({
   entry,
   disabled,
   example,
+  struck,
   targetLabel,
+  relations,
   onChange,
-}: ColumnProps & { readonly targetLabel: string }) => (
-  <div className="col-start-2 row-start-1 flex min-w-0 flex-col pt-1 pb-2 sm:pr-4">
+}: ColumnProps & {
+  readonly targetLabel: string;
+  readonly relations: RelationLines;
+}) => (
+  <div className={`${ledgerLeftColumn} row-start-1 flex flex-col`}>
     <input
       {...ledgerField('target')}
       aria-label={targetLabel}
-      className={`${ledgerFieldClass} font-medium`}
+      className={`${ledgerLineClass} font-[650] ${struck ? ledgerStruckClass : ''}`}
       disabled={disabled}
       maxLength={maximumEntryTextLength}
       onChange={(event) =>
@@ -114,11 +89,18 @@ export const TermColumn = ({
       {...ledgerField('example')}
       {...example.sentenceField}
       aria-label="Beispielsatz"
-      className={exampleFieldClass}
+      className={ledgerSentenceClass}
       placeholder="Beispielsatz (optional)"
       rows={1}
     />
-    <RelationFields disabled={disabled} entry={entry} onChange={onChange} />
+    {relations.shown ? (
+      <RelationFields
+        disabled={disabled}
+        entry={entry}
+        onChange={onChange}
+        relations={relations}
+      />
+    ) : null}
   </div>
 );
 
@@ -127,13 +109,16 @@ export const NativeColumn = ({
   entry,
   disabled,
   example,
+  struck,
   onChange,
 }: ColumnProps) => (
-  <div className="col-start-2 row-start-2 flex min-w-0 flex-col pb-2 sm:col-start-3 sm:row-start-1 sm:border-primary/30 sm:border-l sm:pt-1 sm:pl-4">
+  <div
+    className={`${ledgerRightColumn} row-start-2 mt-1.5 flex flex-col sm:row-start-1 sm:mt-0`}
+  >
     <input
       {...ledgerField('native')}
       aria-label="Deutsch"
-      className={ledgerFieldClass}
+      className={`${ledgerLineClass} ${struck ? ledgerStruckClass : ''}`}
       disabled={disabled}
       maxLength={maximumEntryTextLength}
       onChange={(event) =>
@@ -144,12 +129,11 @@ export const NativeColumn = ({
     />
     {example.sentence === '' ? (
       <Button
-        className="w-fit self-start px-1"
+        className="-my-1.5 self-start"
         disabled={disabled || example.generating || !example.canGenerate}
         onClick={example.generateExample}
         variant="quiet-muted"
       >
-        <SparklesIcon aria-hidden={true} className="size-4" />
         {example.generating ? 'Satz wird erzeugt …' : 'Beispielsatz erzeugen'}
       </Button>
     ) : (
@@ -157,7 +141,7 @@ export const NativeColumn = ({
         {...ledgerField('exampleNative')}
         {...example.translationField}
         aria-label="Deutsche Übersetzung des Beispielsatzes"
-        className={exampleFieldClass}
+        className={ledgerSentenceClass}
         placeholder={
           example.translating
             ? 'Übersetzung wird erzeugt …'

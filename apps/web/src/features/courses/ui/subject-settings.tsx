@@ -1,5 +1,9 @@
 import type { ListCourseKind } from '../../../shared/directions';
-import { cardClass } from '../../../shared/ui/surface-styles';
+import {
+  bodyTextClass,
+  sectionHeadingClass,
+  sectionTextClass,
+} from '../../../shared/ui/page-styles';
 import { maximumSubjectNameLength } from '../schemas/subject-management';
 import { NameForm } from './name-form';
 import { courseNameTaken } from './subject-names';
@@ -39,7 +43,8 @@ const labels = {
 } as const satisfies Record<ListCourseKind, Record<string, string>>;
 
 // A subject or collection is asked in one direction only, so its settings
-// are its name.
+// are its name. Beside it stands how an answer is judged, which cannot be
+// set.
 export const SubjectSettings = ({
   courseId,
   kind,
@@ -49,8 +54,10 @@ export const SubjectSettings = ({
 }: SubjectSettingsProps) => {
   const { grading, ...text } = labels[kind];
   return (
-    <div className="flex flex-col gap-6">
-      <div className={`${cardClass} flex flex-col gap-2`}>
+    <div
+      className={`mt-3 grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] ${bodyTextClass}`}
+    >
+      <div className="flex flex-col gap-3">
         <NameForm
           conflict={(next) => courseNameTaken(courses, next, courseId)}
           initialName={name}
@@ -61,7 +68,10 @@ export const SubjectSettings = ({
           {...text}
         />
       </div>
-      <p className="text-muted-foreground text-sm">{grading}</p>
+      <section className="flex flex-col gap-2">
+        <h2 className={sectionHeadingClass}>So zählt eine Antwort</h2>
+        <p className={sectionTextClass}>{grading}</p>
+      </section>
     </div>
   );
 };

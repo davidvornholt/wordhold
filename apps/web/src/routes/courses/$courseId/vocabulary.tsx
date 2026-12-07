@@ -8,6 +8,7 @@ import {
 } from '../../../features/courses/services/server-fns';
 import { SelectionNotice } from '../../../features/courses/ui/selection-notice';
 import { VocabularyLibrary } from '../../../features/courses/ui/vocabulary-library';
+import { VocabularyListIntro } from '../../../features/courses/ui/vocabulary-list-intro';
 import { getCourse } from '../../../features/import/server-fns';
 import { isListCourse } from '../../../shared/directions';
 import { notFoundOnMissingRecord } from '../../../shared/routing/missing-record';
@@ -33,14 +34,11 @@ const VocabularyScreen = () => {
       }
       title="Vokabelliste"
     >
-      <p
-        className="text-muted-foreground text-sm focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+      <VocabularyListIntro
+        enabledDirections={directions}
+        entries={entries}
         ref={introRef}
-        tabIndex={-1}
-      >
-        Termine gelten pro Abfragerichtung. Wähle beliebige Vokabeln aus und übe
-        genau diese Auswahl.
-      </p>
+      />
       <SelectionNotice notice={selectionNotice} />
       <VocabularyLibrary
         enabledDirections={directions}
@@ -54,6 +52,7 @@ const VocabularyScreen = () => {
           <SelectionActions
             action={action}
             courseId={course.id}
+            screenKey={true}
             search={{ entries: action.entryIds.join(','), ...action.list }}
             sentences={true}
           />

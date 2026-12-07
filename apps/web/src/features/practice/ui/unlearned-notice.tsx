@@ -1,31 +1,34 @@
 import type { ReactNode } from 'react';
 import { countNoun } from '../../../shared/format/count';
-import { cardClass } from '../../../shared/ui/surface-styles';
+import { Callout } from '../../../shared/ui/callout';
 
 type UnlearnedNoticeProps = {
   // Cards of the selection neither learned nor skipped yet.
   readonly unlearned: number;
-  // Whether some of the selection can be practised already.
-  readonly practisable: boolean;
   // Leads to learning the selection.
   readonly learnAction: ReactNode;
 };
 
 // Practice asks only what has been learned or skipped, so a selection with
 // cards still open says how many practice leaves out and offers learning
-// them.
+// them. It is an aside to the choice above it.
 export const UnlearnedNotice = ({
   unlearned,
-  practisable,
   learnAction,
 }: UnlearnedNoticeProps) => (
-  <div className={`flex flex-col items-start gap-3 ${cardClass} text-sm`}>
+  <Callout className="max-w-[44em] items-start" tone="neutral">
     <p>
-      {practisable
-        ? `${countNoun(unlearned, 'Karte', 'Karten')} dieser Auswahl hast du noch nicht kennengelernt.`
-        : 'Von dieser Auswahl hast du noch nichts kennengelernt.'}{' '}
-      Abgefragt wird nur, was du schon kennengelernt oder übersprungen hast.
+      {`${countNoun(unlearned, 'Karte', 'Karten')} dieser Auswahl hast du noch nicht kennengelernt. Abgefragt wird nur, was du schon kennengelernt oder übersprungen hast.`}
     </p>
     {learnAction}
-  </div>
+  </Callout>
+);
+
+// Free practice does not move the schedule the way a due review does, which
+// is worth knowing before a sitting starts.
+export const StudyScheduleNote = () => (
+  <p className="max-w-[44em] text-muted-foreground">
+    Richtige Antworten vor ihrem Termin verschieben den Lernplan nicht. Eine
+    falsche Antwort wird dagegen früher erneut eingeplant.
+  </p>
 );

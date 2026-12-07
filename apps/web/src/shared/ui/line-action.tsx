@@ -18,7 +18,7 @@ export const LineAction = ({
   <Button
     {...props}
     className={`justify-self-end ${align === 'center' ? 'self-center' : 'self-start'}`}
-    variant="text"
+    variant="quiet"
   >
     <SparklesIcon aria-hidden={true} className="size-4" />
     {children}

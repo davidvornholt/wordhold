@@ -1,4 +1,4 @@
-import type { CourseKind } from '@wordhold/db/schema/courses';
+import type { CourseKind, LanguageCode } from '@wordhold/db/schema/courses';
 import type { AnswerDirection } from '@wordhold/db/schema/directions';
 import { type CourseSubject, courseNouns } from '../../../shared/directions';
 import { countNoun } from '../../../shared/format/count';
@@ -131,3 +131,40 @@ export const fragileActionLabel = (
   const count = countNoun(group.entryIds.length, nouns.singular, nouns.plural);
   return `${group.courseName} üben · ${count}`;
 };
+
+// What stands on the overview for a fragile entry. The entry may be due
+// today, so it shows one side only: the German side of a word whose course
+// asks for the foreign word, and the term or the title of a text, whose
+// definition or wording is what is asked. In a course practised in both
+// directions the German side is the answer of the other direction's card.
+export type FragileCandidate = {
+  readonly entry: FragileEntry;
+  readonly text: string;
+  // The language of the text where it is not German.
+  readonly language: LanguageCode | undefined;
+};
+
+export const fragileCandidates = (
+  entries: ReadonlyArray<FragileEntry>,
+  perCourse: ReadonlyArray<Pick<CourseStats, 'courseId' | 'directions'>>,
+  courses: ReadonlyArray<CourseSummary>,
+): ReadonlyArray<FragileCandidate> =>
+  entries.map((entry) => {
+    if (entry.courseKind !== 'language') {
+      return { entry, text: entry.targetText, language: undefined };
+    }
+    const directions = perCourse.find(
+      (stats) => stats.courseId === entry.courseId,
+    )?.directions;
+    const asksForForeign =
+      directions === undefined ||
+      directions.some((stats) => stats.direction === 'to_target');
+    return asksForForeign
+      ? { entry, text: entry.nativeText, language: undefined }
+      : {
+          entry,
+          text: entry.targetText,
+          language: courses.find((course) => course.id === entry.courseId)
+            ?.targetLanguage,
+        };
+  });

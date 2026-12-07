@@ -1,82 +1,77 @@
-import type { RailOutcome } from '../session/rail-outcome';
+import type { CSSProperties } from 'react';
 
 type CardRailProps = {
   // The part of the round being asked, where naming it says something: a
-  // later section, or the after-round. Null otherwise.
+  // later section, or the after-round. Null otherwise. On a phone it stands
+  // over the bar, since one line of both would run into the way out.
   readonly label: string | null;
-  // One entry per card in the round, in asking order; null until judged.
-  readonly ticks: ReadonlyArray<RailOutcome | null>;
-  // The tick of the card being asked now, or null between cards.
-  readonly activeIndex: number | null;
-  // The verdict on the active card once judged and before it moves on, so
-  // its tick fills at the same moment the card does.
-  readonly activeOutcome: RailOutcome | null;
-  // How far the round has come, short: "3 von 20 · 1 noch einmal". It names
-  // the misses too, so the rail never relies on color alone.
-  readonly progress: string;
-  // The rail in words, read in place of the ticks.
+  // How many of the round's cards have been asked.
+  readonly done: number;
+  // How many of those were missed and come once more.
+  readonly again?: number;
+  readonly total: number;
+  // The same in words, for assistive technology.
   readonly description: string;
 };
 
-const outcomeClass: Record<RailOutcome, string> = {
-  correct: 'bg-primary',
-  wrong: 'bg-destructive',
-  ungraded: 'bg-warning-foreground',
-};
+const share = (cards: number): CSSProperties => ({ flexGrow: cards });
 
-// The active tick shows the verdict on its card as soon as there is one. In
-// the after-round it already had a color before the card was asked, so it is
-// outlined to show which card is being asked.
-const tickClass = (
-  recorded: RailOutcome | null,
-  shown: RailOutcome | null,
-  active: boolean,
-): string => {
-  if (shown === null) {
-    return active ? 'bg-foreground/45' : 'bg-border';
-  }
-  return active && recorded !== null
-    ? `${outcomeClass[shown]} outline-1 outline-offset-2 outline-foreground/40`
-    : outcomeClass[shown];
-};
+// What all three stretches of the bar share. A stretch of no cards takes no
+// room, and one that changes grows or shrinks in place.
+const stretch =
+  'min-w-0 basis-0 transition-[flex-grow] duration-(--motion-base) ease-out';
 
-// One tick per card in the round, filled with its outcome as the round goes
-// on, so the row records what happened, not only how far along it is. It
-// stays thin and quiet: the card is what the screen is about.
+// Where the round is, in the corner of the page across from the way out: a
+// rule that fills as the cards are asked. It is solid as far as the cards
+// are done with, broken where a missed card comes once more, and faint
+// where cards are still to come. The after-round closes the breaks. It is
+// set against the page's content column, which has to be positioned and to
+// start right under the page's top row.
 export const CardRail = ({
   label,
-  ticks,
-  activeIndex,
-  activeOutcome,
-  progress,
+  done,
+  again = 0,
+  total,
   description,
 }: CardRailProps) => (
-  <div className="flex flex-col gap-2">
-    <p className="sr-only">
+  <div className="absolute end-(--page-margin) bottom-full flex min-h-11 items-center gap-x-4 max-sm:flex-col max-sm:items-end max-sm:justify-center max-sm:gap-y-1.5 forced-colors:static forced-colors:items-start">
+    {/* Forced colors paint every background in the page's color, which
+        leaves nothing of the bar, so the words are shown in its place.
+        They are longer than the bar and would run into the way out, so
+        there they stand in a row of their own over the card. */}
+    <p className="sr-only forced-colors:not-sr-only">
       {label === null ? description : `${label}: ${description}`}
     </p>
-    <div
+    {label === null ? null : (
+      <p
+        aria-hidden="true"
+        className="whitespace-nowrap font-[650] max-sm:text-sm max-sm:leading-none forced-colors:hidden"
+      >
+        {label}
+      </p>
+    )}
+    <span
       aria-hidden="true"
-      className="flex items-baseline justify-between gap-3 text-muted-foreground text-xs tabular-nums"
+      className="flex h-(--rule-shelf) w-24 sm:w-44 forced-colors:hidden"
     >
-      <span className="font-medium text-foreground">{label}</span>
-      <span>{progress}</span>
-    </div>
-    <ol aria-hidden="true" className="flex gap-0.5">
-      {ticks.map((outcome, index) => {
-        const active = index === activeIndex;
-        return (
-          <li
-            className={`h-0.5 flex-1 transition-colors duration-(--motion-slow) ${tickClass(
-              outcome,
-              active ? (activeOutcome ?? outcome) : outcome,
-              active,
-            )}`}
-            // biome-ignore lint/suspicious/noArrayIndexKey: Ticks are positions in the round; the position is their only identity.
-            key={index}
-          />
-        );
-      })}
-    </ol>
+      <span
+        className={`${stretch} bg-foreground`}
+        data-stretch="done"
+        // biome-ignore lint/nursery/noInlineStyles: The share of the cards is data, not a design token.
+        style={share(Math.max(0, done - again))}
+      />
+      <span
+        className={`${stretch} bg-[repeating-linear-gradient(to_right,var(--foreground)_0_3px,transparent_3px_6px)]`}
+        data-stretch="again"
+        // biome-ignore lint/nursery/noInlineStyles: The share of the cards is data, not a design token.
+        style={share(Math.min(again, done))}
+      />
+      <span
+        className={`${stretch} bg-border`}
+        data-stretch="open"
+        // biome-ignore lint/nursery/noInlineStyles: The share of the cards is data, not a design token.
+        style={share(Math.max(0, total - done))}
+      />
+    </span>
   </div>
 );

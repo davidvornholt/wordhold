@@ -68,9 +68,7 @@ test('authenticated routes remain reachable through their user transitions', asy
     },
   ]);
   await expect(page.getByText('2 Fotos ausgewählt')).toBeVisible();
-  await page
-    .getByRole('button', { name: '2 Seiten hochladen und auslesen' })
-    .click();
+  await page.getByRole('button', { name: '2 Seiten auslesen' }).click();
   await expect(page.getByText('2 von 2 Seiten verarbeitet')).toBeVisible();
   // Reviewing starts on the first page; the stack overview is not a stop.
   await page.getByRole('button', { name: 'Stapel prüfen' }).click();

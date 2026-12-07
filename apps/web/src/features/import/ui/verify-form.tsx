@@ -74,7 +74,7 @@ export const VerifyForm = ({
     // biome-ignore lint/a11y/noNoninteractiveElementInteractions: Keydown bubbles up from the ledger's fields; the form delegates Enter and Ctrl+Enter for them and is never a keyboard target itself.
     <form
       aria-busy={busy}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-7"
       onKeyDown={handleLedgerKeyDown}
       onSubmit={(event) => {
         event.preventDefault();

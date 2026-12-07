@@ -11,16 +11,22 @@ import {
   directionLabel,
   isListCourse,
 } from '../../../shared/directions';
+import { TITLE_DROP } from '../../../shared/letters/entrance';
+import { StandingWord } from '../../../shared/letters/standing-word';
 import { Button } from '../../../shared/ui/button';
 import { Dialog } from '../../../shared/ui/dialog';
 import { SpellingPitfallNote } from '../../../shared/ui/spelling-pitfall-note';
+import { statusNoteClass } from '../../../shared/ui/status-note-styles';
 import type { VocabularyEntry } from '../schemas/course-units';
 import type { CourseEntryActions } from './entry-actions';
 import { EntryDeletion } from './entry-deletion';
 import { EntryLearningAction } from './entry-learning-action';
 import { showsPitfalls } from './vocabulary-filter-logic';
 import { ScheduleItems } from './vocabulary-schedule';
-import type { VocabularyCard } from './vocabulary-schedule-status';
+import {
+  entryStanding,
+  type VocabularyCard,
+} from './vocabulary-schedule-status';
 
 type VocabularyEntryDetailsProps = {
   readonly entry: VocabularyEntry;
@@ -40,9 +46,10 @@ const nativeLabels = {
   texts: 'Text',
 } as const satisfies Record<CourseSubject['kind'], string>;
 
-// What an entry's row leaves out: each direction's schedule, where a word is
-// often misspelled, and the example sentence or key points, which can be
-// changed here. A definition or text keeps its line breaks.
+// What an entry's row leaves out: the whole translation, definition or
+// text, each direction's schedule, where a word is often misspelled, and the
+// example sentence or key points, which can be changed here. A definition or
+// text keeps its line breaks.
 const VocabularyEntryDetails = ({
   entry,
   enabledDirections,
@@ -51,15 +58,15 @@ const VocabularyEntryDetails = ({
   detail,
   renderCardAction,
 }: VocabularyEntryDetailsProps) => (
-  <div className="flex flex-col gap-4 text-sm">
-    <dl className="grid gap-3">
-      <div className="grid gap-0.5">
-        <dt className="font-medium">{nativeLabels[subject.kind]}</dt>
+  <div className="flex flex-col gap-5">
+    <dl className="flex flex-col">
+      <div className="pb-5">
+        <dt className="sr-only">{nativeLabels[subject.kind]}</dt>
         <dd
           className={
             isListCourse(subject.kind)
-              ? 'hyphens-auto whitespace-pre-line'
-              : 'hyphens-auto'
+              ? 'max-w-[44em] hyphens-auto whitespace-pre-line'
+              : 'hyphens-auto text-lg sm:text-xl'
           }
         >
           {entry.nativeText}
@@ -166,7 +173,7 @@ const EntryDialogBody = ({
       />
     ),
     details: () => (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-6">
         <VocabularyEntryDetails
           detail={actions.renderDetail(entry)}
           enabledDirections={enabledDirections}
@@ -187,14 +194,13 @@ const EntryDialogBody = ({
           )}
           subject={subject}
         />
-        <div className="flex flex-wrap gap-3 border-border border-t pt-4">
+        <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
           <Button
             onClick={() => {
               setNotice('');
               setView('edit');
             }}
             ref={editRef}
-            variant="outline"
           >
             Bearbeiten
           </Button>
@@ -205,7 +211,7 @@ const EntryDialogBody = ({
               setView('delete');
             }}
             ref={deleteRef}
-            variant="quiet-muted"
+            variant="quiet"
           >
             Löschen
           </Button>
@@ -220,12 +226,51 @@ const EntryDialogBody = ({
     <div className="flex flex-col">
       <output
         aria-label="Status beim Bearbeiten"
-        className="not-empty:mb-4 text-sm"
+        className={`not-empty:mb-5 ${statusNoteClass}`}
       >
         {notice}
       </output>
       {views[view]()}
     </div>
+  );
+};
+
+// A word stands in its details as it does in its list, only larger: on a
+// shelf, as firmly as it is remembered. A phrase, a term or a title is text.
+const TITLE_STANDS_UP_TO = 15;
+
+const EntryTitle = ({
+  entry,
+  enabledDirections,
+  now,
+  subject,
+}: Pick<
+  VocabularyEntryDetailsProps,
+  'entry' | 'enabledDirections' | 'now' | 'subject'
+>) => {
+  if (
+    isListCourse(subject.kind) ||
+    [...entry.targetText].length > TITLE_STANDS_UP_TO
+  ) {
+    return (
+      <span
+        lang={isListCourse(subject.kind) ? undefined : subject.targetLanguage}
+      >
+        {entry.targetText}
+      </span>
+    );
+  }
+  const standing = entryStanding(entry, enabledDirections, now);
+  return (
+    <span className="shelf inline-flex items-end ps-[0.03em] pe-[0.1em] pt-[0.3em] font-normal text-[2.75rem] tracking-normal sm:text-[3.5rem]">
+      <StandingWord
+        entrance={TITLE_DROP}
+        hold={standing.hold}
+        hollow={standing.hollow}
+        lang={subject.targetLanguage}
+        text={entry.targetText}
+      />
+    </span>
   );
 };
 
@@ -264,11 +309,14 @@ export const VocabularyEntryDialog = ({
       open={entry !== undefined}
       returnFocusRef={returnFocusRef}
       title={
-        <span
-          lang={isListCourse(subject.kind) ? undefined : subject.targetLanguage}
-        >
-          {entry?.targetText}
-        </span>
+        entry === undefined ? null : (
+          <EntryTitle
+            enabledDirections={enabledDirections}
+            entry={entry}
+            now={now}
+            subject={subject}
+          />
+        )
       }
     >
       {entry === undefined ? null : (

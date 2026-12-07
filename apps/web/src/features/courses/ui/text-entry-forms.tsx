@@ -94,9 +94,7 @@ const TextFields = ({
           ref={titleRef}
           value={draft.title}
         />
-        {hint === null ? null : (
-          <p className="text-sm text-warning-foreground">{hint}</p>
-        )}
+        {hint === null ? null : <p className="font-[650] text-sm">{hint}</p>}
       </div>
       {titleAction}
       <div className="flex flex-col gap-1">
@@ -284,7 +282,7 @@ export const EditTextForm = ({
   };
 
   return (
-    <form className="flex flex-col gap-4" onSubmit={submit}>
+    <form className="flex flex-col gap-5" onSubmit={submit}>
       <TextFields
         busy={busy}
         draft={draft}

@@ -1,0 +1,437 @@
+/*
+ * Standing letters. A word is single letters on a rule; the letter engine
+ * (word.ts, toppled-row.ts, fall.ts) builds, leans and moves them.
+ */
+
+/*
+ * A rule gives way around the tail of a letter that stands on it (tail-gap)
+ * or is typed on it (typed-gaps), as an underline does: a piece of the page
+ * lies over the rule there. --tail-air is the air a tail keeps from the
+ * rule. The piece is taller than the rule by --tail-edge above and below,
+ * because the two are put on whole pixels each on its own. Between two
+ * tails, a stretch of the rule shorter than --tail-least would read as a
+ * dash of its own, so it goes too.
+ *
+ * Only a rule a word stands on gives way: a shelf, a word line, or a rule
+ * as thick under what carries stands-on-rule. Each names the color of the
+ * page the rule lies on (--tail-ground), which the piece is painted in.
+ * Anywhere else a tail hangs over what is under it, such as the hairline of
+ * a list row.
+ */
+@layer base {
+  :root {
+    --tail-air: max(0.06em, 3px);
+    --tail-edge: 1px;
+    --tail-least: calc(3 * var(--rule-shelf));
+    /* The outline of a hollow letter. */
+    --hollow-stroke: max(0.05em, 2.2px);
+  }
+}
+
+@utility stands-on-rule {
+  --tail-ground: var(--background);
+}
+
+/*
+ * A word. The box of a letter ends at its baseline, so the letters stand
+ * on whatever bottom edge the word is set on. The padding lets the pointer
+ * reach the tall letters, which rise above that box.
+ *
+ * The line is a whole number of pixels tall (--word-line). A browser puts
+ * the baseline a whole number of pixels below the top of a line, so in a
+ * line of 0.66em, which rarely is one, the letters would stand up to a
+ * pixel above the box's edge: straight feet would hover over the rule that
+ * round ones touch. A browser that cannot round a length keeps the line of
+ * 0.66em.
+ */
+@layer base {
+  @supports (line-height: round(down, 1em, 1px)) {
+    :root {
+      --word-line: round(down, 0.66em, 1px);
+    }
+  }
+}
+
+@utility word {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  margin-block-start: -0.34em;
+  padding-block-start: 0.34em;
+  font-family: var(--font-display);
+  font-weight: 620;
+  font-stretch: var(--word-stretch);
+  font-variation-settings: "opsz" 96;
+  line-height: var(--word-line, 0.66);
+  white-space: pre;
+  cursor: default;
+}
+
+/*
+ * The element the engine builds the letters in, and the gaps for their
+ * tails. It keeps the gaps under its letters and over the rule it stands on.
+ */
+@utility word-letters {
+  display: inline-flex;
+  align-items: flex-end;
+  isolation: isolate;
+}
+
+/*
+ * Until the engine has built the letters, the word's text keeps their
+ * room, unseen, so little on the page moves when they drop in.
+ */
+@utility word-ghost {
+  visibility: hidden;
+  letter-spacing: -0.028em;
+}
+
+@utility letter {
+  position: relative;
+  display: inline-block;
+  font-style: normal;
+}
+
+/*
+ * Hollow: missed, or not sure. The outline grows outwards, so a hollow
+ * letter takes that much more room, and so does the gap for its tail.
+ */
+@utility letter-hollow {
+  padding: 0 calc(var(--hollow-stroke) * 0.7);
+  color: var(--background);
+  -webkit-text-stroke: var(--hollow-stroke) var(--foreground);
+  paint-order: stroke fill;
+}
+
+/*
+ * The gap a rule leaves for the tail of a letter that stands on it: g, p,
+ * y. The engine puts it after its letter, where it takes no room, says how
+ * wide the letter is and where in it the tail hangs (--tail-width,
+ * --tail-left, --tail-right, and --tail-depth under the baseline), and
+ * closes the gap while the letter is in flight. A letter that leans takes
+ * its tail along the rule, and the gap goes with it (--tail-shift). A
+ * letter raised above the rule (--tail-raised) keeps its gap until its tail
+ * no longer reaches the rule.
+ *
+ * What the air around a tail leaves of the rule may be only a stub, and the
+ * gap takes that too. On a shelf, which begins 0.03em before its word and
+ * ends 0.1em after it, that is the rest of the rule beyond a tail at an end
+ * of the word: the engine says which end (--tail-opens, --tail-closes) and
+ * the shelf that it is one (--tail-ends). On any rule it is what is left
+ * between this gap and the gap of the letter before, whose tail ends
+ * --tail-back before this letter: where nothing of a letter stands between
+ * the two (--tail-joins), and where the stretch is shorter than
+ * --tail-least. The end of a gap that takes a stub stays where it is when
+ * the letter leans.
+ */
+@utility tail-gap {
+  --tail-wider: var(--tail-grown, 0px);
+  --tail-box: calc(var(--tail-width) + 1.4 * var(--tail-wider));
+  --tail-from: calc(
+    var(--tail-left) -
+    var(--tail-air) +
+    0.2 *
+    var(--tail-wider)
+  );
+  --tail-to: calc(
+    var(--tail-right) +
+    var(--tail-air) +
+    1.2 *
+    var(--tail-wider)
+  );
+  /* From where this gap begins back into the gap of the letter before. */
+  --tail-reach: calc(
+    var(--tail-back, 100em) +
+    var(--tail-from) +
+    var(--tail-air)
+  );
+  --stub-before: max(
+    0px,
+    var(--tail-ends, 0) *
+    var(--tail-opens, 0) *
+    (var(--tail-from) + 0.06em),
+    var(--tail-joins, 0) *
+    var(--tail-reach),
+    min(
+      var(--tail-reach),
+      (var(--tail-least) + 2 * var(--tail-air) - var(--tail-reach)) *
+      9999
+    )
+  );
+  --stub-after: calc(var(--tail-ends, 0) * var(--tail-closes, 0));
+  /* How far an end of the gap may go with a lean: nowhere if it takes a stub. */
+  --tail-free: max(0px, 100px - var(--stub-before) * 9999);
+  --shift-before: clamp(
+    -1 *
+    var(--tail-free),
+    var(--tail-shift, 0px),
+    var(--tail-free)
+  );
+  --shift-after: calc((1 - var(--stub-after)) * var(--tail-shift, 0px));
+
+  position: relative;
+  z-index: -1;
+  flex: none;
+  inline-size: 0;
+  block-size: 0;
+
+  /* biome-ignore lint/nursery/useLayeredStyles: Tailwind puts a utility, and with it the rules nested in it, in its utilities layer. */
+  &::before {
+    position: absolute;
+    inset-block-start: calc(-1 * var(--tail-edge));
+    inset-inline-start: calc(
+      var(--tail-from) -
+      var(--stub-before) +
+      var(--shift-before) -
+      var(--tail-box)
+    );
+    inset-inline-end: calc(
+      var(--tail-box) -
+      var(--tail-to) -
+      var(--shift-after) -
+      var(--stub-after) *
+      (var(--tail-box) - var(--tail-to) + 0.14em)
+    );
+    block-size: clamp(
+      0px,
+      (var(--tail-depth) - var(--tail-raised, 0px)) *
+      9999,
+      var(--rule-shelf) +
+      2 *
+      var(--tail-edge)
+    );
+    background-color: var(--tail-ground, transparent);
+    content: "";
+    pointer-events: none;
+  }
+}
+
+/* The gap for the tail of a hollow letter. */
+@utility tail-gap-hollow {
+  --tail-grown: var(--hollow-stroke);
+}
+
+/*
+ * What is typed on a word line, drawn where the field would draw it
+ * (typed-line.tsx): the field lies over this with its own text unseen. A
+ * text too long for the line scrolls in the field and here with it, and is
+ * then cut off at the ends of the line, with room for the cursor at its end.
+ */
+@utility typed-line {
+  /* biome-ignore lint/nursery/useLayeredStyles: Tailwind puts a utility, and with it the rules nested in it, in its utilities layer. */
+  &[data-scrolls] {
+    inset-inline-end: 0;
+    clip-path: inset(-1em -0.08em -1em 0);
+  }
+}
+
+/* Over the piece of the page that covers the rule under a tail. */
+@utility typed-text {
+  position: relative;
+  letter-spacing: -0.014em;
+}
+
+/*
+ * Lies over the rule under what is typed, with --typed-room beside the
+ * text for a tail that reaches out of it. The engine paints it in the color
+ * of the page where a tail hangs.
+ */
+@utility typed-gaps {
+  --typed-room: 1em;
+
+  position: absolute;
+  inset-block-start: calc(100% - var(--tail-edge));
+  inset-inline: calc(-1 * var(--typed-room));
+  block-size: calc(var(--rule-shelf) + 2 * var(--tail-edge));
+}
+
+/*
+ * The cursor of a word line. It stands on the rule as the letters do,
+ * thinner than their stems and a little taller than the tallest, so it is
+ * not read as one of them. A field's own cursor reaches through the rule as
+ * far down as a tail. use-typed-caret.ts says where it
+ * stands and whether it blinks, waits or is gone.
+ */
+@utility typed-caret {
+  --caret-width: max(2px, 0.035em);
+
+  position: absolute;
+  inset-block-end: 0;
+  /*
+   * Between two letters it stands in the middle of the little room their
+   * tracking leaves.
+   */
+  inset-inline-start: calc(
+    var(--caret-at, 0em) +
+    0.007em -
+    var(--caret-width) /
+    2
+  );
+  inline-size: var(--caret-width);
+  block-size: 0.92em;
+  background-color: var(--foreground);
+
+  /*
+   * Before the first letter and after the last it has room, and keeps clear
+   * of the letter: a cursor that touches a stem reads as part of the letter.
+   * At the start it stands where the rule begins.
+   */
+  /* biome-ignore lint/nursery/useLayeredStyles: Tailwind puts a utility, and with it the rules nested in it, in its utilities layer. */
+  &[data-place="leads"] {
+    inset-inline-start: calc(-1 * var(--line-indent));
+  }
+
+  /* biome-ignore lint/nursery/useLayeredStyles: Tailwind puts a utility, and with it the rules nested in it, in its utilities layer. */
+  &[data-place="trails"] {
+    inset-inline-start: calc(var(--caret-at, 0em) + 0.04em);
+  }
+
+  /* It stands still for whoever asks for less motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    /* biome-ignore lint/nursery/useLayeredStyles: Tailwind puts a utility, and with it the rules nested in it, in its utilities layer. */
+    &[data-caret="blinks"] {
+      animation: caret-blink 1.1s step-end infinite;
+    }
+  }
+
+  /* biome-ignore lint/nursery/useLayeredStyles: Tailwind puts a utility, and with it the rules nested in it, in its utilities layer. */
+  &[data-caret="waits"] {
+    background-color: var(--muted-foreground);
+  }
+
+  /* biome-ignore lint/nursery/useLayeredStyles: Tailwind puts a utility, and with it the rules nested in it, in its utilities layer. */
+  &[data-caret="gone"],
+  &:not([data-caret]) {
+    display: none;
+  }
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* A letter that stands in no word: one of a toppled row, or fallen. */
+@utility letter-loose {
+  position: absolute;
+  font-family: var(--font-display);
+  font-weight: 620;
+  font-stretch: var(--word-stretch);
+  font-variation-settings: "opsz" 96;
+  line-height: var(--word-line, 0.66);
+  transition: opacity var(--motion-base) var(--motion-ease);
+}
+
+/* The letters are measured at this size, off the page. */
+@utility word-probe {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: -9999px;
+  display: inline-block;
+  visibility: hidden;
+  font-family: var(--font-display);
+  font-size: 200px;
+  font-weight: 620;
+  font-stretch: var(--word-stretch);
+  font-variation-settings: "opsz" 96;
+  line-height: var(--word-line, 0.66);
+  white-space: pre;
+}
+
+/*
+ * A line of standing words that is as large as its limit allows and
+ * smaller only when it would not fit. --word-em is the width of the words
+ * in em.
+ */
+@utility word-fit {
+  font-size: max(
+    var(--word-min, 0px),
+    min(var(--word-max, 6rem), calc(100cqi / var(--word-em, 8)))
+  );
+}
+
+/*
+ * The line an answer is typed on and stands on, as wide as its column. The
+ * baseline of the letters is 1em below the top of the line, the rule lies
+ * under it, and the room below is for the descenders. The font size of the
+ * line is the size of its letters. A long answer is set smaller than the
+ * line's limit, and the line then keeps the room it has at that limit, with
+ * its rule in the same place, so nothing under it moves while the answer is
+ * typed. What stands on the line begins a little after the rule does
+ * (--line-indent), as a word on a shelf, which leaves the cursor room in
+ * front of the first letter.
+ */
+@utility word-line {
+  --tail-ground: var(--background);
+  --line-indent: 0.05em;
+  --line-shrunk: calc(var(--word-max, 1em) - 1em);
+
+  position: relative;
+  block-size: 1.2em;
+  margin-block: var(--line-shrunk) calc(0.2 * var(--line-shrunk));
+}
+
+/*
+ * What stands on a word line, with its bottom edge on the baseline: as far
+ * below the top of the line as the rule is, measured the same way, so the
+ * two never part by a pixel. It is a flex box so that no line of text adds
+ * its own height under the word.
+ */
+@utility word-line-stand {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: flex;
+  align-items: flex-end;
+  block-size: 1em;
+  padding-inline-start: var(--line-indent);
+}
+
+@utility word-line-rule {
+  position: absolute;
+  inset-block-start: 1em;
+  inset-inline: 0;
+  block-size: var(--rule-shelf);
+  background-color: var(--foreground);
+
+  /* Forced colors paint a background in the page's color, so the rule is
+   * given the color of the text there. */
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+}
+
+/*
+ * The field of a word line, set like a standing word that was just typed
+ * (the hold "typed"), so the letters that take its place stand where it
+ * stood. A field centers its one line of text, which is 1.2em tall with its
+ * baseline 0.93em below its top; the padding moves that baseline onto the
+ * line's. Checked in Chromium and Firefox. Its text and its cursor are
+ * drawn by what lies under it (typed-line), so its own are not seen, except
+ * for a selected stretch, which the field draws as every selection.
+ */
+@utility word-input {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 1.2em;
+  padding-block-start: 0.14em;
+  padding-inline-start: var(--line-indent);
+  font-family: var(--font-display);
+  font-size: 1em;
+  font-weight: 620;
+  font-stretch: var(--word-stretch);
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.014em;
+  line-height: normal;
+  caret-color: transparent;
+  -webkit-text-fill-color: transparent;
+
+  /* biome-ignore lint/nursery/useLayeredStyles: Tailwind puts a utility, and with it the rules nested in it, in its utilities layer. */
+  &::selection {
+    -webkit-text-fill-color: var(--background);
+  }
+}

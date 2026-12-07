@@ -12,7 +12,7 @@ import { focusShell } from '../../../../../../shared/routing/shell';
 import { ActionLink } from '../../../../../../shared/ui/action-link';
 import { BackLink } from '../../../../../../shared/ui/back-link';
 import { FocusLayout } from '../../../../../../shared/ui/focus-layout';
-import { cardClass } from '../../../../../../shared/ui/surface-styles';
+import { RoundNotice } from '../../../../../../shared/ui/round-notice';
 import { getExamOfCourse } from '../../-exam-of-course';
 
 // A round is asked like a free practice sitting: answers count for the
@@ -30,21 +30,36 @@ const RoundScreen = () => {
       title={`${exam.name} · Runde`}
     >
       {session === null ? (
-        <div className={`flex flex-col items-start gap-4 ${cardClass}`}>
-          <p className="text-sm">
-            Diese Runde ist vorbei: Sie ist abgeschlossen, oder eine neuere
-            Runde hat sie abgelöst.
-          </p>
-          <ActionLink {...examPage}>Zum Test</ActionLink>
-        </div>
+        <RoundNotice
+          actions={
+            <ActionLink {...examPage} enter={true}>
+              Zum Test
+            </ActionLink>
+          }
+          title="Diese Runde ist vorbei"
+        >
+          <p>Sie ist abgeschlossen, oder eine neuere Runde hat sie abgelöst.</p>
+        </RoundNotice>
       ) : (
         <SessionRunner
-          backControl={<ActionLink {...examPage}>Ergebnis ansehen</ActionLink>}
-          emptyMessage="Diese Runde hat gerade keine Karten offen. Karten, die wieder zum Kennenlernen offen sind, kommen zurück in die Runde, sobald du sie kennengelernt hast."
+          empty={{
+            title: 'Gerade keine Karten offen',
+            text: 'Karten, die wieder zum Kennenlernen offen sind, kommen zurück in die Runde, sobald du sie kennengelernt hast.',
+            done: false,
+          }}
           key={roundId}
           mode="drill"
           prepareExamples={prepareVocabularyExamples}
           preparePitfalls={prepareSpellingPitfalls}
+          renderBackControl={(key) => (
+            <ActionLink
+              {...examPage}
+              enter={key}
+              variant={key ? 'primary' : 'quiet'}
+            >
+              Ergebnis ansehen
+            </ActionLink>
+          )}
           session={session}
           subject={course}
           submit={({ data }) =>

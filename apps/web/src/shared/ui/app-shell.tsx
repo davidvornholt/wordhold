@@ -10,8 +10,8 @@ type AppShellProps = {
 // <main>. Focus screens (practice, learning) opt out and render without it.
 export const AppShell = ({ home, children }: AppShellProps) => (
   <>
-    <header className="app-header border-border border-b">
-      <div className="page-column flex min-h-14 items-center justify-between gap-4 px-6">
+    <header className="app-header">
+      <div className="page-column flex min-h-13 items-end justify-between gap-4 sm:min-h-15">
         {home}
       </div>
     </header>

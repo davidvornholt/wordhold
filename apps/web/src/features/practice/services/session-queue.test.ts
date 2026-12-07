@@ -187,32 +187,6 @@ describe('session queue', () => {
   });
 });
 
-describe('session queue rail', () => {
-  const outcomes = (queue: ReturnType<typeof createSessionQueue>) =>
-    queue.rail.map((tick) => tick.outcome);
-
-  it('records one outcome per section card and lets the after-round repair it', () => {
-    const roundSize = 3;
-    const missed = answerHead(
-      createSessionQueue(items(roundSize)),
-      result(false, minuteLater),
-    );
-    const ungradedNext = answerHead(missed, ungraded);
-    expect(outcomes(ungradedNext)).toEqual(['wrong', 'ungraded', null]);
-    const afterRound = answerHead(ungradedNext, result(true, minuteLater));
-    expect(afterRound.phase).toBe('after-round');
-    expect(outcomes(afterRound)).toEqual(['wrong', 'ungraded', 'correct']);
-    const missedAgain = answerHead(afterRound, result(false, minuteLater, 2));
-    expect(outcomes(missedAgain)).toEqual(['wrong', 'ungraded', 'correct']);
-    const repaired = answerHead(
-      missedAgain,
-      result(true, minuteLater, thirdRevision),
-    );
-    expect(repaired.phase).toBe('complete');
-    expect(outcomes(repaired)).toEqual(['correct', 'ungraded', 'correct']);
-  });
-});
-
 describe('session queue newly known entries', () => {
   // Both directions of one entry, as a mixed sitting asks them.
   const bothDirections = (entryKnown = false): ReadonlyArray<PracticeItem> => [

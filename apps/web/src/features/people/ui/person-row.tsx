@@ -1,7 +1,8 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import { useOwnerTimeZone } from '../../../shared/dates/owner-time-zone';
 import { Button } from '../../../shared/ui/button';
 import { ConfirmDialog } from '../../../shared/ui/confirm-dialog';
+import { faultClass } from '../../../shared/ui/fault-styles';
 import { codeStatus, lastActive, personStatus } from '../schemas/people-labels';
 import type { Person } from '../schemas/people-models';
 
@@ -19,12 +20,68 @@ type PersonRowProps = {
   readonly inspectLink: ReactNode;
 };
 
-// The administrator's own account is managed through GitHub, so their row
-// only describes it.
+const textClass = 'text-base sm:text-[1.0625rem]';
+
+// An account that is not simply in use is said in ink, so it is seen when
+// the list is run down: someone who cannot sign in, or has not yet.
+const needsNotice = (person: Person): boolean =>
+  !(person.admin || (person.enabled && person.registered));
+
+type ManagingProps = {
+  readonly person: Person;
+  readonly busy: boolean;
+  readonly run: (action: () => Promise<void>) => void;
+  readonly actions: PersonActions;
+  readonly onDelete: () => void;
+};
+
+// What is done to an account now and then: its codes, its access, and
+// deleting it. Kept folded away so the list stays a list of people.
+const Managing = ({ person, busy, run, actions, onDelete }: ManagingProps) => (
+  <>
+    {person.enabled ? (
+      <Button
+        disabled={busy}
+        onClick={() => run(() => actions.issueCode(person))}
+        variant="quiet"
+      >
+        {person.registered
+          ? 'Wiederherstellungscode erstellen'
+          : 'Neue Einladung erstellen'}
+      </Button>
+    ) : null}
+    {person.code === null ? null : (
+      <Button
+        disabled={busy}
+        onClick={() => run(() => actions.withdrawCode(person))}
+        variant="quiet"
+      >
+        Code zurückziehen
+      </Button>
+    )}
+    <Button
+      disabled={busy}
+      onClick={() => run(() => actions.setAccess(person, !person.enabled))}
+      variant="quiet"
+    >
+      {person.enabled ? 'Zugang sperren' : 'Zugang freigeben'}
+    </Button>
+    <Button disabled={busy} onClick={onDelete} variant="quiet">
+      Löschen
+    </Button>
+  </>
+);
+
+// One account: who it is and how it stands, the way to the person's
+// progress, and "Verwalten", which unfolds what else can be done. The
+// administrator's own account is managed through GitHub, so their row only
+// describes it.
 export const PersonRow = ({ person, actions, inspectLink }: PersonRowProps) => {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [managing, setManaging] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const managingId = useId();
   const timeZone = useOwnerTimeZone();
 
   const run = async (action: () => Promise<void>) => {
@@ -40,59 +97,53 @@ export const PersonRow = ({ person, actions, inspectLink }: PersonRowProps) => {
   };
 
   return (
-    <li className="flex flex-col gap-3 p-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="font-display text-lg">{person.name}</h3>
-        <p className="text-muted-foreground text-sm">
-          {personStatus(person)} · {lastActive(person, timeZone)}
+    <li className="grid gap-x-8 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline">
+      <div className="flex flex-col gap-0.5">
+        <h3 className="font-[650] text-lg">{person.name}</h3>
+        <p className={`${textClass} text-muted-foreground`}>
+          <span
+            className={needsNotice(person) ? 'font-[650] text-foreground' : ''}
+          >
+            {personStatus(person)}
+          </span>{' '}
+          · {lastActive(person, timeZone)}
         </p>
+        {person.code === null ? null : (
+          <p className={`${textClass} text-muted-foreground`}>
+            {codeStatus(person.code, timeZone)}
+          </p>
+        )}
       </div>
-      {person.code === null ? null : (
-        <p className="text-sm">{codeStatus(person.code, timeZone)}</p>
-      )}
       {person.admin ? null : (
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-6">
           {inspectLink}
-          {person.enabled ? (
-            <Button
-              disabled={busy}
-              onClick={() => run(() => actions.issueCode(person))}
-              variant="quiet"
-            >
-              {person.registered
-                ? 'Wiederherstellungscode erstellen'
-                : 'Neue Einladung erstellen'}
-            </Button>
-          ) : null}
-          {person.code === null ? null : (
-            <Button
-              disabled={busy}
-              onClick={() => run(() => actions.withdrawCode(person))}
-              variant="quiet"
-            >
-              Code zurückziehen
-            </Button>
-          )}
           <Button
-            disabled={busy}
-            onClick={() =>
-              run(() => actions.setAccess(person, !person.enabled))
-            }
+            aria-controls={managingId}
+            aria-expanded={managing}
+            onClick={() => setManaging((open) => !open)}
             variant="quiet"
           >
-            {person.enabled ? 'Zugang sperren' : 'Zugang freigeben'}
-          </Button>
-          <Button
-            className="text-destructive"
-            disabled={busy}
-            onClick={() => setConfirmingDelete(true)}
-            variant="quiet"
-          >
-            Löschen
+            Verwalten
           </Button>
         </div>
       )}
-      <output className="text-destructive text-sm">
+      <div
+        className="col-span-full flex flex-wrap items-center gap-x-6 empty:hidden"
+        id={managingId}
+      >
+        {managing ? (
+          <Managing
+            actions={actions}
+            busy={busy}
+            onDelete={() => setConfirmingDelete(true)}
+            person={person}
+            run={run}
+          />
+        ) : null}
+      </div>
+      <output
+        className={`col-span-full max-w-prose ${textClass} ${failed ? `mt-1 ${faultClass}` : ''}`}
+      >
         {failed
           ? `Die Änderung für ${person.name} wurde nicht gespeichert. Lade die Seite neu und versuche es noch einmal.`
           : null}

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { LearnItem } from '../src/features/learning/schemas/learning-models';
+import type { MetWord } from '../src/features/learning/services/met-words';
 import { LearnDone } from '../src/features/learning/ui/learn-done';
 import { LearnPass } from '../src/features/learning/ui/learn-pass';
 import { directionOptions } from '../src/features/practice/services/session-options';
@@ -20,7 +21,7 @@ import {
   type DeferredExamples,
   makeDeferredExamples,
 } from './deferred-examples';
-import { fixtureBackControl, fixtureControl } from './fixture-controls';
+import { fixtureBackControl, fixtureKey } from './fixture-controls';
 import { navigateToFixture } from './fixture-state';
 import {
   adolescentLearnItem,
@@ -88,20 +89,14 @@ const completionControls = (
   direction: LearnItem['direction'],
   chooseDirection: (direction: LearnItem['direction']) => void,
 ) => (
-  <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap">
-    {fixtureControl(
-      direction === 'to_target'
-        ? 'Jetzt üben · Deutsch → Englisch'
-        : 'Jetzt üben · Englisch → Deutsch',
-      'practice',
-      'primary',
-    )}
+  <>
+    {fixtureKey('Jetzt üben', 'practice')}
     {direction === 'to_target' ? (
-      <Button onClick={() => chooseDirection('to_native')} variant="outline">
+      <Button onClick={() => chooseDirection('to_native')} variant="quiet">
         1 Vokabel kennenlernen · Englisch → Deutsch
       </Button>
     ) : null}
-  </div>
+  </>
 );
 
 export const LearnFixture = ({
@@ -205,11 +200,7 @@ export const LearnDeferredFixture = () => {
     <FocusLayout exit={backControl} title="Unit 3: Holidays · Kennenlernen">
       {showPass ? (
         <LearnPass
-          completionControls={fixtureControl(
-            'Jetzt üben · Deutsch → Englisch',
-            'practice',
-            'primary',
-          )}
+          completionControls={fixtureKey('Jetzt üben', 'practice')}
           directionLabel="Deutsch → Englisch"
           items={deferredItems}
           onIntroduce={() => Promise.resolve()}
@@ -237,7 +228,7 @@ export const LearnStartFixture = () => (
       preferenceKey="english-a2:learn"
       renderStartAction={(option, rememberDirection) => (
         <Button
-          className="w-fit"
+          enter={true}
           onClick={() => {
             rememberDirection();
             navigateToFixture(
@@ -252,17 +243,42 @@ export const LearnStartFixture = () => (
   </FocusLayout>
 );
 
+// The words a finished pass has met, as the ending sets them up.
+const metWords: ReadonlyArray<MetWord> = [
+  { text: 'memory', meaning: 'die Erinnerung' },
+  { text: 'holiday', meaning: 'die Ferien' },
+  { text: 'to look (at)', meaning: 'ansehen' },
+  { text: 'journey', meaning: 'die Reise' },
+  { text: 'luggage', meaning: 'das Gepäck' },
+  { text: 'to book', meaning: 'buchen' },
+  { text: 'departure', meaning: 'die Abfahrt' },
+  { text: 'delay', meaning: 'die Verspätung' },
+  { text: 'accommodation', meaning: 'die Unterkunft' },
+  { text: 'to explore', meaning: 'erkunden' },
+  { text: 'sightseeing', meaning: 'die Besichtigung' },
+  { text: 'abroad', meaning: 'im Ausland' },
+  { text: 'customs', meaning: 'der Zoll' },
+  { text: 'to arrive', meaning: 'ankommen' },
+  { text: 'timetable', meaning: 'der Fahrplan' },
+  { text: 'passenger', meaning: 'der Fahrgast' },
+  { text: 'souvenir', meaning: 'das Andenken' },
+  { text: 'beach', meaning: 'der Strand' },
+  { text: 'to relax', meaning: 'sich entspannen' },
+  { text: 'crowded', meaning: 'überfüllt' },
+].map((word, position) => ({
+  ...word,
+  entryId: `met-${position}`,
+  language: 'en' as const,
+}));
+
 export const LearnDoneFixture = () => (
   <FocusLayout exit={backControl} title="Unit 3: Holidays · Kennenlernen">
     <LearnDone
-      controls={fixtureControl(
-        'Jetzt üben · Deutsch → Englisch',
-        'practice',
-        'primary',
-      )}
+      controls={fixtureKey('Jetzt üben', 'practice')}
       directionLabel="Deutsch → Englisch"
       learned={2}
       nouns={courseNouns(englishSubject)}
+      words={metWords.slice(0, 2)}
     />
   </FocusLayout>
 );
@@ -273,24 +289,21 @@ export const LearnSectionDoneFixture = () => {
     <FocusLayout exit={backControl} title="Unit 3: Holidays · Kennenlernen">
       <LearnDone
         controls={
-          <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap">
-            {fixtureControl(
-              'Jetzt üben · Deutsch → Englisch',
-              'practice',
-              'primary',
-            )}
+          <>
+            {fixtureKey('Jetzt üben', 'practice')}
             <Button
               onClick={() => setContinuations((current) => current + 1)}
-              variant="outline"
+              className="text-left"
+              variant="quiet"
             >
-              Weitere {sessionSectionSize} Vokabeln kennenlernen · Deutsch →
-              Englisch
+              Weitere {sessionSectionSize} Vokabeln kennenlernen
             </Button>
-          </div>
+          </>
         }
         directionLabel="Deutsch → Englisch"
         learned={sessionSectionSize}
         nouns={courseNouns(englishSubject)}
+        words={metWords.slice(0, sessionSectionSize)}
       />
       <output aria-label="Continued learning sections" className="sr-only">
         {continuations}

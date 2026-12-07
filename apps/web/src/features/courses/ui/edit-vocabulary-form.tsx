@@ -109,7 +109,7 @@ export const EditVocabularyForm = ({
   };
 
   return (
-    <form className="flex flex-col gap-4" onSubmit={submit}>
+    <form className="flex flex-col gap-5" onSubmit={submit}>
       <WordPairFields
         busy={busy}
         draft={draft}

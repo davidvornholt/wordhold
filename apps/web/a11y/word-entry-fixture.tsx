@@ -6,13 +6,16 @@ import type {
 import type { CreatedVocabularyEntry } from '../src/features/courses/services/vocabulary-entry-service';
 import { NewVocabularyForm } from '../src/features/courses/ui/new-vocabulary-form';
 import { PlaceVocabulary } from '../src/features/courses/ui/place-vocabulary';
-import type { StudyAction } from '../src/features/courses/ui/study-action';
+import {
+  type StudyAction,
+  studyActionLabels,
+} from '../src/features/courses/ui/study-action';
 import type { NewVocabularyEntryDraft } from '../src/features/courses/ui/vocabulary-entry-draft';
 import { VocabularyExample } from '../src/features/courses/ui/vocabulary-example';
 import { Button } from '../src/shared/ui/button';
 import { wordLocation } from '../src/shared/vocabulary/book-name';
 import { englishSubject, targetLabel } from './course-fixture-data';
-import { fixtureControl } from './fixture-controls';
+import { fixtureKey } from './fixture-controls';
 import { navigateToFixture } from './fixture-state';
 import { useFixtureWords } from './fixture-word-actions';
 import {
@@ -66,24 +69,29 @@ export const FixtureVocabularyExample = ({
 // Starts learning or practicing the selected words, as the routes do.
 export const FixtureStudyAction = ({
   action,
+  screenKey = false,
 }: {
   readonly action: StudyAction;
+  // The page has no key of its own, as the whole vocabulary list.
+  readonly screenKey?: boolean;
 }) => (
   <>
     <Button
+      aria-label={studyActionLabels[action.intent].name}
+      enter={screenKey && action.primary}
       onClick={() =>
         navigateToFixture(
           action.intent === 'learn' ? 'learn-start' : 'study-start',
         )
       }
-      variant={action.primary ? 'primary' : 'outline'}
+      variant={action.primary ? 'primary' : 'quiet'}
     >
-      Auswahl {action.intent === 'learn' ? 'kennenlernen' : 'üben'}
+      {studyActionLabels[action.intent].label}
     </Button>
     {action.intent === 'practice' ? (
       <Button
         onClick={() => navigateToFixture('sentence-practice')}
-        variant="outline"
+        variant="quiet"
       >
         Sätze übersetzen
       </Button>
@@ -119,7 +127,7 @@ export const FixturePlaceVocabulary = ({
           entries={entries}
         />
       }
-      importAction={fixtureControl('Seite fotografieren', 'import', 'primary')}
+      importAction={fixtureKey('Seite fotografieren', 'import')}
       initialFilter="all"
       place={unit === null ? 'book' : 'unit'}
       placeName={wordLocation(book.name, unit?.name ?? null)}

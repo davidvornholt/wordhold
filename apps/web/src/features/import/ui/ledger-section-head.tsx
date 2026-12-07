@@ -2,7 +2,12 @@ import { Button } from '../../../shared/ui/button';
 import type { UnitSelectionData } from '../schemas/import-payload';
 import type { Unit } from '../services/repository';
 import { entryRange } from './entry-range';
-import { ledgerGrid } from './ledger-grid';
+import {
+  ledgerGrid,
+  ledgerHeadSpan,
+  ledgerLeftColumn,
+  ledgerRightColumn,
+} from './ledger-grid';
 import { UnitPicker } from './unit-picker';
 
 type LedgerSectionHeadProps = {
@@ -31,13 +36,14 @@ export const LedgerSectionHead = ({
   onJoin,
 }: LedgerSectionHeadProps) => (
   <div
-    className={`${ledgerGrid} animate-settle border-primary/40 border-t-4 border-double pt-3 pb-1`}
+    className={`${ledgerGrid} animate-appear pt-1 pb-5`}
     data-section-start={rowId}
   >
-    <p className="col-start-2 hidden self-end pb-2.5 pl-1 font-display text-muted-foreground sm:block">
-      {entryRange(start, end)}
-    </p>
-    <div className="col-start-2 sm:col-start-3 sm:pl-4">
+    <span
+      aria-hidden="true"
+      className="rule-top col-[1/-1] mb-4 sm:col-[1/4]"
+    />
+    <div className={`${ledgerLeftColumn} ${ledgerHeadSpan}`}>
       <UnitPicker
         disabled={disabled}
         label={`Einheit ab Eintrag ${start + 1}`}
@@ -47,13 +53,17 @@ export const LedgerSectionHead = ({
         units={units}
       />
     </div>
-    <div className="col-start-3 flex items-end justify-end sm:col-start-4">
+    <div
+      className={`${ledgerRightColumn} ${ledgerHeadSpan} flex flex-wrap items-end gap-x-5`}
+    >
+      <p className="hidden min-h-11 items-center text-muted-foreground sm:flex">
+        {entryRange(start, end)}
+      </p>
       <Button
         aria-label={`Einheitenwechsel ab Eintrag ${start + 1} aufheben`}
-        className="px-2"
         disabled={disabled}
         onClick={onJoin}
-        variant="quiet-muted"
+        variant="quiet"
       >
         Aufheben
       </Button>

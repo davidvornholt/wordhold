@@ -1,5 +1,4 @@
-import { BatchReviewProgress } from '../src/features/import/ui/batch-review-progress';
-import { VerificationImage } from '../src/features/import/ui/verification-image';
+import { VerificationPage } from '../src/features/import/ui/verification-page';
 import { VerifyForm } from '../src/features/import/ui/verify-form';
 import { fixtureBackControl } from './fixture-controls';
 import { navigateToFixture } from './fixture-state';
@@ -21,43 +20,32 @@ const nextState = (position: 1 | 2) =>
     : ('dashboard' as const);
 
 export const BatchReviewFixture = ({ position }: BatchReviewFixtureProps) => (
-  <main className="verification-screen">
-    <div className="verification-header">
-      {fixtureBackControl('Seitenstapel', 'import-session')}
-      <h1 className="font-display font-semibold text-2xl">
-        English A2: Seite überprüfen
-      </h1>
-    </div>
-    <div className="verification-workbench">
-      <div className="verification-image-pane">
-        <VerificationImage
-          alt="Fotografierte Vokabelseite"
-          src={photographedPage}
-        />
-      </div>
-      <div className="verification-form-pane">
-        <BatchReviewProgress position={position} total={2} />
-        <VerifyForm
-          books={verificationBooks}
-          busy={false}
-          existingEntries={[]}
-          generateExample={async () => ({
-            target: 'This memory makes me smile.',
-            native: 'Diese Erinnerung bringt mich zum Lächeln.',
-          })}
-          translateExample={async () => ({ native: 'Übersetzt.' })}
-          initialEntries={verificationEntries}
-          initialUnitName="Unit 2"
-          onSubmit={() => navigateToFixture(nextState(position))}
-          submitLabel={(entryCount) =>
-            position === 1
-              ? `${entryCount} Einträge importieren und weiter`
-              : `${entryCount} Einträge importieren`
-          }
-          targetLabel="Englisch"
-          units={verificationUnits}
-        />
-      </div>
-    </div>
-  </main>
+  <VerificationPage
+    backControl={fixtureBackControl('Seitenstapel', 'import-session')}
+    batch={{ position, total: 2 }}
+    error={null}
+    image={{ alt: 'Fotografierte Vokabelseite', src: photographedPage }}
+    title="English A2: Seite überprüfen"
+  >
+    <VerifyForm
+      books={verificationBooks}
+      busy={false}
+      existingEntries={[]}
+      generateExample={async () => ({
+        target: 'This memory makes me smile.',
+        native: 'Diese Erinnerung bringt mich zum Lächeln.',
+      })}
+      initialEntries={verificationEntries}
+      initialUnitName="Unit 2"
+      onSubmit={() => navigateToFixture(nextState(position))}
+      submitLabel={(entryCount) =>
+        position === 1
+          ? `${entryCount} Einträge importieren und weiter`
+          : `${entryCount} Einträge importieren`
+      }
+      targetLabel="Englisch"
+      translateExample={async () => ({ native: 'Übersetzt.' })}
+      units={verificationUnits}
+    />
+  </VerificationPage>
 );

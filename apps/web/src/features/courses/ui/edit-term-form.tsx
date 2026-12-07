@@ -58,7 +58,7 @@ export const EditTermForm = ({
   };
 
   return (
-    <form className="flex flex-col gap-4" onSubmit={submit}>
+    <form className="flex flex-col gap-5" onSubmit={submit}>
       <TermDefinitionFields
         busy={busy}
         definitionRef={definitionRef}
@@ -70,7 +70,7 @@ export const EditTermForm = ({
         termRef={firstFieldRef}
       />
       {keyPointsReset ? (
-        <p className="text-muted-foreground text-xs">
+        <p className="text-muted-foreground text-sm">
           Mit der neuen Definition werden die Kernpunkte neu abgeleitet.
         </p>
       ) : null}

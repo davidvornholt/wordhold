@@ -1,6 +1,7 @@
 import type { LanguageCode } from '@wordhold/db/schema/courses';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../../shared/ui/button';
+import { faultClass } from '../../../shared/ui/fault-styles';
 import type { VocabularyEntry } from '../schemas/course-units';
 
 type VocabularyExampleProps = {
@@ -30,19 +31,20 @@ export const VocabularyExample = ({
   if (example !== null) {
     return (
       <div
-        className="grid gap-1 border-border border-l pl-3 text-sm focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+        className="flex flex-col focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-offset-3"
         ref={generatedResultRef}
         role={generated ? 'status' : undefined}
         tabIndex={generated ? -1 : undefined}
       >
-        <p className="font-medium" lang={targetLanguage}>
+        <p className="eyebrow">Beispielsatz</p>
+        <p className="font-[650] text-lg" lang={targetLanguage}>
           {example.targetText}
         </p>
         {example.nativeText === null ? null : (
           <p className="text-muted-foreground">{example.nativeText}</p>
         )}
         {example.source === 'generated' ? (
-          <p className="text-muted-foreground text-xs">Mit KI erzeugt</p>
+          <p className="pt-1 text-muted-foreground text-sm">Mit KI erzeugt</p>
         ) : null}
       </div>
     );
@@ -64,12 +66,12 @@ export const VocabularyExample = ({
             setGenerating(false);
           }
         }}
-        variant="quiet-muted"
+        variant="quiet"
       >
         {generating ? 'Satz wird erzeugt …' : 'Beispielsatz erzeugen'}
       </Button>
       {failed ? (
-        <p className="text-destructive text-sm" role="alert">
+        <p className={faultClass} role="alert">
           Der Beispielsatz konnte nicht erzeugt werden. Versuche es noch einmal.
         </p>
       ) : null}

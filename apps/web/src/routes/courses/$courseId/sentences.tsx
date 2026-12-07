@@ -58,26 +58,31 @@ const SentenceBackControl = ({ courseId, place, list }: SentenceOriginProps) =>
     </PlaceBackLink>
   );
 
+// The way back from the summary: the screen's key where no round can
+// follow, a link beside the key otherwise.
 const SentenceSelectionControl = ({
   courseId,
   place,
   list,
-}: SentenceOriginProps) =>
+  asKey,
+}: SentenceOriginProps & { readonly asKey: boolean }) =>
   place === undefined ? (
     <ActionLink
+      enter={asKey}
       params={{ courseId }}
       search={{ filter: list.filter ?? 'all', place: list.place }}
       to="/courses/$courseId/vocabulary"
-      variant="quiet-muted"
+      variant={asKey ? 'primary' : 'quiet'}
     >
       Neue Auswahl treffen
     </ActionLink>
   ) : (
     <PlacePageLink
       courseId={courseId}
+      enter={asKey}
       filter={list.filter}
       selection={place.selection}
-      variant="quiet-muted"
+      variant={asKey ? 'primary' : 'quiet'}
     >
       Zurück zu {place.name}
     </PlacePageLink>
@@ -100,10 +105,10 @@ const SentenceScreen = () => {
       title={`${picked || place === undefined ? 'Auswahl' : place.name} · Sätze übersetzen`}
     >
       <SentenceRunner
-        backControl={<SentenceSelectionControl {...origin} />}
         check={checkSentence}
         continueControl={
           <Button
+            enter={true}
             onClick={async () => {
               await router.invalidate();
               setRoundGeneration((current) => current + 1);
@@ -116,6 +121,9 @@ const SentenceScreen = () => {
           .map((item) => item.entryId)
           .join('|')}`}
         prepareExamples={prepareVocabularyExamples}
+        renderBackControl={(key) => (
+          <SentenceSelectionControl {...origin} asKey={key} />
+        )}
         session={session}
         targetLanguage={course.targetLanguage}
       />

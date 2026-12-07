@@ -1,12 +1,13 @@
-import type { RefObject } from 'react';
-import type { CharacterSet } from '../practice/answer-characters';
-import { CharacterPalette } from './character-palette';
+import type { ReactNode, RefObject } from 'react';
+import { useCallback } from 'react';
+import { TypedLine } from '../letters/typed-line';
 import {
   answerFieldStates,
   answerLineType,
   answerPageType,
 } from './field-styles';
 import { submitOnEnter, submitOnEveryEnter } from './submit-on-enter';
+import { WordLine } from './word-line';
 
 export type AnswerFieldElement = HTMLInputElement | HTMLTextAreaElement;
 
@@ -14,13 +15,16 @@ type AnswerFieldProps = {
   // A definition is a sentence or two, so it gets room to wrap. Enter still
   // submits, as in the one-line field; Shift+Enter starts a new line.
   readonly multiline: boolean;
-  // A one-line field that wraps in the word's type, so a long phrase to copy
-  // shows whole on a phone.
+  // A one-line field that wraps in the word's type, for a phrase to copy
+  // that is too long to stand on one line.
   readonly wraps?: boolean;
+  // What stands on a one-line field's line while nothing is typed, in place
+  // of the placeholder: the word to copy. It gives way as typing starts.
+  readonly stands?: ReactNode;
+  // A text the line has to fit besides what is typed, so that its letters
+  // keep their size while that text is written.
+  readonly fits?: string;
   readonly fieldRef: RefObject<AnswerFieldElement | null>;
-  // Characters the keyboard lacks, offered from the field's end; null where
-  // the keyboard has them all or the field takes no more input.
-  readonly characters: CharacterSet | null;
   readonly id?: string;
   readonly 'aria-describedby'?: string;
   readonly 'aria-label'?: string;
@@ -69,23 +73,19 @@ const FieldShadow = ({
   </div>
 );
 
-// The one field a practice or learning card answers in: the line on the
-// card the answer is written on. The wrapper stays when the palette goes, so
-// the field keeps its focus.
-export const AnswerField = ({
+type PageFieldProps = Omit<AnswerFieldProps, 'wraps' | 'stands' | 'fits'>;
+
+// A field that wraps and grows with its text, on a thin rule.
+const PageField = ({
   multiline,
-  wraps = false,
   fieldRef,
-  characters,
   missed = false,
   pending = false,
   judged = false,
   onChange,
   ...field
-}: AnswerFieldProps) => {
-  // Room for the palette's toggle, so text never runs beneath it.
-  const toggleRoom = characters === null ? '' : 'pr-13';
-  const type = `${multiline ? answerPageType : answerLineType} ${toggleRoom} col-start-1 row-start-1`;
+}: PageFieldProps) => {
+  const type = `${multiline ? answerPageType : answerLineType} col-start-1 row-start-1`;
   // The answer has to come from memory: neither the browser nor the keyboard
   // may correct it, suggest words, or mark a misspelling before it is sent.
   const shared = {
@@ -101,29 +101,19 @@ export const AnswerField = ({
   };
   return (
     <div className="grid gap-3">
-      {multiline || wraps ? (
-        <>
-          <FieldShadow
-            className={type}
-            placeholder={field.placeholder}
-            value={field.value}
-          />
-          <textarea
-            {...shared}
-            className={`${shared.className} resize-none overflow-hidden`}
-            onChange={(event) => onChange(event.target.value)}
-            onKeyDown={multiline ? submitOnEnter : submitOnEveryEnter}
-            ref={attach}
-            rows={1}
-          />
-        </>
-      ) : (
-        <input
-          {...shared}
-          onChange={(event) => onChange(event.target.value)}
-          ref={attach}
-        />
-      )}
+      <FieldShadow
+        className={type}
+        placeholder={field.placeholder}
+        value={field.value}
+      />
+      <textarea
+        {...shared}
+        className={`${shared.className} resize-none overflow-hidden`}
+        onChange={(event) => onChange(event.target.value)}
+        onKeyDown={multiline ? submitOnEnter : submitOnEveryEnter}
+        ref={attach}
+        rows={1}
+      />
       {pending ? (
         <span
           aria-hidden="true"
@@ -132,14 +122,75 @@ export const AnswerField = ({
           <span className="block h-full w-1/3 animate-scan bg-primary" />
         </span>
       ) : null}
-      {characters === null ? null : (
-        <CharacterPalette
-          characters={characters}
-          disabled={field.disabled}
-          fieldRef={fieldRef}
-          multiline={multiline || wraps}
-        />
-      )}
     </div>
   );
 };
+
+type LineFieldProps = Omit<AnswerFieldProps, 'multiline' | 'wraps'>;
+
+// A word or phrase is typed in the letters it will stand in, on the rule it
+// will stand on. Nothing on the line moves while it is typed. An empty line
+// says nothing: the cursor that stands on it says where to write. The
+// field's own placeholder stays for assistive technology and is not drawn.
+const LineField = ({
+  fieldRef,
+  pending = false,
+  stands,
+  fits,
+  onChange,
+  missed: _missed,
+  judged: _judged,
+  ...field
+}: LineFieldProps) => {
+  // The same function on every render. Given a new one, React takes the
+  // field out of the reference before it draws the typed letter and puts it
+  // back afterwards, and the line would place its cursor in between, without
+  // a field to ask (use-typed-caret.ts).
+  const attach = useCallback(
+    (node: HTMLInputElement | null) => {
+      fieldRef.current = node;
+    },
+    [fieldRef],
+  );
+  return (
+    <WordLine fits={[field.value, fits ?? '']} pending={pending}>
+      {stands === undefined ? null : (
+        <span
+          aria-hidden="true"
+          className={`word-line-stand ${field.value === '' ? '' : 'invisible'}`}
+        >
+          {stands}
+        </span>
+      )}
+      <TypedLine
+        disabled={field.disabled}
+        fieldRef={fieldRef}
+        text={field.value}
+      />
+      <input
+        {...field}
+        autoCapitalize="off"
+        autoComplete="off"
+        autoCorrect="off"
+        className="word-input bg-transparent placeholder:text-transparent focus-visible:outline-none disabled:opacity-100"
+        onChange={(event) => onChange(event.target.value)}
+        ref={attach}
+        spellCheck={false}
+      />
+    </WordLine>
+  );
+};
+
+// The one field a practice or learning card answers in. A word is typed on
+// a line of standing letters; a definition, a text or a sentence wraps, so
+// it is written in the body face.
+export const AnswerField = ({
+  multiline,
+  wraps = false,
+  ...rest
+}: AnswerFieldProps) =>
+  multiline || wraps ? (
+    <PageField multiline={multiline} {...rest} />
+  ) : (
+    <LineField {...rest} />
+  );

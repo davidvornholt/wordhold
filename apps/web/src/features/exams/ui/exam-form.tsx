@@ -13,9 +13,11 @@ import {
 } from '../../../shared/directions';
 import { createSubmissionIds } from '../../../shared/forms/submission-ids';
 import { Button } from '../../../shared/ui/button';
-import { fieldClass } from '../../../shared/ui/field-styles';
+import { Callout } from '../../../shared/ui/callout';
+import { faultClass } from '../../../shared/ui/fault-styles';
+import { entryWordLineClass } from '../../../shared/ui/field-styles';
+import { actionRowClass, bodyTextClass } from '../../../shared/ui/page-styles';
 import { Checkbox } from '../../../shared/ui/selection-controls';
-import { cardCompactClass } from '../../../shared/ui/surface-styles';
 import { maximumExamNameLength } from '../schemas/exam-models';
 import {
   failureText,
@@ -63,7 +65,10 @@ const draftProblem = (
 };
 
 // A test names the words it covers and the directions it asks them in. A
-// subject or collection asks its one direction.
+// subject or collection asks its one direction. Where there is room, the
+// name, the directions and the key stand beside the words, so the key stays
+// in view however many units there are to pick from. The fields keep their
+// order for the keyboard: name, directions, words, key.
 export const ExamForm = ({
   subject,
   courseDirections,
@@ -111,34 +116,38 @@ export const ExamForm = ({
   const buttonLabel = saving ? 'Wird gespeichert …' : submitLabel;
 
   return (
-    <form aria-busy={saving} className="flex flex-col gap-6" onSubmit={submit}>
-      <div className="flex flex-col gap-2">
-        <label className="font-medium" htmlFor={nameId}>
-          Name
-        </label>
-        <input
-          className={fieldClass}
-          id={nameId}
-          maxLength={maximumExamNameLength}
-          onChange={(event) => setName(event.currentTarget.value)}
-          placeholder="Vokabeltest Unité 3"
-          value={name}
-        />
+    <form
+      aria-busy={saving}
+      className={`mt-3 grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] ${bodyTextClass}`}
+      onSubmit={submit}
+    >
+      <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-1">
+          <label className="eyebrow" htmlFor={nameId}>
+            Name
+          </label>
+          <input
+            className={entryWordLineClass}
+            id={nameId}
+            maxLength={maximumExamNameLength}
+            onChange={(event) => setName(event.currentTarget.value)}
+            placeholder="Vokabeltest Unité 3"
+            value={name}
+          />
+        </div>
+        {isListCourse(subject.kind) ? null : (
+          <ExamDirections
+            courseDirections={courseDirections}
+            onChange={setDirections}
+            subject={subject}
+            value={directions}
+          />
+        )}
       </div>
-      {isListCourse(subject.kind) ? null : (
-        <ExamDirections
-          courseDirections={courseDirections}
-          onChange={setDirections}
-          subject={subject}
-          value={directions}
-        />
-      )}
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 font-medium">
+      <fieldset className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <legend className="eyebrow mb-2">
           Abgefragte {courseNouns(subject).plural} ·{' '}
-          <span className="font-normal text-muted-foreground text-sm">
-            {entryIds.length} ausgewählt
-          </span>
+          <span className="text-foreground">{entryIds.length} ausgewählt</span>
         </legend>
         <ExamWordPicker
           entries={entries}
@@ -147,14 +156,19 @@ export const ExamForm = ({
           selected={selected}
         />
       </fieldset>
-      <output aria-live="polite" className="text-destructive text-sm">
-        {status}
-      </output>
-      <div className="flex flex-wrap items-center gap-4">
-        <Button disabled={saving} type="submit">
-          {buttonLabel}
-        </Button>
-        {cancelControl}
+      <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-2">
+        <output
+          aria-live="polite"
+          className={status === null ? undefined : faultClass}
+        >
+          {status}
+        </output>
+        <div className={actionRowClass}>
+          <Button disabled={saving} enter={true} type="submit">
+            {buttonLabel}
+          </Button>
+          {cancelControl}
+        </div>
       </div>
     </form>
   );
@@ -198,8 +212,8 @@ const ExamDirections = ({
   const notLearned = unlearnableDirections(value, courseDirections);
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="mb-3 font-medium">Abgefragte Richtungen</legend>
-      <div className={`flex flex-col gap-1 ${cardCompactClass}`}>
+      <legend className="eyebrow mb-1">Abgefragte Richtungen</legend>
+      <div className="flex flex-col">
         {switches.map((candidate) => (
           <DirectionOption
             checked={candidate.directions.every((direction) =>
@@ -212,14 +226,16 @@ const ExamDirections = ({
         ))}
       </div>
       {notLearned.length === 0 ? null : (
-        <p className="text-muted-foreground text-sm">
-          In den Einstellungen ausgeschaltet:{' '}
-          {notLearned
-            .map((direction) => directionLabel(direction, subject))
-            .join(', ')}
-          . Neue Karten einer ausgeschalteten Richtung lernst du nicht kennen,
-          und eine Runde fragt nur Karten ab, die du schon kennengelernt hast.
-        </p>
+        <Callout className="max-w-[62ch]" tone="neutral">
+          <p>
+            In den Einstellungen ausgeschaltet:{' '}
+            {notLearned
+              .map((direction) => directionLabel(direction, subject))
+              .join(', ')}
+            . Neue Karten einer ausgeschalteten Richtung lernst du nicht kennen,
+            und eine Runde fragt nur Karten ab, die du schon kennengelernt hast.
+          </p>
+        </Callout>
       )}
     </fieldset>
   );
@@ -236,7 +252,10 @@ const DirectionOption = ({
 }) => {
   const id = useId();
   return (
-    <label className="flex min-h-11 items-center gap-3 text-sm" htmlFor={id}>
+    <label
+      className="flex min-h-11 w-fit items-center gap-3.5 font-[650]"
+      htmlFor={id}
+    >
       <Checkbox checked={checked} id={id} onChange={onChange} />
       {label}
     </label>
