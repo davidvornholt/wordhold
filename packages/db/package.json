@@ -33,10 +33,10 @@
     "db:backfill-introductions": "bun --env-file=.env.local src/migrations/backfill-introductions.ts"
   },
   "dependencies": {
-    "@effect/sql-pg": "^4.1.7",
+    "@effect/sql-pg": "^4.2.0",
     "drizzle-orm": "^0.45.4",
     "effect": "^4.2.0",
-    "postgres": "^4.1.1",
+    "postgres": "^4.2.0",
     "ts-fsrs": "^6.0.1"
   },
   "devDependencies": {
