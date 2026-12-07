@@ -248,7 +248,7 @@ export const CardPractice = ({ repeated, ...input }: CardPracticeProps) => {
           <CardActions
             card={card}
             // The key reads out the verdict and then, for a word, what
-            // stands beside the key.
+            // stands under the key.
             describedBy={
               kind === 'language' ? `${feedbackId} ${notesId}` : feedbackId
             }

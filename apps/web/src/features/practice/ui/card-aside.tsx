@@ -17,7 +17,7 @@ export type FeedbackExampleProps = {
   readonly targetLanguage: LanguageCode;
 };
 
-// The word in use, once it is ready, beside the key. It unfolds, so what is
+// The word in use, once it is ready, under the key. It unfolds, so what is
 // below it slides down rather than jumping when a sentence prepared late
 // arrives.
 export const FeedbackExample = ({
@@ -59,9 +59,9 @@ export type WordNotesProps = Pick<
 // What there is to say about a word beyond its verdict: what to do about a
 // missed one, the book's word where the answer differs from it, what the
 // judge found, and where the word is easy to misspell. It can be anything
-// from nothing to a paragraph, so it stands with the key, beside it or
-// under it, and never between the line and the key, which would move the
-// key with every card. "Weiter" reads it out after the verdict.
+// from nothing to a paragraph, so it stands under the key and never between
+// the line and the key, which would move the key with every card. "Weiter"
+// reads it out after the verdict.
 export const WordNotes = ({
   answerLanguage,
   busy,
@@ -111,11 +111,9 @@ type CardAsideProps = {
   readonly example: FeedbackExampleProps | null;
 };
 
-// What stands with the key once a card is judged: beside it where there is
-// room, with its first line of text at the height of the key's, and under
-// it otherwise.
+// What stands under the key once a card is judged.
 export const CardAside = ({ notes, example }: CardAsideProps) => (
-  <div className="flex min-w-0 flex-col gap-4 empty:hidden lg:pt-3">
+  <div className="flex min-w-0 flex-col gap-4 empty:hidden">
     {notes === null ? null : <WordNotes {...notes} />}
     {example === null ? null : <FeedbackExample {...example} />}
   </div>
