@@ -6,7 +6,7 @@ const backAnchorClass =
 
 // The one way back. Every screen's upper-left return control renders through
 // this component so label prefix, size, and focus treatment never drift.
-// Escape takes it from anywhere on the screen (see screen-keys.ts).
+// screen-keys.ts takes it on Escape.
 export const BackLink = createLink(
   ({ children, ...props }: Omit<ComponentPropsWithRef<'a'>, 'className'>) => (
     <a
