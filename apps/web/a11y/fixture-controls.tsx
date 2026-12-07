@@ -50,7 +50,7 @@ export const fixtureBackControl = (
     type="button"
   >
     <span>←</span>
-    <span className="underline decoration-2 underline-offset-4">{label}</span>
+    <span className="underline decoration-2 underline-offset-2">{label}</span>
   </button>
 );
 

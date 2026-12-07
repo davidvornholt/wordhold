@@ -9,10 +9,7 @@ type Page = Parameters<Parameters<typeof test>[2]>[0]['page'];
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-// A figure of the summary as it is read out. Its letters are drawn beside
-// that text, hidden from assistive technology.
-const figures = (page: Page) =>
-  page.getByRole('definition').locator('span.sr-only');
+const figures = (page: Page) => page.getByRole('definition');
 
 test('a round of sentences is translated, corrected and summed up', async ({
   page,

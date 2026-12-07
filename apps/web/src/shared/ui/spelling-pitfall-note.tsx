@@ -1,6 +1,6 @@
 import type { SpellingPitfall } from '@wordhold/ai/pitfalls/schema';
 import type { LanguageCode } from '@wordhold/db/schema/courses';
-import { EyeOffIcon } from 'lucide-react';
+import { CoveredWhileWriting } from './covered-while-writing';
 
 const PitfallEntry = ({
   pitfall,
@@ -45,11 +45,9 @@ const PitfallEntry = ({
 // letters marked, and a note on why they are written that way. A mark cannot
 // be heard, so screen readers get the entry whole and the letters named.
 //
-// While the learner writes the word from memory, the note is covered in place
-// rather than removed: its contents fade out and a line saying why fades in
-// after them, so nothing moves, the two never show over each other, and
-// the empty space does not look like a fault. A note prepared after the card
-// opened fades in rather than appearing at once.
+// While the learner writes the word from memory, the note is covered in
+// place. A note prepared after the card opened fades in rather than
+// appearing at once.
 export const SpellingPitfallNote = ({
   pitfalls,
   language,
@@ -64,24 +62,18 @@ export const SpellingPitfallNote = ({
       <p className="eyebrow">
         {pitfalls.length === 1 ? 'Stolperstelle' : 'Stolperstellen'}
       </p>
-      <div className="grid">
-        <div
-          className={`col-start-1 row-start-1 grid gap-3 transition-[opacity,visibility] ${covered ? 'invisible opacity-0 duration-(--motion-fast)' : 'delay-(--motion-fast)'}`}
-        >
-          {pitfalls.map((pitfall) => (
-            <PitfallEntry
-              key={`${pitfall.segments.map((segment) => segment.text).join('')} ${pitfall.note}`}
-              language={language}
-              pitfall={pitfall}
-            />
-          ))}
-        </div>
-        <p
-          className={`col-start-1 row-start-1 flex items-center gap-2 self-center text-muted-foreground text-sm transition-[opacity,visibility] ${covered ? 'delay-(--motion-fast)' : 'invisible opacity-0 duration-(--motion-fast)'}`}
-        >
-          <EyeOffIcon aria-hidden={true} className="size-4 shrink-0" />
-          Ausgeblendet, solange du schreibst.
-        </p>
-      </div>
+      <CoveredWhileWriting
+        className="gap-3"
+        covered={covered}
+        note="Ausgeblendet, solange du schreibst."
+      >
+        {pitfalls.map((pitfall) => (
+          <PitfallEntry
+            key={`${pitfall.segments.map((segment) => segment.text).join('')} ${pitfall.note}`}
+            language={language}
+            pitfall={pitfall}
+          />
+        ))}
+      </CoveredWhileWriting>
     </div>
   );

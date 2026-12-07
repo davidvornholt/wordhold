@@ -149,7 +149,7 @@ export const BibleLibrary = ({ bibles, upload, remove }: BibleLibraryProps) => {
           {/* The browser's own button for choosing a file is set as a link,
               like every action that is not the screen's key. */}
           <input
-            className={`max-w-full text-base file:me-4 file:min-h-11 file:cursor-pointer file:border-0 file:bg-transparent file:p-0 file:font-[650] file:text-foreground file:underline file:decoration-2 file:underline-offset-4 disabled:file:cursor-default ${focusRing}`}
+            className={`max-w-full text-base file:me-4 file:min-h-11 file:cursor-pointer file:border-0 file:bg-transparent file:p-0 file:font-[650] file:text-foreground file:underline file:decoration-2 file:underline-offset-2 disabled:file:cursor-default ${focusRing}`}
             disabled={busy}
             onChange={(event) => setFile(event.target.files?.[0] ?? null)}
             type="file"

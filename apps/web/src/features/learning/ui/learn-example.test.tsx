@@ -37,6 +37,7 @@ const render = (
 ) =>
   renderToStaticMarkup(
     <LearnExample
+      covered={false}
       item={shown}
       pending={pending}
       sentence={sentence}

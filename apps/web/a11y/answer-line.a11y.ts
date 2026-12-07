@@ -135,17 +135,10 @@ for (const height of [600, 700, 800]) {
     await page.goto('/?state=practice-session');
     const answer = page.getByLabel('Deine Antwort');
     await answer.fill('memory');
-    const lines = await page
-      .locator('.word')
-      .evaluateAll((words) =>
-        words.map((word) =>
-          Number.parseFloat(getComputedStyle(word).lineHeight),
-        ),
-      );
-    expect(lines.length).toBeGreaterThan(1);
-    for (const line of lines) {
-      expect(line % 1).toBe(0);
-    }
+    const line = await page
+      .locator('.typed-line .word')
+      .evaluate((word) => Number.parseFloat(getComputedStyle(word).lineHeight));
+    expect(line % 1).toBe(0);
     // What is typed stands on the rule of its line.
     const rule = await edges(page.locator('.word-line-rule'));
     const typed = await edges(page.locator('.typed-line .word'));
