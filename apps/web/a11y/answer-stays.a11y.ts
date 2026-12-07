@@ -17,6 +17,10 @@ const SAME_PLACE = 0.01;
 const COPY_PLACE = 0.02;
 // The frames watched after a verdict, with room.
 const SETTLED_FRAMES = 40;
+// When the copies that sink are stopped to be looked at, in milliseconds:
+// far enough down that the feet of the letters would be under the rule, and
+// not so far that the tails have left what is seen of them.
+const SUNK_PARTWAY = 80;
 
 const global = <Value>(name: string): Value =>
   Reflect.get(globalThis, name) as Value;
@@ -216,6 +220,61 @@ test('a missed answer that was written out starts to sink from where it was writ
   await expect(page.getByText('Wort 2')).toBeVisible();
   await expectSinksFrom(page, typed, rule);
 });
+
+// Stops the copies that sink partway down and keeps them fully seen, so
+// that what they show can be looked at.
+const holdSinking = (partway: number): void => {
+  new MutationObserver(() => {
+    for (const animation of document.getAnimations()) {
+      const moved =
+        animation.effect instanceof KeyframeEffect
+          ? animation.effect.target
+          : null;
+      const frame = moved?.closest('body > div[aria-hidden]');
+      if (frame && moved === frame) {
+        // The copy under the rule fades as it goes.
+        animation.cancel();
+      } else if (frame) {
+        animation.pause();
+        animation.currentTime = partway;
+      }
+    }
+  }).observe(document.body, { childList: true });
+};
+
+for (const { answer, seen } of [
+  { answer: 'Tafel', seen: 'nothing' },
+  { answer: 'to go away', seen: 'its tails' },
+]) {
+  test(`under the rule a sinking "${answer}" shows ${seen}`, async ({
+    page,
+  }) => {
+    await open(page, [answer, 'holiday']);
+    await page.evaluate(holdSinking, SUNK_PARTWAY);
+    const field = page.getByLabel('Deine Antwort');
+    await field.fill(answer);
+    await field.press('Enter');
+    await expect(page.getByText('Richtig')).toBeVisible();
+    await page.getByRole('button', { name: 'Weiter' }).press('Enter');
+    await expect(page.getByText('Wort 2')).toBeVisible();
+
+    const copies = page.locator('body > div[aria-hidden]');
+    await expect(copies).toHaveCount(2);
+    const under = copies.nth(1);
+    const strip = await under.boundingBox();
+    const look = () => page.screenshot({ clip: strip ?? undefined });
+    // The next card has come to rest, so only the copy can make a difference.
+    await expect
+      .poll(async () => (await look()).equals(await look()))
+      .toBe(true);
+    const sinking = await look();
+    await under.evaluate((frame: HTMLElement) => {
+      frame.style.display = 'none';
+    });
+    const without = await look();
+    expect(sinking.equals(without)).toBe(seen === 'nothing');
+  });
+}
 
 test('nothing sinks where motion is reduced', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
