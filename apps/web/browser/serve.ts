@@ -1,6 +1,5 @@
 import { rmSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
 import process from 'node:process';
 import { serveOnFreshDatabase } from '@davidvornholt/browser-testing/fresh-database';
 import { migrateDatabase } from '@wordhold/db/migrate';
@@ -12,6 +11,7 @@ import {
   browserDatabaseUrlFile,
   browserDataDir,
   browserPort,
+  browserRunDir,
   browserTimeZone,
   fakeProvidersUrl,
   fakeSpeechUrl,
@@ -24,10 +24,14 @@ import {
 // providers are fakes that the journeys script.
 startFakeProviders();
 startFakeSpeech();
-await mkdir(browserDataDir, { recursive: true });
+// Only this run reads the folder, since the file in it holds the database
+// URL with its password. A folder that already exists is not this run's, so
+// it stops the run rather than being removed at the end.
+await mkdir(browserRunDir, { mode: 0o700 });
 process.once('exit', () =>
-  rmSync(dirname(browserDataDir), { recursive: true, force: true }),
+  rmSync(browserRunDir, { recursive: true, force: true }),
 );
+await mkdir(browserDataDir);
 
 await serveOnFreshDatabase({
   databasePrefix: 'wordhold_browser',
@@ -35,7 +39,7 @@ await serveOnFreshDatabase({
     await Effect.runPromise(
       migrateDatabase({ url: databaseUrl, timeZone: browserTimeZone }),
     );
-    await writeFile(browserDatabaseUrlFile, databaseUrl);
+    await writeFile(browserDatabaseUrlFile, databaseUrl, { mode: 0o600 });
   },
   command: ['bun', '.output/server/index.mjs'],
   environment: {

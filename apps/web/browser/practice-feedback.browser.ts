@@ -1,13 +1,13 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
 import { mobileDeviceTag } from '@davidvornholt/browser-testing/playwright-config';
 // biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page through playwright/test, a chain Biome does not follow.
-import { expect, type Page } from '@playwright/test';
+import { expect, type Page, type Route } from '@playwright/test';
 import {
   type SampleCourse,
   type SampleWord,
   word,
 } from '../src/features/sample-data/content/sample-models';
-import { modelAnswers, modelFails, speechTakes } from './fake-providers/script';
+import { modelAnswers, modelFails } from './fake-providers/script';
 import { test } from './journey';
 import {
   askedWord,
@@ -218,12 +218,37 @@ test('a judged answer reveals and plays the example sentence and names the spell
   ).toBeFocused();
 });
 
+// Holds the server calls that name any of the entries until the returned
+// function is called; calls after that go through.
+const holdUntilReleased = async (
+  page: Page,
+  entryIds: ReadonlyArray<string>,
+) => {
+  const held: Array<Route> = [];
+  let holding = true;
+  await page.route('**/_serverFn/**', async (route) => {
+    const body = route.request().postData() ?? '';
+    if (holding && entryIds.some((entryId) => body.includes(entryId))) {
+      held.push(route);
+      return;
+    }
+    await route.fallback();
+  });
+  return async () => {
+    holding = false;
+    for (const route of held.splice(0)) {
+      await route.continue();
+    }
+  };
+};
+
 test('a card moves on while its example sentence is prepared, a sentence prepared too late never plays, and a new word shows its spelling pitfall', async ({
   page,
   signUp,
+  database,
 }) => {
   await page.addInitScript(recordAudio);
-  await signUp({
+  const { userId } = await signUp({
     courses: [
       englishCourse([
         withExample(
@@ -244,8 +269,13 @@ test('a card moves on while its example sentence is prepared, a sentence prepare
       ]),
     ],
   });
-  await speechTakes('The tide turns twice a day.', 4000);
-  await speechTakes('We walked along the shore.', 4000);
+  // Preparing the sentences is held until the learner has left the sitting,
+  // as a slow provider would hold it, however long the cards stay open.
+  const sentenceEntries = [
+    (await database(entryOf(userId, 'the tide'))).entryId,
+    (await database(entryOf(userId, 'the shore'))).entryId,
+  ];
+  const releasePreparation = await holdUntilReleased(page, sentenceEntries);
   const prepared = (sentenceText: string) =>
     page.waitForResponse(
       async (response) =>
@@ -277,6 +307,8 @@ test('a card moves on while its example sentence is prepared, a sentence prepare
   await answerWith(page, answers[await askedWord(page)] ?? '');
   await expect(preparing).toBeVisible();
   await page.getByRole('link', { exact: true, name: 'Übersicht' }).click();
+  await expect(page.getByText('Angemeldet als Lena')).toBeVisible();
+  await releasePreparation();
   await Promise.all([tidePrepared, shorePrepared]);
   expect(await playedAudio(page)).toEqual([]);
 

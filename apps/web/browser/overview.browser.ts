@@ -106,6 +106,15 @@ const askEnglishOnly = (userId: string, target: string) =>
         where c.owner_id = ${userId} and e.target_text = ${target})`;
   });
 
+const entryIdOf = (userId: string, target: string) =>
+  Effect.gen(function* () {
+    const sql = yield* Database;
+    const [row] = yield* sql<{ readonly id: string }>`select e.id
+      from entries e join courses c on c.id = e.course_id
+      where c.owner_id = ${userId} and e.target_text = ${target}`;
+    return row?.id;
+  });
+
 // How much of a course is known, as words and as a bar.
 const expectKnownBar = async (page: Page): Promise<void> => {
   const column = page.getByRole('listitem').filter({
@@ -264,6 +273,9 @@ test('the overview leads to the busiest course, every course and the words that 
   // The Wackelkandidaten start a sitting of exactly those words.
   await page.getByRole('link', { name: 'Wackelkandidaten üben' }).click();
   await expect(page).toHaveURL(fragileSitting);
+  expect(new URL(page.url()).searchParams.get('entries')).toBe(
+    await database(entryIdOf(member.userId, 'the memory')),
+  );
   await expect(page.getByRole('link', { name: 'Übersicht' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(busiest).toBeVisible();

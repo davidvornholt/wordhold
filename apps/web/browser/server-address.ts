@@ -17,17 +17,23 @@ export const fakeProvidersUrl = `http://127.0.0.1:${fakeProvidersPort}`;
 export const fakeSpeechPort = 3159;
 export const fakeSpeechUrl = `http://127.0.0.1:${fakeSpeechPort}`;
 
+const uuidPattern =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
+
 // The run's own folder holds the server's data directory, with the page
 // photos and audio it stores, and a file with the fresh database's URL, both
 // for the journeys. The Playwright configuration names the run, and its
 // server and test workers inherit the name, so suites run side by side never
 // swap databases.
+// The suite removes the folder when it ends, so a name that is not a UUID,
+// which could point the folder elsewhere, stops the run.
 const runVariable = 'WORDHOLD_BROWSER_RUN';
 process.env[runVariable] ??= crypto.randomUUID();
+const runName = process.env[runVariable];
+if (!uuidPattern.test(runName)) {
+  throw new Error(`${runVariable} must be a UUID.`);
+}
 
-const browserRunDir = join(
-  tmpdir(),
-  `wordhold-browser-${process.env[runVariable]}`,
-);
+export const browserRunDir = join(tmpdir(), `wordhold-browser-${runName}`);
 export const browserDataDir = join(browserRunDir, 'data');
 export const browserDatabaseUrlFile = join(browserRunDir, 'database-url');

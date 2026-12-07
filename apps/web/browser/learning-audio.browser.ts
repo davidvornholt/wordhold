@@ -1,12 +1,15 @@
+import { copyFile, mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
 // biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page through playwright/test, a chain Biome does not follow.
 import { expect, type Page } from '@playwright/test';
+import { ttsAudioProfile } from '@wordhold/ai/tts/speech-text';
 import { Database } from '@wordhold/db/client';
 import { Effect } from 'effect';
 import { word } from '../src/features/sample-data/content/sample-models';
 import { expectControlEdgesAtThreeToOne } from './contrast';
 import { modelFails } from './fake-providers/script';
-import { test } from './journey';
+import { type DatabaseRunner, test } from './journey';
 import {
   englishCourse,
   entryIds,
@@ -15,6 +18,7 @@ import {
   openUnit,
   unitName,
 } from './new-vocabulary';
+import { browserDataDir } from './server-address';
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
@@ -55,13 +59,37 @@ const recorded = (page: Page, list: '__audioPlayed' | '__audioPaused') =>
   );
 
 // A word's own recording, as importing or typing the word would have stored
-// it. The recorder never fetches it, so no file is written.
-const giveWordAudio = (entryId: string) =>
-  Effect.gen(function* () {
-    const sql = yield* Database;
-    yield* sql`insert into entry_audio (entry_id, voice, path)
-      values (${entryId}, 'Joanna', ${`audio/${entryId}-joanna.mp3`})`;
-  });
+// it: the row and the file it names.
+const giveWordAudio = async (
+  database: DatabaseRunner,
+  entryId: string,
+  targetText: string,
+) => {
+  const path = `audio/${entryId}-word.mp3`;
+  await mkdir(join(browserDataDir, 'audio'), { recursive: true });
+  await copyFile(
+    join(import.meta.dirname, 'fake-providers/speech.mp3'),
+    join(browserDataDir, path),
+  );
+  await database(
+    Effect.gen(function* () {
+      const sql = yield* Database;
+      yield* sql`insert into entry_audio (entry_id, voice, path)
+        values (${entryId}, ${ttsAudioProfile(targetText, 'en')}, ${path})`;
+    }),
+  );
+};
+
+// The recorder never fetches what it plays, so the test loads the word's
+// recording itself, as the signed-in learner's browser would.
+const expectWordAudioServed = async (page: Page) => {
+  const [source = ''] = await page.evaluate(
+    () => Reflect.get(globalThis, '__audioPlayed') as Array<string>,
+  );
+  const response = await page.request.get(source);
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('audio/mpeg');
+};
 
 // The made-up word is this test's own, so its script for the fake model
 // matches no other test's requests.
@@ -128,8 +156,8 @@ test('a new word’s example sentence plays once, when it is ready', async ({
     ],
   });
   const ids = await database(entryIds(userId));
-  await database(giveWordAudio(ids.get('quokkaphant') ?? ''));
-  await database(giveWordAudio(ids.get('memory') ?? ''));
+  await giveWordAudio(database, ids.get('quokkaphant') ?? '', 'quokkaphant');
+  await giveWordAudio(database, ids.get('memory') ?? '', 'memory');
   await page.addInitScript(audioRecorderScript);
   await page.reload();
   // Preparing an example takes as long as the model and speech take. The
@@ -160,6 +188,7 @@ test('a new word’s example sentence plays once, when it is ready', async ({
     page.getByRole('heading', { level: 2, name: 'das Quokkafant' }),
   ).toBeVisible();
   await expect.poll(() => recorded(page, '__audioPlayed')).toEqual(['audio']);
+  await expectWordAudioServed(page);
   await expect(preparing).toHaveCount(0);
   await stop.click();
   await expect(playWord).toBeVisible();
