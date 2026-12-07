@@ -125,7 +125,13 @@ describe('MemberRepository administrator', () => {
           values ('French', 'fr')`;
 
         yield* repository.ensureAdministrator;
+        const version = sql<{ readonly version: string }>`
+          select xmin::text as version from members
+          where user_id = ${administratorId}`;
+        const [settled] = yield* version;
         yield* repository.ensureAdministrator;
+        // A settled administrator is checked without rewriting the row.
+        expect(yield* version).toEqual([{ version: settled?.version ?? '' }]);
 
         expect(
           yield* sql`select user_id as "userId", admin from members`,
@@ -138,6 +144,29 @@ describe('MemberRepository administrator', () => {
           name: administratorId,
           admin: true,
         });
+      }),
+    );
+  });
+  it('repairs a settled administrator again when a later change unsettles it', async () => {
+    await runWithRepository(
+      Effect.gen(function* () {
+        const sql = yield* Database;
+        const repository = yield* MemberRepository;
+        yield* seedGithubAccount(administratorId, allowedGithubId);
+        yield* repository.ensureAdministrator;
+
+        yield* sql`insert into courses (name, target_language)
+          values ('French', 'fr')`;
+        yield* repository.ensureAdministrator;
+        expect(yield* sql`select owner_id as "ownerId" from courses`).toEqual([
+          { ownerId: administratorId },
+        ]);
+
+        yield* sql`update members set enabled = false`;
+        yield* repository.ensureAdministrator;
+        expect(
+          yield* sql`select admin, enabled from members where user_id = ${administratorId}`,
+        ).toEqual([{ admin: true, enabled: true }]);
       }),
     );
   });
