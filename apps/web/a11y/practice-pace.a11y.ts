@@ -8,6 +8,12 @@ import { assertNoAccessibilityViolations } from './a11y-assertions';
 // The frames it takes for a word's letters to come to rest, with room.
 const SETTLED_FRAMES = 40;
 
+// How far a kept letter may be drawn from where it was typed, in pixels:
+// in its first frame, and later, when the word has taken the wider spacing
+// of a word that stands.
+const KEPT_AT_FIRST = 1.5;
+const KEPT_LATER = 8;
+
 const global = <Value>(name: string): Value =>
   Reflect.get(globalThis, name) as Value;
 
@@ -75,36 +81,63 @@ test('the letters that were right stay where they were typed', async ({
   await page.goto('/?state=practice-session');
   const answer = page.getByLabel('Deine Antwort');
   await answer.fill('memroy');
-  // Where the letters of the right word are, frame by frame, once it stands.
+  // Where the line draws the four letters that are right: m, e, m and y.
+  const typed = await page.locator('.typed-text').evaluate((drawn) => {
+    const text = drawn.firstChild;
+    return [0, 1, 2, 5].map((index) => {
+      const letter = document.createRange();
+      if (text) {
+        letter.setStart(text, index);
+        letter.setEnd(text, index + 1);
+      }
+      return letter.getBoundingClientRect().left;
+    });
+  });
+  // Where those letters of the right word are, frame by frame, once it
+  // stands. The two that were missing are outlines and are left out.
   await page.evaluate(() => {
-    const lefts: Array<number> = [];
-    let frames = 0;
+    const frames: Array<ReadonlyArray<number>> = [];
     const watch = () => {
-      const letters = document.querySelectorAll<HTMLElement>(
-        '[data-answer-word] .letter:not(.letter-hollow)',
-      );
-      frames += letters.length > 0 ? 1 : 0;
-      for (const letter of letters) {
-        if (letter.style.visibility !== 'hidden') {
-          lefts.push(letter.getBoundingClientRect().left);
-        }
+      const letters = [
+        ...document.querySelectorAll<HTMLElement>(
+          '[data-answer-word] .letter:not(.letter-hollow)',
+        ),
+      ];
+      if (letters.length > 0) {
+        frames.push(
+          letters
+            .filter((letter) => letter.style.visibility !== 'hidden')
+            .map((letter) => letter.getBoundingClientRect().left),
+        );
       }
       requestAnimationFrame(watch);
     };
     watch();
-    Object.defineProperty(globalThis, '__letterLefts', { get: () => lefts });
-    Object.defineProperty(globalThis, '__letterFrames', { get: () => frames });
+    Object.defineProperty(globalThis, '__keptFrames', { get: () => frames });
   });
-  const line = await page.locator('.word-line').boundingBox();
 
   await answer.press('Enter');
   await expect(page.getByText('Noch nicht sicher')).toBeVisible();
   await expect
-    .poll(() => page.evaluate(global<number>, '__letterFrames'))
+    .poll(
+      async () =>
+        (await page.evaluate(global<Array<Array<number>>>, '__keptFrames'))
+          .length,
+    )
     .toBeGreaterThan(SETTLED_FRAMES);
-  const lefts = await page.evaluate(global<Array<number>>, '__letterLefts');
-  // A letter that leans reaches a little past the edge of the line.
-  expect(Math.min(...lefts)).toBeGreaterThan((line?.x ?? 0) - 8);
+  const frames = await page.evaluate(
+    global<Array<Array<number>>>,
+    '__keptFrames',
+  );
+  for (const [number, frame] of frames.entries()) {
+    // All four are seen in every frame, each where it was typed.
+    expect(frame).toHaveLength(typed.length);
+    for (const [index, left] of frame.entries()) {
+      expect(Math.abs(left - (typed[index] ?? 0))).toBeLessThan(
+        number === 0 ? KEPT_AT_FIRST : KEPT_LATER,
+      );
+    }
+  }
 });
 
 type AnswerFrame = {
