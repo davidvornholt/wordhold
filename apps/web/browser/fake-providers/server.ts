@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { createServer } from 'node:http2';
+import { createServer, type Http2ServerResponse } from 'node:http2';
+import { crc32 } from 'node:zlib';
 import { fakeProvidersPort, fakeSpeechPort } from '../server-address';
 import type { ProviderScript } from './script';
 
@@ -96,12 +97,86 @@ export const startFakeProviders = () =>
     },
   });
 
-// Polly's client speaks HTTP/2 without TLS to an endpoint given as http://.
+// One message of the AWS event stream: its lengths and their checksum, then
+// string headers, the payload, and a checksum of all of it.
+const eventMessage = (
+  headers: Record<string, string>,
+  payload: Buffer,
+): Buffer => {
+  const headerBytes = Buffer.concat(
+    Object.entries(headers).map(([name, value]) => {
+      const nameBytes = Buffer.from(name);
+      const valueBytes = Buffer.from(value);
+      const header = Buffer.alloc(4 + nameBytes.length + valueBytes.length);
+      header.writeUInt8(nameBytes.length, 0);
+      nameBytes.copy(header, 1);
+      header.writeUInt8(7, 1 + nameBytes.length);
+      header.writeUInt16BE(valueBytes.length, 2 + nameBytes.length);
+      valueBytes.copy(header, 4 + nameBytes.length);
+      return header;
+    }),
+  );
+  const prelude = Buffer.alloc(8);
+  prelude.writeUInt32BE(16 + headerBytes.length + payload.length, 0);
+  prelude.writeUInt32BE(headerBytes.length, 4);
+  const preludeCrc = Buffer.alloc(4);
+  preludeCrc.writeUInt32BE(crc32(prelude), 0);
+  const message = Buffer.concat([prelude, preludeCrc, headerBytes, payload]);
+  const messageCrc = Buffer.alloc(4);
+  messageCrc.writeUInt32BE(crc32(message), 0);
+  return Buffer.concat([message, messageCrc]);
+};
+
+// Transcribe answers a finished recording with one final result.
+const answerTranscription = (response: Http2ServerResponse, audio: Buffer) => {
+  const script = scriptFor('transcribe', audio.toString('latin1'));
+  if (script === undefined || script.reply.kind === 'failure') {
+    response.writeHead(400, {
+      'content-type': 'application/json',
+      'x-amzn-errortype': 'BadRequestException',
+    });
+    response.end(JSON.stringify({ message: 'No scripted transcript.' }));
+    return;
+  }
+  response.writeHead(200, {
+    'content-type': 'application/vnd.amazon.eventstream',
+    'x-amzn-request-id': crypto.randomUUID(),
+    'x-amzn-transcribe-session-id': crypto.randomUUID(),
+  });
+  response.end(
+    eventMessage(
+      {
+        ':message-type': 'event',
+        ':event-type': 'TranscriptEvent',
+        ':content-type': 'application/json',
+      },
+      Buffer.from(
+        JSON.stringify({
+          Transcript: {
+            Results: [
+              {
+                IsPartial: false,
+                Alternatives: [{ Transcript: script.reply.output }],
+              },
+            ],
+          },
+        }),
+      ),
+    ),
+  );
+};
+
+// Polly's and Transcribe's clients speak HTTP/2 without TLS to an endpoint
+// given as http://.
 export const startFakeSpeech = () =>
   createServer((request, response) => {
     const chunks: Array<Buffer> = [];
     request.on('data', (chunk: Buffer) => chunks.push(chunk));
     request.on('end', async () => {
+      if (request.url.startsWith('/stream-transcription')) {
+        answerTranscription(response, Buffer.concat(chunks));
+        return;
+      }
       const script = scriptFor('polly', Buffer.concat(chunks).toString());
       await waitFor(script);
       if (script?.reply.kind === 'failure') {

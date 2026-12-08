@@ -95,9 +95,8 @@ const anExampleIsRewritten = async (page: Page) => {
   expect(await scanWcag22AaViolations(page)).toEqual([]);
   await dialog.getByRole('button', { name: 'Speichern' }).click();
   await expect(editNotice(page)).toHaveText('„memory“ gespeichert.');
-  // The details keep showing the old example, even opened again, until the
-  // page loads anew (reported as an app bug), so the saved one is checked
-  // after a reload.
+  // The details keep showing the old example until the page loads anew
+  // (#358), so the saved one is checked after a reload.
   await page.keyboard.press('Escape');
   await page.reload();
   await openEntry(page, 'memory');

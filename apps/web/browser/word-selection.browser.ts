@@ -133,8 +133,7 @@ const aMoveToADeletedUnitKeepsTheDialog = async (
   await dialog
     .getByRole('button', { exact: true, name: 'Verschieben' })
     .click();
-  // The server answers "Nicht gefunden." here rather than the message that
-  // asks to reload (reported as an app bug), so only the alert is checked.
+  // The alert should ask to reload, but says "Nicht gefunden." (#359).
   await expect(dialog.getByRole('alert')).toBeVisible();
   await expect(place).toBeFocused();
   await expect(place).toHaveValue(anyValue);

@@ -3,7 +3,7 @@ import { fakeProvidersUrl } from '../server-address';
 // What the fake provider answers to requests whose body contains `when`.
 // The latest script that matches wins.
 export type ProviderScript = {
-  readonly provider: 'anthropic' | 'polly';
+  readonly provider: 'anthropic' | 'polly' | 'transcribe';
   readonly when: string;
   readonly delayMs?: number;
   readonly reply:
@@ -61,4 +61,21 @@ export const speechTakes = (when: string, delayMs: number) =>
     when,
     delayMs,
     reply: { kind: 'output', output: null },
+  });
+
+// Speech-to-text hears every recording as `transcript`, or fails it. A
+// recording carries no text of a journey's own to match, so only one journey
+// may dictate.
+export const recordingsAreHeardAs = (transcript: string) =>
+  addScript({
+    provider: 'transcribe',
+    when: '',
+    reply: { kind: 'output', output: transcript },
+  });
+
+export const recordingsFail = () =>
+  addScript({
+    provider: 'transcribe',
+    when: '',
+    reply: { kind: 'failure', status: 400 },
   });

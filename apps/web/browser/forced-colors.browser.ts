@@ -1,3 +1,4 @@
+import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
 import { expect } from '@playwright/test';
 import { word } from '../src/features/sample-data/content/sample-models';
 import { test } from './journey';
@@ -55,6 +56,7 @@ test('a practice round says in words what its bars draw where colors are forced'
   await expect(progress).toBeVisible();
   expect((await progress.boundingBox())?.width).toBeGreaterThan(100);
   await expect(page.locator('[data-stretch]').first()).toBeHidden();
+  expect(await scanWcag22AaViolations(page)).toEqual([]);
 
   // The line to type on keeps its rule.
   const answer = page.getByLabel('Deine Antwort');
@@ -89,6 +91,7 @@ test('a practice round says in words what its bars draw where colors are forced'
   expect(longest.x).toBeGreaterThanOrEqual(0);
   expect(longest.x + longest.width).toBeLessThanOrEqual(narrow.width);
   expect(longest.y).toBeGreaterThanOrEqual(back.y + back.height);
+  expect(await scanWcag22AaViolations(page)).toEqual([]);
 
   for (let card = 0; card < 2; card += 1) {
     await expect(answer).toBeFocused();
@@ -117,4 +120,5 @@ test('a practice round says in words what its bars draw where colors are forced'
   for (const mark of drawn) {
     await expect(mark).toBeHidden();
   }
+  // Not scanned: axe reports the summary's key link at 1.16:1 here (#361).
 });

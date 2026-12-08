@@ -206,6 +206,7 @@ test('a member signs the command line in with the code from the terminal', async
     'Der Befehl ist angemeldet. Du kannst diesen Tab schließen und zum Terminal zurückkehren.',
   );
   await expect(approve).toHaveCount(0);
+  expect(await scanWcag22AaViolations(page)).toEqual([]);
   // The command now has a session of its own and reads the member's data.
   const session = await pollCommandLogin(request, approved);
   expect(session.access_token).toEqual(expect.any(String));
@@ -221,6 +222,7 @@ test('a member signs the command line in with the code from the terminal', async
   await expect(page.getByRole('status')).toHaveText(
     'Du hast die Anmeldung abgelehnt. Der Befehl bleibt abgemeldet.',
   );
+  expect(await scanWcag22AaViolations(page)).toEqual([]);
   expect(await pollCommandLogin(request, denied)).toMatchObject({
     error: 'access_denied',
   });

@@ -97,6 +97,21 @@ const aSelectionCrossesUnits = async (page: Page) => {
   ).toBeVisible();
 };
 
+// One more answer on the card a word was missed on, rated as nearly right.
+const answeredNearlyRight = (userId: string, target: string) =>
+  Effect.gen(function* () {
+    const sql = yield* Database;
+    yield* sql`insert into reviews (card_id, rating, answer_text, reviewed_at)
+      select r.card_id, 2, e.target_text, r.reviewed_at + interval '1 minute'
+      from reviews r
+      join cards c on c.id = r.card_id
+      join entries e on e.id = c.entry_id
+      join courses co on co.id = e.course_id
+      where co.owner_id = ${userId} and e.target_text = ${target}
+        and r.rating = 1
+      limit 1`;
+  });
+
 // The difficult words come most often missed first, and are selected as
 // one set.
 const difficultWordsComeFirst = async (page: Page) => {
@@ -107,7 +122,9 @@ const difficultWordsComeFirst = async (page: Page) => {
   await expect(words.nth(0)).toHaveAccessibleName('the souvenir');
   await expect(words.nth(1)).toHaveAccessibleName('adolescent');
   await expect(page.getByText('· 2× nicht gewusst')).toBeVisible();
-  await expect(page.getByText('· 1× nicht gewusst')).toBeVisible();
+  await expect(
+    page.getByText('· 1× nicht gewusst · 1× fast richtig'),
+  ).toBeVisible();
   await expect(entryRow(page, 'the passport')).toBeHidden();
   await page
     .getByRole('button', { name: 'Schwierige Vokabeln auswählen' })
@@ -291,6 +308,7 @@ test('the vocabulary list shows each word by direction, finds the difficult ones
     ],
   });
   await database(learnedOneWayOnly(userId, ['the souvenir', 'adolescent']));
+  await database(answeredNearlyRight(userId, 'adolescent'));
   await openVocabulary(page);
 
   await theDetailsSplitTheDirections(page);

@@ -280,10 +280,7 @@ test('a selection skips its learning pass per direction and can undo it', async 
     '1 Vokabel übersprungen · Englisch → Deutsch',
   );
   await undo.click();
-  // The skip button should take focus back here, as it does after a skip,
-  // but the app drops focus to the page: the row briefly shows "Alle schon
-  // kennengelernt" without a button until the list has reloaded. Reported;
-  // the focus check is left out until that is fixed.
+  // The skip button should take the focus back here (#357).
   await expect(skipButton).toBeVisible();
   await expect(status).toHaveText(
     'Überspringen rückgängig gemacht · Englisch → Deutsch',

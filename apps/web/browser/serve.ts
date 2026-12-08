@@ -53,7 +53,6 @@ await serveOnFreshDatabase({
     GITHUB_CLIENT_ID: 'placeholder',
     GITHUB_CLIENT_SECRET: 'placeholder',
     GITHUB_ALLOWED_USER_ID: browserAdministratorGithubId,
-    // The AI and speech providers are the fakes, locally as in CI.
     ANTHROPIC_API_KEY: 'browser-suite-fake-key',
     ANTHROPIC_BASE_URL: `${fakeProvidersUrl}/anthropic/v1`,
     AWS_REGION: 'eu-central-1',

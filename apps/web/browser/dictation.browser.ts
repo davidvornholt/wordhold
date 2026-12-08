@@ -1,6 +1,7 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
 // biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page through playwright/test, a chain Biome does not follow.
 import { expect, type Page } from '@playwright/test';
+import { recordingsAreHeardAs, recordingsFail } from './fake-providers/script';
 import { test } from './journey';
 
 // Chromium's fake microphone plays a tone, and its fake prompt allows it.
@@ -64,10 +65,12 @@ const card = (page: Page) => ({
   check: page.getByRole('button', { name: 'Prüfen' }),
 });
 
-// Speech-to-text has no fake provider, so the browser's request to
-// /api/dictations is answered here: as a failed recognition until `hold`,
-// then with a transcript that waits until `recognize` lets it through.
+// The recording goes to the server, which hands it to the fake
+// speech-to-text provider. Until `hear`, the provider fails it; after that,
+// it hears the rest of the verse, and the browser's request is held until
+// `recognize` lets it through, as a slow connection would.
 const routeRecognition = async (page: Page) => {
+  await recordingsFail();
   let held = false;
   let recognize = (): void => undefined;
   const heard = new Promise<void>((resolve) => {
@@ -78,20 +81,19 @@ const routeRecognition = async (page: Page) => {
     readonly bytes: number;
   }> = [];
   await page.route('**/api/dictations', async (route) => {
-    if (!held) {
-      await route.fulfill({ status: 502, json: { error: recognitionFailed } });
-      return;
+    if (held) {
+      const request = route.request();
+      uploads.push({
+        type: await request.headerValue('content-type'),
+        bytes: request.postDataBuffer()?.byteLength ?? 0,
+      });
+      await heard;
     }
-    const request = route.request();
-    uploads.push({
-      type: await request.headerValue('content-type'),
-      bytes: request.postDataBuffer()?.byteLength ?? 0,
-    });
-    await heard;
-    await route.fulfill({ json: { transcript: spokenRest } });
+    await route.continue();
   });
   return {
-    hold: () => {
+    hear: async () => {
+      await recordingsAreHeardAs(spokenRest);
       held = true;
     },
     recognize: () => recognize(),
@@ -121,6 +123,7 @@ const failToDictate = async (page: Page) => {
     'Wordhold darf das Mikrofon nicht benutzen. Erlaube es in den Einstellungen deines Browsers.',
   );
   await expect(dictate).toBeEnabled();
+  expect(await scanWcag22AaViolations(page)).toEqual([]);
   await microphone(page, 'allowed');
 
   await (await record(page)).click();
@@ -223,7 +226,7 @@ test('a text is dictated after a blocked microphone and a failed recognition', a
   expect(await scanWcag22AaViolations(page)).toEqual([]);
   const recognition = await routeRecognition(page);
   await failToDictate(page);
-  recognition.hold();
+  await recognition.hear();
   await recordPastEscape(page);
   recognition.recognize();
   await checkJoinedAnswer(page, recognition.uploads);
