@@ -45,11 +45,11 @@
     "benchmark:models": "bun src/benchmark/cli.ts"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.114",
-    "@ai-sdk/google-vertex": "^5.0.154",
-    "@aws-sdk/client-polly": "^3.1184.0",
-    "@aws-sdk/client-transcribe-streaming": "^3.1184.0",
-    "ai": "^7.1.0",
+    "@ai-sdk/anthropic": "^4.0.115",
+    "@ai-sdk/google-vertex": "^5.0.155",
+    "@aws-sdk/client-polly": "^3.1185.0",
+    "@aws-sdk/client-transcribe-streaming": "^3.1185.0",
+    "ai": "^7.1.1",
     "effect": "^4.2.0"
   },
   "devDependencies": {
