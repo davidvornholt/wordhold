@@ -1,4 +1,4 @@
-import type { ErrorComponentProps } from '@tanstack/react-router';
+import { type ErrorComponentProps, useRouter } from '@tanstack/react-router';
 import { type ReactNode, useEffect } from 'react';
 import { TITLE_DROP } from '../letters/entrance';
 import { StandingWord } from '../letters/standing-word';
@@ -94,7 +94,8 @@ const NotFoundPage = () => (
 export const RootNotFound = () => <NotFoundPage />;
 
 // A page that could not be loaded: its word falls from the shelf.
-export const RootError = ({ error, reset }: ErrorComponentProps) => {
+export const RootError = ({ error }: ErrorComponentProps) => {
+  const router = useRouter();
   if (isMissingRecordError(error)) {
     return (
       <Bare>
@@ -114,7 +115,7 @@ export const RootError = ({ error, reset }: ErrorComponentProps) => {
           Startseite zurück und melde dich neu an.
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-1">
-          <Button enter={true} onClick={() => retryRoute(reset)}>
+          <Button enter={true} onClick={() => retryRoute(router.invalidate)}>
             Erneut versuchen
           </Button>
           <a className={actionClass('quiet')} href="/">

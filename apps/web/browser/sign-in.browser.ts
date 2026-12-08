@@ -128,10 +128,13 @@ test('a member adds a passkey, signs out and signs in again', async ({
     }),
   ).toBeVisible();
   expect(await scanWcag22AaViolations(page)).toEqual([]);
+  // Once the data loads again, trying again shows the page.
   await page.unrouteAll();
-  await page
-    .getByRole('link', { name: 'Zur Startseite und Anmeldung' })
-    .click();
+  await page.getByRole('button', { name: 'Erneut versuchen' }).click();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Passkeys' }),
+  ).toBeVisible();
+  await page.goBack();
   await expect(page.getByText('Angemeldet als Lena')).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
