@@ -283,8 +283,6 @@ test('a card moves on while its example sentence is prepared, a sentence prepare
         (await response.text()).includes(sentenceText),
       { timeout: 15_000 },
     );
-  const tidePrepared = prepared('The tide turns twice a day.');
-  const shorePrepared = prepared('We walked along the shore.');
   const preparing = page.getByText('Beispielsatz wird vorbereitet …');
   const answers: Record<string, string> = {
     'die Gezeiten': 'the tide',
@@ -308,6 +306,8 @@ test('a card moves on while its example sentence is prepared, a sentence prepare
   await expect(preparing).toBeVisible();
   await page.getByRole('link', { exact: true, name: 'Übersicht' }).click();
   await expect(page.getByText('Angemeldet als Lena')).toBeVisible();
+  const tidePrepared = prepared('The tide turns twice a day.');
+  const shorePrepared = prepared('We walked along the shore.');
   await releasePreparation();
   await Promise.all([tidePrepared, shorePrepared]);
   expect(await playedAudio(page)).toEqual([]);

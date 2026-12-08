@@ -127,10 +127,41 @@ const eventMessage = (
   return Buffer.concat([message, messageCrc]);
 };
 
-// Transcribe answers a finished recording with one final result.
+// How many bytes of sound the AudioEvent messages of an event stream carry.
+// The client signs each event and sends it as the payload of an envelope.
+const soundBytes = (stream: Buffer, depth = 0): number => {
+  let total = 0;
+  let offset = 0;
+  while (offset + 16 <= stream.length) {
+    const length = stream.readUInt32BE(offset);
+    const headersLength = stream.readUInt32BE(offset + 4);
+    if (length < 16 + headersLength || offset + length > stream.length) {
+      break;
+    }
+    const headers = stream.subarray(offset + 12, offset + 12 + headersLength);
+    const payload = stream.subarray(
+      offset + 12 + headersLength,
+      offset + length - 4,
+    );
+    if (headers.includes(':event-type')) {
+      total += headers.includes('AudioEvent') ? payload.length : 0;
+    } else if (depth === 0) {
+      total += soundBytes(payload, depth + 1);
+    }
+    offset += length;
+  }
+  return total;
+};
+
+// Transcribe answers a finished recording with one final result, and refuses
+// a stream that carries no sound, as the real service would hear nothing.
 const answerTranscription = (response: Http2ServerResponse, audio: Buffer) => {
   const script = scriptFor('transcribe', audio.toString('latin1'));
-  if (script === undefined || script.reply.kind === 'failure') {
+  if (
+    script === undefined ||
+    script.reply.kind === 'failure' ||
+    soundBytes(audio) === 0
+  ) {
     response.writeHead(400, {
       'content-type': 'application/json',
       'x-amzn-errortype': 'BadRequestException',

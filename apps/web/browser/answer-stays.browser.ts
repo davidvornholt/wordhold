@@ -58,7 +58,7 @@ const standing = new Map([
 const watchKey = (form: Element) => {
   const looks: Array<string> = [];
   let pressedAt = 0;
-  let answeredAt = 0;
+  let checkingAt = Number.POSITIVE_INFINITY;
   form.addEventListener(
     'keydown',
     () => {
@@ -71,8 +71,8 @@ const watchKey = (form: Element) => {
     const look = `${key?.textContent}${key?.disabled ? ', disabled' : ''}`;
     if (looks.at(-1) !== look) {
       looks.push(look);
-      if (look === 'Weiter') {
-        answeredAt = performance.now();
+      if (look.startsWith('Wird geprüft')) {
+        checkingAt = performance.now();
       }
     }
   };
@@ -84,8 +84,9 @@ const watchKey = (form: Element) => {
     subtree: true,
   });
   Object.defineProperty(globalThis, '__keyLooks', { get: () => looks });
-  Object.defineProperty(globalThis, '__keyWait', {
-    get: () => answeredAt - pressedAt,
+  // How long after the last key the key said it was checking, if it did.
+  Object.defineProperty(globalThis, '__keyCheckingAfter', {
+    get: () => checkingAt - pressedAt,
   });
 };
 
@@ -144,12 +145,15 @@ test('an answer keeps its place from the last key until its card has moved on', 
   // server (400 ms), which a busy machine can cause.
   await expect(page.getByRole('button', { name: 'Weiter' })).toBeFocused();
   const looks = await page.evaluate(pageGlobal<Array<string>>, '__keyLooks');
-  const waited = await page.evaluate(pageGlobal<number>, '__keyWait');
+  const checkingAfter = await page.evaluate(
+    pageGlobal<number>,
+    '__keyCheckingAfter',
+  );
   expect(looks.filter((look) => look !== checkingLook)).toEqual([
     'Prüfen',
     'Weiter',
   ]);
-  expect(looks.includes(checkingLook) && waited < 400).toBe(false);
+  expect(checkingAfter).toBeGreaterThanOrEqual(400);
   // A right answer starts to sink from where it stands.
   await moveOn(page);
   await expectNextCard(page, first.prompt);
