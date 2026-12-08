@@ -1,24 +1,5 @@
-// biome-ignore-all lint/correctness/noNodejsModules: experiment, to be reverted
-// biome-ignore-all lint/style/noProcessEnv: experiment, to be reverted
-import { spawn } from 'node:child_process';
-import { openSync } from 'node:fs';
-import process from 'node:process';
 import { createBrowserTestConfig } from '@davidvornholt/browser-testing/playwright-config';
 import { browserBaseUrl } from './browser/server-address';
-
-if (
-  process.env.TEST_WORKER_INDEX === undefined &&
-  process.env.VMSTAT_STARTED === undefined
-) {
-  process.env.VMSTAT_STARTED = '1';
-  const out = openSync('/tmp/vmstat.txt', 'w');
-  const vmstat = spawn('vmstat', ['-w', '5'], {
-    stdio: ['ignore', out, out],
-    detached: true,
-  });
-  vmstat.unref();
-  process.env.VMSTAT_PID = String(vmstat.pid);
-}
 
 const config = createBrowserTestConfig({
   baseUrl: browserBaseUrl,
@@ -27,6 +8,10 @@ const config = createBrowserTestConfig({
 
 export default {
   ...config,
-  reporter: 'list',
-  globalTeardown: './browser/experiment-teardown.ts',
+  // The shared configuration sets a worker count only on CI, one per core.
+  // The journeys wait for the page to settle before each accessibility scan,
+  // which left a fifth of the runner's CPU idle with one worker per core, so
+  // CI runs a quarter more. Twice as many overloaded the runner until
+  // journeys timed out.
+  ...(config.workers === undefined ? {} : { workers: '125%' }),
 };
