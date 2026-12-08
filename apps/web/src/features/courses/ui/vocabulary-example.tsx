@@ -15,7 +15,11 @@ export const VocabularyExample = ({
   targetLanguage,
   generate,
 }: VocabularyExampleProps) => {
-  const [example, setExample] = useState(entry.example);
+  // A generated sentence shows at once; the entry carries it, and any later
+  // rewrite, once the loader has refreshed.
+  const [generatedExample, setGeneratedExample] =
+    useState<VocabularyEntry['example']>(null);
+  const example = entry.example ?? generatedExample;
   const [generated, setGenerated] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -58,7 +62,7 @@ export const VocabularyExample = ({
           setGenerating(true);
           setFailed(false);
           try {
-            setExample(await generate());
+            setGeneratedExample(await generate());
             setGenerated(true);
           } catch {
             setFailed(true);
