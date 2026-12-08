@@ -11,7 +11,7 @@
     "icons:render": "bun scripts/render-app-icons.ts",
     "provider:verify": "bun scripts/verify-ai-provider.ts",
     "test": "bun test",
-    "test:browser": "bash -c 'nproc; free -m; vmstat -w 5 > /tmp/vmstat.txt & V=$!; playwright test --reporter=list; s=$?; kill $V; cat /tmp/vmstat.txt; echo exit=$s; exit 1'",
+    "test:browser": "playwright test",
     "practice:repair": "bun --env-file=.env.local scripts/repair-practice-reviews.ts",
     "practice:repair:production": "bun .output/maintenance/repair-practice-reviews.js",
     "db:seed:preview": "bun .output/maintenance/seed-sample-data.js"
