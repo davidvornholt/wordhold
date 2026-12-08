@@ -57,11 +57,23 @@ const standing = new Map([
 // Every look the key takes from now on (__keyLooks).
 const watchKey = (form: Element) => {
   const looks: Array<string> = [];
+  let pressedAt = 0;
+  let answeredAt = 0;
+  form.addEventListener(
+    'keydown',
+    () => {
+      pressedAt = performance.now();
+    },
+    { capture: true },
+  );
   const note = () => {
     const key = form.querySelector<HTMLButtonElement>('button[type="submit"]');
     const look = `${key?.textContent}${key?.disabled ? ', disabled' : ''}`;
     if (looks.at(-1) !== look) {
       looks.push(look);
+      if (look === 'Weiter') {
+        answeredAt = performance.now();
+      }
     }
   };
   note();
@@ -72,6 +84,9 @@ const watchKey = (form: Element) => {
     subtree: true,
   });
   Object.defineProperty(globalThis, '__keyLooks', { get: () => looks });
+  Object.defineProperty(globalThis, '__keyWait', {
+    get: () => answeredAt - pressedAt,
+  });
 };
 
 // Answers the card shown rightly and checks that, from the last key until
@@ -105,6 +120,8 @@ const answerStandsStill = async (
   return { prompt, typed, rule: await ruleTop(page) };
 };
 
+const checkingLook = 'Wird geprüft …, disabled';
+
 const moveOn = (page: Page) =>
   page.getByRole('button', { name: 'Weiter' }).press('Enter');
 
@@ -122,12 +139,17 @@ test('an answer keeps its place from the last key until its card has moved on', 
   const first = await answerStandsStill(page, () =>
     page.locator('main form').evaluate(watchKey),
   );
-  // A quick answer leaves the key as it is until the verdict.
+  // A quick answer leaves the key as it is until the verdict. The app says
+  // "Wird geprüft …" only once a check has taken longer than it waits for a
+  // server (400 ms), which a busy machine can cause.
   await expect(page.getByRole('button', { name: 'Weiter' })).toBeFocused();
-  expect(await page.evaluate(pageGlobal<Array<string>>, '__keyLooks')).toEqual([
+  const looks = await page.evaluate(pageGlobal<Array<string>>, '__keyLooks');
+  const waited = await page.evaluate(pageGlobal<number>, '__keyWait');
+  expect(looks.filter((look) => look !== checkingLook)).toEqual([
     'Prüfen',
     'Weiter',
   ]);
+  expect(looks.includes(checkingLook) && waited < 400).toBe(false);
   // A right answer starts to sink from where it stands.
   await moveOn(page);
   await expectNextCard(page, first.prompt);
