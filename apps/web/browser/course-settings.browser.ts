@@ -110,7 +110,9 @@ const aRejectedSaveIsUndone = async (page: Page) => {
     calls += 1;
     await route.fulfill({ status: 500, body: 'Internal Server Error' });
   });
-  await toNative(page).uncheck();
+  // A click and not `uncheck()`: the refused save can put the box back
+  // before `uncheck()` looks at it, which it reports as a failure.
+  await toNative(page).click();
   await expect(saveStatus(page)).toHaveText(failedSave);
   await expect(toTarget(page)).toBeEnabled();
   await expect(toNative(page)).toBeEnabled();

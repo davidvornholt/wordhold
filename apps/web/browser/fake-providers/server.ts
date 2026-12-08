@@ -23,10 +23,22 @@ const scriptFor = (
     (script) => script.provider === provider && request.includes(script.when),
   );
 
-const waitFor = (script: ProviderScript | undefined) =>
-  script?.delayMs === undefined
-    ? Promise.resolve()
-    : globalThis.Bun.sleep(script.delayMs);
+// Held answers by the `when` of their script, released by the journey.
+const releases = new Map<string, PromiseWithResolvers<void>>();
+const releaseFor = (when: string) => {
+  const release = releases.get(when) ?? Promise.withResolvers<void>();
+  releases.set(when, release);
+  return release;
+};
+
+const waitFor = async (script: ProviderScript | undefined) => {
+  if (script?.held === true) {
+    await releaseFor(script.when).promise;
+  }
+  if (script?.delayMs !== undefined) {
+    await globalThis.Bun.sleep(script.delayMs);
+  }
+};
 
 type MessagesRequest = {
   readonly model?: string;
@@ -87,7 +99,19 @@ export const startFakeProviders = () =>
     fetch: async (request) => {
       const { pathname } = new URL(request.url);
       if (request.method === 'POST' && pathname === '/scripts') {
-        scripts.push((await request.json()) as ProviderScript);
+        const script = (await request.json()) as ProviderScript;
+        if (script.held === true) {
+          // A retried journey holds the answer again, so the release of its
+          // earlier attempt lets go only what that attempt was still waiting for.
+          releases.get(script.when)?.resolve();
+          releases.delete(script.when);
+        }
+        scripts.push(script);
+        return new Response(null, { status: 204 });
+      }
+      if (request.method === 'POST' && pathname === '/releases') {
+        const { when } = (await request.json()) as { readonly when: string };
+        releaseFor(when).resolve();
         return new Response(null, { status: 204 });
       }
       if (request.method === 'POST' && pathname.endsWith('/messages')) {

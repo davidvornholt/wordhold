@@ -17,6 +17,7 @@ import {
   judgeRejects,
   openPractice,
   promptOf,
+  releaseJudge,
 } from './practice-card';
 
 // How a practice card moves from typing to its verdict, and on to the next
@@ -27,9 +28,6 @@ import {
 // frame towards its place in that word, which is set wider than what is
 // typed.
 const KEPT_AT_FIRST = 3;
-// How long the judge takes over the first answer, in milliseconds: long
-// enough to look at the card while it waits.
-const SLOW_JUDGE = 3000;
 
 // Missed answers with a letter swapped for another, so the right word has
 // as many letters, by the prompt that asks for them. `kept` are the
@@ -159,7 +157,9 @@ test('a missed answer is checked, keeps its right letters where they were typed,
   signUp,
   database,
 }) => {
-  await judgeRejects('memroy', { delayMs: SLOW_JUDGE });
+  // The judge holds its verdict on the first answer until the card has been
+  // looked at while it waits.
+  await judgeRejects('memroy', { held: true });
   await judgeRejects('to go far awoy');
   const member = await signUp({
     courses: [
@@ -186,6 +186,7 @@ test('a missed answer is checked, keeps its right letters where they were typed,
     page.getByRole('button', { name: 'Weiß ich nicht' }),
   ).toBeDisabled();
   expect(await scanWcag22AaViolations(page)).toEqual([]);
+  await releaseJudge('memroy');
   await expectKeptInPlace(page, first);
   // Written out, the answer sinks from where it was written.
   const { written, rule } = await writeOut(page, first.right);

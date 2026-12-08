@@ -8,27 +8,32 @@ export type ProviderScript = {
   readonly provider: 'anthropic' | 'polly' | 'transcribe';
   readonly when: string;
   readonly delayMs?: number;
+  // The answer waits until the journey releases it with `releaseModel`.
+  readonly held?: boolean;
   readonly reply:
     | { readonly kind: 'output'; readonly output: unknown }
     | { readonly kind: 'failure'; readonly status: number };
 };
 
-const addScript = async (script: ProviderScript): Promise<void> => {
-  const response = await fetch(`${fakeProvidersUrl}/scripts`, {
+const post = async (path: string, body: unknown): Promise<void> => {
+  const response = await fetch(`${fakeProvidersUrl}${path}`, {
     method: 'POST',
-    body: JSON.stringify(script),
+    body: JSON.stringify(body),
   });
   if (!response.ok) {
-    throw new Error(`The fake providers refused a script: ${response.status}`);
+    throw new Error(`The fake providers refused ${path}: ${response.status}`);
   }
 };
+
+const addScript = (script: ProviderScript): Promise<void> =>
+  post('/scripts', script);
 
 // The model answers a request that mentions `when` with `output`, the object
 // the app's schema for that request describes.
 export const modelAnswers = (
   when: string,
   output: unknown,
-  options: { readonly delayMs?: number } = {},
+  options: { readonly delayMs?: number; readonly held?: boolean } = {},
 ) =>
   addScript({
     provider: 'anthropic',
@@ -36,6 +41,13 @@ export const modelAnswers = (
     reply: { kind: 'output', output },
     ...options,
   });
+
+// The model sends its held answer to a request that mentions `when`, at once
+// if that request is still to come. A journey holds an answer rather than
+// delaying it for a fixed time when it looks at the page while it waits,
+// because on a busy runner the looking can take longer than any delay.
+export const releaseModel = (when: string): Promise<void> =>
+  post('/releases', { when });
 
 // The model fails a request that mentions `when`, as an overloaded provider would.
 export const modelFails = (

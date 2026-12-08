@@ -7,7 +7,7 @@ import type {
   SampleWord,
 } from '../src/features/sample-data/content/sample-models';
 import { word } from '../src/features/sample-data/content/sample-models';
-import { modelAnswers } from './fake-providers/script';
+import { modelAnswers, releaseModel } from './fake-providers/script';
 import type { DatabaseRunner, Member } from './journey';
 
 // What the tests of the practice card share: a course whose words are due,
@@ -109,13 +109,24 @@ export const judgedAnswer = (answer: string): string =>
 // The judge rejects an answer.
 export const judgeRejects = (
   answer: string,
-  options: { readonly delayMs?: number; readonly explanation?: string } = {},
+  options: {
+    readonly delayMs?: number;
+    readonly held?: boolean;
+    readonly explanation?: string;
+  } = {},
 ) =>
   modelAnswers(
     judgedAnswer(answer),
     judgeVerdict(false, { explanation: options.explanation ?? null }),
-    options.delayMs === undefined ? {} : { delayMs: options.delayMs },
+    {
+      ...(options.delayMs === undefined ? {} : { delayMs: options.delayMs }),
+      ...(options.held === undefined ? {} : { held: options.held }),
+    },
   );
+
+// The judge sends its held verdict on an answer.
+export const releaseJudge = (answer: string): Promise<void> =>
+  releaseModel(judgedAnswer(answer));
 
 // Where a part of the page is drawn.
 export const edges = async (part: Locator) => {
