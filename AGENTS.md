@@ -66,4 +66,4 @@ Use Effect extensively wherever it makes sense, because it helps agents write mo
 ### Verification
 
 - Database-backed tests read `DATABASE_URL` from the environment, and `bun test` does not load `.env.local`. Run them with `bun --env-file=.env.local test <files>` inside `apps/web`, or export `DATABASE_URL` from `apps/web/.env.local` before `bun run check:fix`.
-- The accessibility fixtures (`apps/web/a11y`) render feature components without a server: `bunx vite --config a11y/vite.config.ts` in `apps/web`, then `/?state=<fixture>`. Use them for screenshots.
+- The browser suite (`apps/web/browser`) runs the production build on a database it creates from `DATABASE_URL`, so run `bun run build` first and then `bun run test:browser` in `apps/web`, after installing its browser once with `bunx playwright install chromium` there. The server's AI and speech providers are fakes that each journey scripts through `browser/fake-providers/script.ts`.

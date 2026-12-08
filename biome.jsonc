@@ -16,6 +16,29 @@
   },
   "overrides": [
     {
+      // The browser suite runs in Bun and in Playwright's Node workers, never
+      // in the browser bundle.
+      "includes": ["apps/web/browser/**"],
+      "linter": {
+        "rules": { "correctness": { "noNodejsModules": "off" } }
+      }
+    },
+    {
+      // The browser suite names its run in the environment that the server
+      // and the test workers inherit.
+      "includes": ["apps/web/browser/server-address.ts"],
+      "linter": { "rules": { "style": { "noProcessEnv": "off" } } }
+    },
+    {
+      // The server script passes the server its exact environment names, and
+      // the fake providers answer in the providers' wire formats.
+      "includes": [
+        "apps/web/browser/serve.ts",
+        "apps/web/browser/fake-providers/server.ts"
+      ],
+      "linter": { "rules": { "style": { "useNamingConvention": "off" } } }
+    },
+    {
       // Isolated OAuth fixture runs in Bun and uses Node filesystem/assertion
       // APIs; it never enters the browser bundle.
       "includes": [
@@ -56,27 +79,8 @@
     },
     {
       // The child process receives the application's exact environment names.
-      "includes": [
-        "apps/web/src/shared/auth/auth-handler.integration.test.ts",
-        "apps/web/smoke/playwright.config.ts",
-        "apps/web/smoke/serve.ts"
-      ],
+      "includes": ["apps/web/src/shared/auth/auth-handler.integration.test.ts"],
       "linter": { "rules": { "style": { "useNamingConvention": "off" } } }
-    },
-    {
-      // @playwright/test exports only `test`, with no `it` alias. The canonical
-      // base applies this exception to the accessibility suite's folder only.
-      "includes": ["apps/web/smoke/*.smoke.ts"],
-      "linter": {
-        "rules": {
-          "nursery": {
-            "useConsistentTestIt": {
-              "level": "error",
-              "options": { "function": "test" }
-            }
-          }
-        }
-      }
     },
     {
       // Designated server environment boundary: the one application file
@@ -182,16 +186,6 @@
       "linter": {
         "rules": {
           "style": { "noMagicNumbers": "off" }
-        }
-      }
-    },
-    {
-      // Test-only Vite fixtures load Tailwind through their separate HTML
-      // entrypoint, which Biome's import graph cannot connect to each JSX file.
-      "includes": ["apps/web/a11y/*.tsx"],
-      "linter": {
-        "rules": {
-          "nursery": { "noUndeclaredClasses": "off" }
         }
       }
     },

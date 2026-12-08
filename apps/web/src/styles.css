@@ -7,7 +7,6 @@
 @import "./shared/letters/letters.css";
 
 @source "./**/*.{ts,tsx}";
-@source "../a11y/**/*.{ts,tsx}";
 
 /*
  * Map the semantic theme tokens (defined at :root by @wordhold/ui/theme.css)
