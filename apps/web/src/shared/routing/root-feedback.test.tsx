@@ -1,30 +1,49 @@
 import { describe, expect, it, mock } from 'bun:test';
+import {
+  createRootRoute,
+  createRouter,
+  RouterContextProvider,
+} from '@tanstack/react-router';
+import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { RootError, RootNotFound, RootPending } from './root-feedback';
 import { retryRoute } from './root-feedback-state';
 
+// The error page reaches the router to load the page again.
+const router = createRouter({ routeTree: createRootRoute() });
+const inRouter = (node: ReactNode) => (
+  <RouterContextProvider router={router}>{node}</RouterContextProvider>
+);
+
 describe('root route feedback', () => {
   it('offers retry and sign-in recovery after a dependency failure', () => {
-    const reset = mock(() => undefined);
     const markup = renderToStaticMarkup(
-      <RootError
-        error={new Error('Datenbank nicht erreichbar.')}
-        reset={reset}
-      />,
+      inRouter(
+        <RootError
+          error={new Error('Datenbank nicht erreichbar.')}
+          reset={() => undefined}
+        />,
+      ),
     );
 
     expect(markup).toContain('Erneut versuchen');
     expect(markup).toContain('Zur Startseite und Anmeldung');
-    retryRoute(reset);
-    expect(reset).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries by loading the page again', () => {
+    const invalidate = mock(() => Promise.resolve());
+    retryRoute(invalidate);
+    expect(invalidate).toHaveBeenCalledTimes(1);
   });
 
   it('uses not-found recovery for a missing record', () => {
     const markup = renderToStaticMarkup(
-      <RootError
-        error={new Error('Seite nicht gefunden.')}
-        reset={() => undefined}
-      />,
+      inRouter(
+        <RootError
+          error={new Error('Seite nicht gefunden.')}
+          reset={() => undefined}
+        />,
+      ),
     );
 
     expect(markup).toContain('Diese Seite wurde nicht gefunden.');
