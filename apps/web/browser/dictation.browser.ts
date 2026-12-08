@@ -1,7 +1,7 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
 // biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page through playwright/test, a chain Biome does not follow.
 import { expect, type Page } from '@playwright/test';
-import { recordingsAreHeardAs, recordingsFail } from './fake-providers/script';
+import { markRecordings, recordingsAreHeardAs } from './fake-providers/script';
 import { test } from './journey';
 
 // Chromium's fake microphone plays a tone, and its fake prompt allows it.
@@ -70,7 +70,7 @@ const card = (page: Page) => ({
 // it hears the rest of the verse, and the browser's request is held until
 // `recognize` lets it through, as a slow connection would.
 const routeRecognition = async (page: Page) => {
-  await recordingsFail();
+  const mark = await markRecordings(page);
   let held = false;
   let recognize = (): void => undefined;
   const heard = new Promise<void>((resolve) => {
@@ -89,11 +89,11 @@ const routeRecognition = async (page: Page) => {
       });
       await heard;
     }
-    await route.continue();
+    await route.fallback();
   });
   return {
     hear: async () => {
-      await recordingsAreHeardAs(spokenRest);
+      await recordingsAreHeardAs(mark, spokenRest);
       held = true;
     },
     recognize: () => recognize(),

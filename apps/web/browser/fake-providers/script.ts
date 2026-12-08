@@ -1,3 +1,5 @@
+// biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page through playwright/test, a chain Biome does not follow.
+import type { Page } from '@playwright/test';
 import { fakeProvidersUrl } from '../server-address';
 
 // What the fake provider answers to requests whose body contains `when`.
@@ -63,19 +65,29 @@ export const speechTakes = (when: string, delayMs: number) =>
     reply: { kind: 'output', output: null },
   });
 
-// Speech-to-text hears every recording as `transcript`, or fails it. A
-// recording carries no text of a journey's own to match, so only one journey
-// may dictate.
-export const recordingsAreHeardAs = (transcript: string) =>
-  addScript({
-    provider: 'transcribe',
-    when: '',
-    reply: { kind: 'output', output: transcript },
-  });
+// A recording carries no text of its own for a script to match, so a
+// journey that dictates puts a mark only it uses in front of its page's
+// recordings on their way to the server, a moment of noise to a real
+// recognizer, and scripts what recordings with that mark are heard as. A
+// recording without a script fails. Routes for dictations that the journey
+// adds later run first and must hand the request on with `route.fallback()`.
+export const markRecordings = async (page: Page): Promise<string> => {
+  // 46 bytes, so the audio still holds whole 16-bit samples.
+  const mark = `recording-${crypto.randomUUID()}`;
+  await page.route('**/api/dictations', (route) =>
+    route.continue({
+      postData: Buffer.concat([
+        Buffer.from(mark),
+        route.request().postDataBuffer() ?? Buffer.alloc(0),
+      ]),
+    }),
+  );
+  return mark;
+};
 
-export const recordingsFail = () =>
+export const recordingsAreHeardAs = (mark: string, transcript: string) =>
   addScript({
     provider: 'transcribe',
-    when: '',
-    reply: { kind: 'failure', status: 400 },
+    when: mark,
+    reply: { kind: 'output', output: transcript },
   });
