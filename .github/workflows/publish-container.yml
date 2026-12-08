@@ -61,18 +61,26 @@ jobs:
           fi
 
           run_id=$(jq -er .id <<<"$run")
-          jobs=$(gh api "repos/$REPOSITORY/actions/runs/$run_id/jobs?per_page=100")
-          job_count=$(jq -er '.total_count' <<<"$jobs")
-          if [ "$job_count" -gt 100 ]; then
-            echo "::error::More than 100 jobs exist in $GATE_WORKFLOW run $run_id"
-            exit 1
-          fi
-          job=$(jq -cer --arg name "$GATE_JOB" '[.jobs[] | select(.name == $name)] | if length == 1 then .[0] else empty end' <<<"$jobs")
-          if [ -z "$job" ]; then
-            echo "::error::The $GATE_WORKFLOW run $run_id did not contain exactly one $GATE_JOB job"
-            exit 1
-          fi
-          job_conclusion=$(jq -er .conclusion <<<"$job")
+          # The job list can lag a few seconds behind a completed run, so a
+          # missing or unfinished job is read again before the gate fails.
+          for delay in 2 4 8 16 0; do
+            jobs=$(gh api "repos/$REPOSITORY/actions/runs/$run_id/jobs?per_page=100")
+            job_count=$(jq -er '.total_count' <<<"$jobs")
+            if [ "$job_count" -gt 100 ]; then
+              echo "::error::More than 100 jobs exist in $GATE_WORKFLOW run $run_id"
+              exit 1
+            fi
+            gate_jobs=$(jq -c --arg name "$GATE_JOB" '[.jobs[] | select(.name == $name)]' <<<"$jobs")
+            if [ "$(jq length <<<"$gate_jobs")" -gt 1 ]; then
+              echo "::error::The $GATE_WORKFLOW run $run_id contained more than one $GATE_JOB job"
+              exit 1
+            fi
+            job_conclusion=$(jq -r '.[0].conclusion // "nothing"' <<<"$gate_jobs")
+            if [ "$job_conclusion" != nothing ]; then
+              break
+            fi
+            sleep "$delay"
+          done
           if [ "$job_conclusion" != success ]; then
             echo "::error::The $GATE_JOB job of run $run_id concluded $job_conclusion for $SHA"
             exit 1
