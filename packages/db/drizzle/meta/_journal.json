@@ -309,6 +309,13 @@
       "when": 1797502770387,
       "tag": "0043_validate_page_import_positions",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797505138201,
+      "tag": "0044_drop_unit_holding_and_account_issuer",
+      "breakpoints": true
     }
   ]
 }
