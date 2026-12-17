@@ -12,10 +12,10 @@ type ListWord = Pick<VocabularyEntry, 'id' | 'targetText'>;
 // spelling.
 const spellingKey = (word: ListWord): string => `${word.id} ${word.targetText}`;
 
-// Finds the pitfalls of listed words that have none stored yet, such as
-// words learned before pitfalls existed, a batch at a time so the provider is
-// not hit with the whole list. Each word is asked once while the list is
-// open; a word whose pitfalls could not be found stays without them.
+// Finds the pitfalls of listed words that have none stored yet, a batch at a
+// time so the provider is not hit with the whole list. Each word is asked
+// once while the list is open; a word whose pitfalls could not be found stays
+// without them.
 export const useListPitfalls = (
   words: ReadonlyArray<ListWord>,
   preparePitfalls: PreparePitfalls,

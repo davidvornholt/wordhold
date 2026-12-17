@@ -1,11 +1,6 @@
 import { isAcceptedAlternative } from '@wordhold/ai/judge/schema';
 import { Database } from '@wordhold/db/client';
-import {
-  advancesSchedule,
-  applyRating,
-  type ReplayedReview,
-  replayReviews,
-} from '@wordhold/db/fsrs';
+import { advancesSchedule, applyRating } from '@wordhold/db/fsrs';
 import type { CourseKind, LanguageCode } from '@wordhold/db/schema/courses';
 import type { AnswerDirection } from '@wordhold/db/schema/directions';
 import type { AnswerSource } from '@wordhold/db/schema/entries';
@@ -44,28 +39,6 @@ const databaseError = (operation: string, cause: unknown) =>
     cause,
     message: 'Die Antwort konnte nicht gespeichert werden.',
   });
-
-// The previous app version keeps answering during a deploy and after a roll
-// back, so a card can still have FSRS-6 memory after the migration rebuilt
-// every such card. It is rebuilt from its answers the way the migration does,
-// and the commit stores the result under the card's revision guard.
-const withFsrs7Memory = (
-  sql: Database,
-  row: SubmissionRow,
-  timeZone: string,
-) =>
-  row.stability === null || row.stabilityFast !== null
-    ? Effect.succeed(row)
-    : sql<ReplayedReview>`
-        select reviewed_at as "reviewedAt", rating from reviews
-        where card_id = ${row.id}
-        order by reviewed_at, id
-      `.pipe(
-        Effect.map((history) => ({
-          ...row,
-          ...replayReviews(history, timeZone),
-        })),
-      );
 
 const loadEntryKnown = (sql: Database, entryId: string) =>
   sql<{ readonly known: boolean }>`
@@ -115,8 +88,7 @@ const insertJudgeAlternative = (
 
 // The answer counts for its test round only while no newer round of the
 // same test has given that round up. A late answer to a given-up round is
-// stored as ordinary practice. The review logs the time the schedule was
-// computed for, which repair replays exactly.
+// stored as ordinary practice.
 const insertReview = (sql: Database, input: PersistReviewInput) =>
   sql`
     insert into reviews
@@ -153,7 +125,7 @@ const listCourseEntries = (sql: Database, entryId: string) =>
 
 // `examInCourse` holds whether `examId` names a test of the card's course.
 const findSubmission =
-  (sql: Database, timeZone: string) =>
+  (sql: Database) =>
   (cardId: string, revision: number, examId: string | null) =>
     sql<SubmissionRow>`
       select c.id, c.entry_id as "entryId", c.direction,
@@ -175,12 +147,7 @@ const findSubmission =
       where c.id = ${cardId} and c.revision = ${revision}
         and c.introduced_at is not null
     `.pipe(
-      Effect.flatMap(([stored]) =>
-        stored === undefined
-          ? Effect.succeed(undefined)
-          : withFsrs7Memory(sql, stored, timeZone),
-      ),
-      Effect.map((row) =>
+      Effect.map(([row]) =>
         row === undefined
           ? undefined
           : {
@@ -267,8 +234,6 @@ export class PracticeReviewStore extends Context.Service<
             input.reviewedAt,
             input.rating !== ratings.again,
           );
-          // A held answer writes back the schedule the card was loaded with,
-          // which stores the memory findSubmission rebuilt from FSRS-6.
           const next = scheduleAdvances
             ? applyRating(input.card, input.rating, input.reviewedAt, timeZone)
             : input.card;
@@ -326,7 +291,7 @@ export class PracticeReviewStore extends Context.Service<
           );
         };
         return {
-          findSubmission: findSubmission(sql, timeZone),
+          findSubmission: findSubmission(sql),
           listAcceptedAnswers,
           listCourseEntries: (entryId: string) =>
             listCourseEntries(sql, entryId),

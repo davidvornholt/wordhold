@@ -5,7 +5,10 @@ import {
   withMigratedTestDatabase,
 } from '@wordhold/db/testing/postgres-test-database';
 import { Effect } from 'effect';
+import { seedOwner } from '../../../shared/testing/owner-fixture';
 import { WordRelationStore } from './word-relation-store';
+
+const ownerId = 'owner';
 
 const courseId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const otherCourseId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
@@ -32,14 +35,15 @@ const runStoreTest = <A, E>(
 
 const seed = Effect.gen(function* () {
   const sql = yield* Database;
+  yield* seedOwner(ownerId);
   yield* sql`
-    insert into courses (id, name, target_language)
-    values (${courseId}, 'English', 'en'), (${otherCourseId}, 'Spanish', 'es')
+    insert into courses (owner_id, id, name, target_language)
+    values (${ownerId}, ${courseId}, 'English', 'en'), (${ownerId}, ${otherCourseId}, 'Spanish', 'es')
   `;
   yield* sql`
     insert into courses
-      (id, name, kind, target_language, native_language, directions)
-    values (${subjectId}, 'Chemie', 'terms', 'de', 'de', '{to_native}')
+      (owner_id, id, name, kind, target_language, native_language, directions)
+    values (${ownerId}, ${subjectId}, 'Chemie', 'terms', 'de', 'de', '{to_native}')
   `;
   yield* sql`
     insert into books (id, course_id, name, position)

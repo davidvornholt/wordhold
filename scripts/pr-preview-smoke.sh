@@ -14,14 +14,6 @@ allowed_github_account=157214705
 
 test "$(docker image inspect "$PR_PREVIEW_APP_IMAGE" --format '{{.Config.User}}')" = 65532:65532
 
-# The repair command must reach its argument check from the built output.
-repair_status=0
-repair_output=$(pr_preview_one_shot 60s -- bun run --cwd apps/web practice:repair:production 2>&1) ||
-  repair_status=$?
-printf '%s\n' "$repair_output"
-test "$repair_status" -eq 1
-[[ "$repair_output" == *"Usage: bun run practice:repair [--apply] <card UUID> ..."* ]]
-
 pr_preview_migrate_and_seed --env=WORDHOLD_OWNER_TIME_ZONE="$owner_time_zone" -- \
   bun run --cwd packages/db db:migrate:production
 

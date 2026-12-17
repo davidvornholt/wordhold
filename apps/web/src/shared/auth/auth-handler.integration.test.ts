@@ -28,7 +28,7 @@ const runCheck = async (script: string, env: Record<string, string>) => {
 };
 
 it(
-  'upgrades legacy accounts and serves real GitHub callbacks and sessions',
+  'serves real GitHub callbacks and sessions',
   async () => {
     await Effect.runPromise(
       withTestDatabase((database) =>

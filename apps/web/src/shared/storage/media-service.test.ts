@@ -6,6 +6,7 @@ import {
   withMigratedTestDatabase,
 } from '@wordhold/db/testing/postgres-test-database';
 import { Effect, Layer } from 'effect';
+import { seedOwner } from '../testing/owner-fixture';
 import { MediaDatabaseError } from './media-database-error';
 import { MediaNotFoundError } from './media-not-found-error';
 import {
@@ -18,8 +19,11 @@ import {
 import { Storage, type StorageShape } from './server';
 import { StorageError } from './storage-error';
 
+const ownerId = 'owner';
+
 const courseId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const unitId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const bookId = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
 const entryId = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 
 const repository = (
@@ -105,17 +109,22 @@ describe('loadEntryAudio', () => {
         });
         return Effect.gen(function* () {
           const sql = yield* Database;
+          yield* seedOwner(ownerId);
           yield* sql`
-            insert into courses (id, name, target_language)
-            values (${courseId}, 'French', 'fr')
+            insert into courses (owner_id, id, name, target_language)
+            values (${ownerId}, ${courseId}, 'French', 'fr')
           `;
           yield* sql`
-            insert into units (id, course_id, name, position)
-            values (${unitId}, ${courseId}, 'Unit 1', 0)
+            insert into books (id, course_id, name, position)
+            values (${bookId}, ${courseId}, 'Buch', 0)
           `;
           yield* sql`
-            insert into entries (id, course_id, unit_id, target_text, native_text)
-            values (${entryId}, ${courseId}, ${unitId}, 'mémoire', 'Erinnerung')
+            insert into units (id, course_id, book_id, name, position)
+            values (${unitId}, ${courseId}, ${bookId}, 'Unit 1', 0)
+          `;
+          yield* sql`
+            insert into entries (id, course_id, book_id, unit_id, target_text, native_text)
+            values (${entryId}, ${courseId}, ${bookId}, ${unitId}, 'mémoire', 'Erinnerung')
           `;
           yield* sql`
             insert into entry_audio (entry_id, voice, path)

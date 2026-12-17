@@ -124,9 +124,10 @@ describe('import sessions', () => {
       withMigratedTestDatabase((database) =>
         Effect.gen(function* () {
           const sql = yield* Database;
+          yield* seedOwner(ownerId);
           yield* sql`
-            insert into courses (id, name, target_language)
-            values (${courseId}, 'Französisch', 'fr')
+            insert into courses (owner_id, id, name, target_language)
+            values (${ownerId}, ${courseId}, 'Französisch', 'fr')
           `;
           const repository = yield* ImportRepository;
           const input = {
@@ -168,9 +169,10 @@ describe('import session review order', () => {
       withMigratedTestDatabase((database) =>
         Effect.gen(function* () {
           const sql = yield* Database;
+          yield* seedOwner(ownerId);
           yield* sql`
-            insert into courses (id, name, target_language)
-            values (${courseId}, 'Französisch', 'fr')
+            insert into courses (owner_id, id, name, target_language)
+            values (${ownerId}, ${courseId}, 'Französisch', 'fr')
           `;
           const page48 = JSON.stringify({
             modelId: 'test-model',

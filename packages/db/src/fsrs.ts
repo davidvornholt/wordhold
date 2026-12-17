@@ -1,5 +1,3 @@
-// Boundary to the ts-fsrs scheduler. It lives next to the cards schema because
-// both the app and the migration runner derive card schedules from it.
 import { DateTime } from 'effect';
 import { DefaultScheduler, type Grade, State } from 'ts-fsrs';
 import type { CardState, cards } from './schema/practice';
@@ -64,8 +62,8 @@ const toSchedulerCard = (row: CardSchedule, now: Date) => {
     return scheduler.newCard({ now, cardId });
   }
   if (row.stabilityFast === null || row.difficulty === null) {
-    // The migration runner rebuilds every reviewed card's FSRS-7 memory, so a
-    // half-filled memory is a defect, never a card to start over.
+    // Every reviewed card has its FSRS-7 memory, so a half-filled memory is a
+    // defect, never a card to start over.
     throw new Error('A reviewed card is missing its FSRS-7 memory state.');
   }
   return {
@@ -102,8 +100,12 @@ type RatedSchedule = CardSchedule & {
   readonly lastReviewedAt: Date;
 };
 
-// The schedule FSRS gives, due to the minute.
-const rate = (row: CardSchedule, rating: Grade, now: Date): RatedSchedule => {
+export const applyRating = (
+  row: CardSchedule,
+  rating: Grade,
+  now: Date,
+  timeZone: string,
+): RatedSchedule => {
   const { card } = scheduler.review({
     card: toSchedulerCard(row, now),
     grade: rating,
@@ -111,7 +113,7 @@ const rate = (row: CardSchedule, rating: Grade, now: Date): RatedSchedule => {
   });
   return {
     state: nameByState[card.state],
-    dueAt: card.dueAt,
+    dueAt: dueFrom(card.dueAt, now, timeZone),
     stability: card.stability,
     stabilityFast: card.stabilityFast,
     difficulty: card.difficulty,
@@ -121,18 +123,6 @@ const rate = (row: CardSchedule, rating: Grade, now: Date): RatedSchedule => {
     learningSteps: card.learningStep,
     lastReviewedAt: now,
   };
-};
-
-// Returns the column updates for one graded review. `timeZone` is the
-// owner's IANA zone.
-export const applyRating = (
-  row: CardSchedule,
-  rating: Grade,
-  now: Date,
-  timeZone: string,
-): RatedSchedule => {
-  const rated = rate(row, rating, now);
-  return { ...rated, dueAt: dueFrom(rated.dueAt, now, timeZone) };
 };
 
 type ScheduledCard = Pick<CardSchedule, 'state' | 'dueAt'>;
@@ -155,41 +145,3 @@ export const advancesSchedule = (
   !correct ||
   card.state !== 'review' ||
   (card.dueAt !== null && card.dueAt.getTime() <= now.getTime());
-
-export type ReplayedReview = {
-  readonly reviewedAt: Date;
-  readonly rating: Grade;
-};
-
-// When due dates began to start at midnight, give or take the minutes the
-// release took. Before it, the early-review guard held a right answer given
-// on its due day but before FSRS's minute, so such answers are replayed
-// against the due time they had then.
-const dueDaysSince = new Date('2026-11-20T16:00:00Z');
-
-// The due time a card has once the migration has moved it to its day.
-const settled = (card: CardSchedule, timeZone: string): CardSchedule =>
-  card.dueAt === null || card.lastReviewedAt === null
-    ? card
-    : { ...card, dueAt: dueFrom(card.dueAt, card.lastReviewedAt, timeZone) };
-
-// The schedule a card's answers produce from scratch, in answer order, with
-// the same early-review guard as live practice.
-export const replayReviews = (
-  reviews: ReadonlyArray<ReplayedReview>,
-  timeZone: string,
-): CardSchedule => {
-  let card = unscheduled;
-  for (const review of reviews) {
-    const byMinute = review.reviewedAt.getTime() < dueDaysSince.getTime();
-    if (!byMinute) {
-      card = settled(card, timeZone);
-    }
-    if (advancesSchedule(card, review.reviewedAt, review.rating !== 1)) {
-      card = byMinute
-        ? rate(card, review.rating, review.reviewedAt)
-        : applyRating(card, review.rating, review.reviewedAt, timeZone);
-    }
-  }
-  return settled(card, timeZone);
-};

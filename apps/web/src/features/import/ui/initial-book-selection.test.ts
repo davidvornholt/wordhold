@@ -50,7 +50,6 @@ describe('unitsInBook', () => {
     bookId,
     name,
     position: 0,
-    isHolding: false,
     entryCount: 0,
   });
   const units = [

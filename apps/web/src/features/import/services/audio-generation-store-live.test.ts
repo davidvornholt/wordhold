@@ -6,36 +6,45 @@ import {
   withMigratedTestDatabase,
 } from '@wordhold/db/testing/postgres-test-database';
 import { Effect, Layer } from 'effect';
+import { seedOwner } from '../../../shared/testing/owner-fixture';
 import {
   AudioGenerationStore,
   AudioGenerationStoreLive,
 } from './audio-generation-store';
 
+const ownerId = 'owner';
+
 const courseId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const pageId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const unitId = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+const bookId = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
 const abbreviationEntryId = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 const plainEntryId = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
 
 const seedAudioTargets = Effect.gen(function* () {
   const sql = yield* Database;
+  yield* seedOwner(ownerId);
   yield* sql`
-    insert into courses (id, name, target_language)
-    values (${courseId}, 'French', 'fr')
+    insert into courses (owner_id, id, name, target_language)
+    values (${ownerId}, ${courseId}, 'French', 'fr')
   `;
   yield* sql`
     insert into pages (id, course_id, image_path)
     values (${pageId}, ${courseId}, 'page.png')
   `;
   yield* sql`
-    insert into units (id, course_id, name, position)
-    values (${unitId}, ${courseId}, 'Unit 1', 0)
+    insert into books (id, course_id, name, position)
+    values (${bookId}, ${courseId}, 'Buch', 0)
   `;
   yield* sql`
-    insert into entries (id, course_id, unit_id, page_id, target_text, native_text)
+    insert into units (id, course_id, book_id, name, position)
+    values (${unitId}, ${courseId}, ${bookId}, 'Unit 1', 0)
+  `;
+  yield* sql`
+    insert into entries (id, course_id, book_id, unit_id, page_id, target_text, native_text)
     values
-      (${abbreviationEntryId}, ${courseId}, ${unitId}, ${pageId}, 'donner qc à qn.', 'jemandem etwas geben'),
-      (${plainEntryId}, ${courseId}, ${unitId}, ${pageId}, 'mémoire', 'Erinnerung')
+      (${abbreviationEntryId}, ${courseId}, ${bookId}, ${unitId}, ${pageId}, 'donner qc à qn.', 'jemandem etwas geben'),
+      (${plainEntryId}, ${courseId}, ${bookId}, ${unitId}, ${pageId}, 'mémoire', 'Erinnerung')
   `;
   yield* sql`
     insert into entry_audio (entry_id, voice, path)
@@ -77,23 +86,28 @@ describe('AudioGenerationStoreLive', () => {
         const databaseLayer = testDatabaseLayer(database.url);
         return Effect.gen(function* () {
           const sql = yield* Database;
+          yield* seedOwner(ownerId);
           yield* sql`
-            insert into courses (id, name, kind, target_language, directions)
-            values (${courseId}, 'Chemie', 'terms', 'de', '{to_native}')
+            insert into courses (owner_id, id, name, kind, target_language, directions)
+            values (${ownerId}, ${courseId}, 'Chemie', 'terms', 'de', '{to_native}')
           `;
           yield* sql`
             insert into pages (id, course_id, image_path)
             values (${pageId}, ${courseId}, 'page.png')
           `;
           yield* sql`
-            insert into units (id, course_id, name, position)
-            values (${unitId}, ${courseId}, 'Begriffe', 0)
+            insert into books (id, course_id, name, position)
+            values (${bookId}, ${courseId}, 'Buch', 0)
+          `;
+          yield* sql`
+            insert into units (id, course_id, book_id, name, position)
+            values (${unitId}, ${courseId}, ${bookId}, 'Begriffe', 0)
           `;
           yield* sql`
             insert into entries
-              (id, course_id, unit_id, page_id, target_text, native_text)
+              (id, course_id, book_id, unit_id, page_id, target_text, native_text)
             values
-              (${plainEntryId}, ${courseId}, ${unitId}, ${pageId}, 'Methan', 'CH₄')
+              (${plainEntryId}, ${courseId}, ${bookId}, ${unitId}, ${pageId}, 'Methan', 'CH₄')
           `;
           const store = yield* AudioGenerationStore;
 

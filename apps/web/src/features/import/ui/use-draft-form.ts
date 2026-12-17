@@ -43,17 +43,15 @@ type DraftState = {
 };
 
 // A page that changes unit midway usually moves on to the book's next unit.
-// The holding unit for unsorted words is never that next unit.
 const followingUnit = (
   units: ReadonlyArray<Unit>,
   unit: UnitSelectionData,
 ): UnitSelectionData => {
-  const realUnits = units.filter((candidate) => !candidate.isHolding);
   const position =
     unit.kind === 'existing'
-      ? realUnits.findIndex((candidate) => candidate.id === unit.unitId)
+      ? units.findIndex((candidate) => candidate.id === unit.unitId)
       : -1;
-  const next = position === -1 ? undefined : realUnits[position + 1];
+  const next = position === -1 ? undefined : units[position + 1];
   return next === undefined
     ? { kind: 'new', name: '' }
     : { kind: 'existing', unitId: next.id };

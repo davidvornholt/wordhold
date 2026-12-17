@@ -5,7 +5,10 @@ import {
   withMigratedTestDatabase,
 } from '@wordhold/db/testing/postgres-test-database';
 import { Effect, Layer } from 'effect';
+import { seedOwner } from '../../../shared/testing/owner-fixture';
 import { LearningStore } from './learning-store';
+
+const ownerId = 'owner';
 
 const courseId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const entryId = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
@@ -23,13 +26,19 @@ it('holds back a new relation after concurrent returns of both translations', as
       return Effect.gen(function* () {
         const sql = yield* Database;
         const store = yield* LearningStore;
+        yield* seedOwner(ownerId);
         yield* sql`
-          insert into courses (id, name, target_language, directions)
-          values (${courseId}, 'French', 'fr', '{to_target,to_native}')
+          insert into courses (owner_id, id, name, target_language, directions)
+          values (${ownerId}, ${courseId}, 'French', 'fr', '{to_target,to_native}')
         `;
         yield* sql`
-          insert into entries (id, course_id, target_text, native_text)
-          values (${entryId}, ${courseId}, 'voir', 'sehen')
+          with book as (
+            insert into books (course_id, name, position)
+            values (${courseId}, 'Découvertes', 0)
+            returning id
+          )
+          insert into entries (id, course_id, book_id, target_text, native_text)
+          select ${entryId}, ${courseId}, id, 'voir', 'sehen' from book
         `;
         yield* sql`
           insert into cards (id, entry_id, direction, introduced_at)

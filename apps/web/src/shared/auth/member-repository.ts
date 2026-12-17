@@ -11,8 +11,7 @@ export type Member = {
 };
 
 export type MemberRepositoryShape = {
-  // Reconciles the configured administrator, revoking the previous one's access,
-  // and claims courses created before accounts existed without moving owned ones.
+  // Reconciles the configured administrator, revoking the previous one's access.
   readonly ensureAdministrator: Effect.Effect<void, AuthDatabaseError>;
   // The member behind a session, or undefined when the person was suspended,
   // deleted, or has not finished registering a passkey.
@@ -57,11 +56,9 @@ export const makeMemberRepository = (getAllowedGithubId: () => string) =>
               join account a on a.user_id = u.id
               where a.provider_id = 'github' and a.account_id = ${allowedGithubId}
               on conflict (user_id) do update set admin = true, enabled = true`;
-          yield* sql`update courses set owner_id = m.user_id from members m
-              where m.admin and courses.owner_id is null`;
         }),
       );
-      // True when none of the three repairs above would change a row.
+      // True when neither repair above would change a row.
       const administratorSettled = Effect.gen(function* () {
         const allowedGithubId = getAllowedGithubId();
         const [state] = yield* sql<{ readonly settled: boolean }>`select
@@ -78,11 +75,6 @@ export const makeMemberRepository = (getAllowedGithubId: () => string) =>
                 select 1 from members m
                 where m.user_id = a.user_id and m.admin and m.enabled
               )
-          )
-          and not exists (
-            select 1 from courses c
-            where c.owner_id is null
-              and exists (select 1 from members m where m.admin)
           ) as settled`;
         return state?.settled === true;
       });

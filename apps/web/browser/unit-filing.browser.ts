@@ -77,18 +77,8 @@ test('a page without a unit heading goes to the latest unit, and a later entry t
   database,
 }) => {
   const member = await signUp({ courses: [textbookCourse()] });
-  await database(
-    addUnit({
-      ownerId: member.userId,
-      bookName: 'Green Line 3',
-      unitName: 'Ohne Einheit',
-      holding: true,
-    }),
-  );
   const pageId = await openMemoryPage(page, database, member.userId);
 
-  // The latest real unit, never the holding unit after it, takes the page,
-  // and nothing but the holding unit follows it.
   await expect(chosen(unitPicker(page))).toHaveText(unitThree);
   await page.getByRole('button', { name: 'Eintrag hinzufügen' }).click();
   await expect(page.getByLabel('Englisch').last()).toBeFocused();

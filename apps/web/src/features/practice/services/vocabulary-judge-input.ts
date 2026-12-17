@@ -12,10 +12,7 @@ type VocabularyCard = {
   readonly targetLanguage: LanguageCode;
 };
 
-// What the judge reads for a word's card. Grading and the review repair
-// build it the same way, so a repaired verdict has the cache identity of a
-// graded one. A synonym or antonym is judged in the sense the word's German
-// meaning names.
+// The German meaning determines which sense of a synonym or antonym to judge.
 export const vocabularyJudgeInput = (
   card: VocabularyCard,
   expectedAnswers: ReadonlyArray<string>,

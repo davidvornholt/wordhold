@@ -5,9 +5,12 @@ import {
   withMigratedTestDatabase,
 } from '@wordhold/db/testing/postgres-test-database';
 import { Effect } from 'effect';
+import { seedOwner } from '../../../shared/testing/owner-fixture';
 import { PageAlreadyVerifiedError } from '../errors/page-already-verified-error';
 import { decodeImportPayload } from '../schemas/import-payload';
 import { verifyPageLive } from './verify-page-live';
+
+const ownerId = 'owner';
 
 const courseId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const sessionId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
@@ -59,9 +62,10 @@ describe('verifyPageLive review order', () => {
       withMigratedTestDatabase((database) =>
         Effect.gen(function* () {
           const sql = yield* Database;
+          yield* seedOwner(ownerId);
           yield* sql`
-            insert into courses (id, name, target_language)
-            values (${courseId}, 'English', 'en')
+            insert into courses (owner_id, id, name, target_language)
+            values (${ownerId}, ${courseId}, 'English', 'en')
           `;
           yield* sql`
             insert into pages (
@@ -152,9 +156,10 @@ describe('verifyPageLive review order', () => {
       withMigratedTestDatabase((database) =>
         Effect.gen(function* () {
           const sql = yield* Database;
+          yield* seedOwner(ownerId);
           yield* sql`
-            insert into courses (id, name, target_language)
-            values (${courseId}, 'English', 'en')
+            insert into courses (owner_id, id, name, target_language)
+            values (${ownerId}, ${courseId}, 'English', 'en')
           `;
           yield* sql`
             insert into pages (

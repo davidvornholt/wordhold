@@ -3,8 +3,7 @@ import { migrateDatabase } from '../migrate';
 
 const program = Effect.gen(function* () {
   const databaseUrl = yield* Config.Redacted('DATABASE_URL');
-  const timeZone = yield* Config.String('WORDHOLD_OWNER_TIME_ZONE');
-  yield* migrateDatabase({ url: Redacted.value(databaseUrl), timeZone });
+  yield* migrateDatabase(Redacted.value(databaseUrl));
   yield* Effect.log('Wordhold database migrations are current.');
 });
 

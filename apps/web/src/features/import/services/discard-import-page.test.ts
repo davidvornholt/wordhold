@@ -6,12 +6,15 @@ import {
 } from '@wordhold/db/testing/postgres-test-database';
 import { Effect } from 'effect';
 import { Storage } from '../../../shared/storage/server';
+import { seedOwner } from '../../../shared/testing/owner-fixture';
 import { ImportDatabaseError } from '../errors/import-database-error';
 import { PageNotPendingError } from '../errors/page-not-pending-error';
 import { discardPendingImportPage } from './discard-page';
 import { ImportRepository } from './repository';
 import { ImportRepositoryLive } from './repository-live';
 import { makeStorage } from './test-services';
+
+const ownerId = 'owner';
 
 const courseId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const importSessionId = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
@@ -28,9 +31,10 @@ it('takes stored and unstored pages out of a batch and keeps it completable', as
       Effect.gen(function* () {
         const sql = yield* Database;
         const repository = yield* ImportRepository;
+        yield* seedOwner(ownerId);
         yield* sql`
-          insert into courses (id, name, target_language)
-          values (${courseId}, 'English', 'en')
+          insert into courses (owner_id, id, name, target_language)
+          values (${ownerId}, ${courseId}, 'English', 'en')
         `;
         // Five photos: the second could not be read and the fifth never
         // reached the server.
@@ -141,9 +145,10 @@ it('treats a retried removal as done when its first response was lost', async ()
       Effect.gen(function* () {
         const sql = yield* Database;
         const repository = yield* ImportRepository;
+        yield* seedOwner(ownerId);
         yield* sql`
-          insert into courses (id, name, target_language)
-          values (${courseId}, 'English', 'en')
+          insert into courses (owner_id, id, name, target_language)
+          values (${ownerId}, ${courseId}, 'English', 'en')
         `;
         // Five photos: the first three are stored, and the last two never
         // reached the server.
@@ -233,9 +238,10 @@ it('refuses a removal that only looks like a repeat after another one committed'
     withMigratedTestDatabase((database) =>
       Effect.gen(function* () {
         const sql = yield* Database;
+        yield* seedOwner(ownerId);
         yield* sql`
-          insert into courses (id, name, target_language)
-          values (${courseId}, 'English', 'en')
+          insert into courses (owner_id, id, name, target_language)
+          values (${ownerId}, ${courseId}, 'English', 'en')
         `;
         // Four photos: the first and third are stored.
         yield* sql`

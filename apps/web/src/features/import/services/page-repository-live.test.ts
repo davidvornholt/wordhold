@@ -14,6 +14,7 @@ const otherOwnerId = 'other-owner';
 const courseId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const pageId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const unitId = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+const bookId = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
 const entryId = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 const verifiedAt = new Date('2026-08-30T12:00:00.000Z');
 
@@ -30,12 +31,16 @@ const seedPageWithStaleAudio = Effect.gen(function* () {
     values (${pageId}, ${courseId}, 'page.png', 'verified', ${verifiedAt})
   `;
   yield* sql`
-    insert into units (id, course_id, name, position)
-    values (${unitId}, ${courseId}, 'Unit 1', 0)
+    insert into books (id, course_id, name, position)
+    values (${bookId}, ${courseId}, 'Buch', 0)
   `;
   yield* sql`
-    insert into entries (id, course_id, unit_id, page_id, target_text, native_text)
-    values (${entryId}, ${courseId}, ${unitId}, ${pageId}, 'donner qc à qn.', 'jemandem etwas geben')
+    insert into units (id, course_id, book_id, name, position)
+    values (${unitId}, ${courseId}, ${bookId}, 'Unit 1', 0)
+  `;
+  yield* sql`
+    insert into entries (id, course_id, book_id, unit_id, page_id, target_text, native_text)
+    values (${entryId}, ${courseId}, ${bookId}, ${unitId}, ${pageId}, 'donner qc à qn.', 'jemandem etwas geben')
   `;
   yield* sql`
     insert into entry_audio (entry_id, voice, path)
@@ -114,14 +119,18 @@ describe('pageRepositoryLive', () => {
             values (${pageId}, ${courseId}, 'page.png', 'verified', ${verifiedAt})
           `;
           yield* sql`
-            insert into units (id, course_id, name, position)
-            values (${unitId}, ${courseId}, 'Begriffe', 0)
+            insert into books (id, course_id, name, position)
+            values (${bookId}, ${courseId}, 'Buch', 0)
+          `;
+          yield* sql`
+            insert into units (id, course_id, book_id, name, position)
+            values (${unitId}, ${courseId}, ${bookId}, 'Begriffe', 0)
           `;
           yield* sql`
             insert into entries
-              (id, course_id, unit_id, page_id, target_text, native_text)
+              (id, course_id, book_id, unit_id, page_id, target_text, native_text)
             values
-              (${entryId}, ${courseId}, ${unitId}, ${pageId}, 'Methan', 'CH₄')
+              (${entryId}, ${courseId}, ${bookId}, ${unitId}, ${pageId}, 'Methan', 'CH₄')
           `;
 
           expect(

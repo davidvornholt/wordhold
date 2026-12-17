@@ -215,7 +215,7 @@ describe('ExamService create sent again', () => {
     );
   });
 
-  it('still stores a test sent without an ID, as a page loaded before the deploy does', async () => {
+  it('stores every test sent without an ID, as the API sends them', async () => {
     await runExamTest(
       Effect.gen(function* () {
         const service = yield* ExamService;

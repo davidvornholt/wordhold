@@ -5,8 +5,11 @@ import {
   withMigratedTestDatabase,
 } from '@wordhold/db/testing/postgres-test-database';
 import { Effect, Layer } from 'effect';
+import { seedOwner } from '../../../shared/testing/owner-fixture';
 import { CourseDatabaseError } from '../errors/courses-errors';
 import { CourseStore } from './course-store';
+
+const ownerId = 'owner';
 
 const courseId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const missingCourseId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
@@ -26,9 +29,10 @@ const runStoreTest = <A, E>(
 
 const seedCourse = Effect.gen(function* () {
   const sql = yield* Database;
+  yield* seedOwner(ownerId);
   yield* sql`
-    insert into courses (id, name, target_language)
-    values (${courseId}, 'French', 'fr')
+    insert into courses (owner_id, id, name, target_language)
+    values (${ownerId}, ${courseId}, 'French', 'fr')
   `;
 });
 
@@ -72,11 +76,12 @@ describe('CourseStore PostgreSQL direction contract', () => {
     await runStoreTest(
       Effect.gen(function* () {
         const sql = yield* Database;
+        yield* seedOwner(ownerId);
         yield* sql`
           insert into courses
-            (id, name, kind, target_language, native_language, directions)
+            (owner_id, id, name, kind, target_language, native_language, directions)
           values
-            (${courseId}, 'Chemie', 'terms', 'de', 'de', '{to_native}')
+            (${ownerId}, ${courseId}, 'Chemie', 'terms', 'de', 'de', '{to_native}')
         `;
         const store = yield* CourseStore;
         expect(yield* store.readDirections(courseId)).toEqual(['to_native']);

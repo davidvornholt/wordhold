@@ -5,8 +5,11 @@ import {
   withMigratedTestDatabase,
 } from '@wordhold/db/testing/postgres-test-database';
 import { Effect, Layer, Result } from 'effect';
+import { seedOwner } from '../../../shared/testing/owner-fixture';
 import { CourseStore } from './course-store';
 import { VocabularyEntryStore } from './vocabulary-entry-store';
+
+const ownerId = 'owner';
 
 const courseId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const unitId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
@@ -38,9 +41,10 @@ const runStoreTest = <A, E>(
 
 const seedCourse = Effect.gen(function* () {
   const sql = yield* Database;
+  yield* seedOwner(ownerId);
   yield* sql`
-    insert into courses (id, name, target_language)
-    values (${courseId}, 'French', 'fr')
+    insert into courses (owner_id, id, name, target_language)
+    values (${ownerId}, ${courseId}, 'French', 'fr')
   `;
   yield* sql`
     insert into books (id, course_id, name, position)
@@ -172,12 +176,17 @@ describe('VocabularyEntryStore PostgreSQL places', () => {
         const sql = yield* Database;
         const store = yield* VocabularyEntryStore;
         yield* sql`
-          insert into courses (id, name, target_language)
-          values (${missingUnitId}, 'Spanish', 'es')
+          insert into courses (owner_id, id, name, target_language)
+          values (${ownerId}, ${missingUnitId}, 'Spanish', 'es')
         `;
         const foreignUnit = yield* sql<{ readonly id: string }>`
-          insert into units (course_id, name, position)
-          values (${missingUnitId}, 'Unidad 1', 0)
+          with book as (
+            insert into books (course_id, name, position)
+            values (${missingUnitId}, 'Encuentros', 0)
+            returning id, course_id
+          )
+          insert into units (course_id, book_id, name, position)
+          select course_id, id, 'Unidad 1', 0 from book
           returning id
         `;
         const result = yield* store.create({

@@ -15,8 +15,6 @@ type Admin = postgres.Sql;
 const templateHashLength = 16;
 const insufficientPrivilegeCode = '42501';
 
-// The owner's zone that test databases are migrated in and test schedules
-// start their days in.
 export const testTimeZone = 'Europe/Berlin';
 
 const databaseUrl = (rootUrl: string, name: string) => {
@@ -41,9 +39,8 @@ const withAdmin = <A, E>(
     (admin) => Effect.promise(() => admin.end()),
   );
 
-// The migration files and the code-owned repairs in migrate.ts decide what a
-// migrated database contains, so both name its template. Changing either
-// builds a new template instead of cloning a stale one.
+// The migrations name the template, so changing one builds a new template
+// instead of cloning a stale one.
 const migratedTemplateName = Effect.runSync(
   Effect.cached(
     Effect.gen(function* () {
@@ -52,14 +49,10 @@ const migratedTemplateName = Effect.runSync(
         catch: (cause) =>
           new Error('Could not read the Wordhold migrations.', { cause }),
       });
-      const repairs = yield* attempt('Could not read migrate.ts.', () =>
-        globalThis.Bun.file(new URL('../migrate.ts', import.meta.url)).text(),
-      );
       const hasher = new globalThis.Bun.CryptoHasher('sha256');
       for (const migration of migrations) {
         hasher.update(`${migration.folderMillis}:${migration.hash}\n`);
       }
-      hasher.update(repairs);
       const hash = hasher.digest('hex').slice(0, templateHashLength);
       return `wordhold_test_template_${hash}`;
     }),
@@ -87,10 +80,7 @@ const buildTemplate = (admin: Admin, rootUrl: string, template: string) => {
       'Could not create the migrated test template.',
       () => admin`create database ${admin(building)}`,
     );
-    yield* migrateDatabase({
-      url: databaseUrl(rootUrl, building),
-      timeZone: testTimeZone,
-    }).pipe(
+    yield* migrateDatabase(databaseUrl(rootUrl, building)).pipe(
       Effect.mapError(
         (cause) => new Error('Could not migrate the test template.', { cause }),
       ),

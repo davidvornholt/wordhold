@@ -18,8 +18,12 @@ it('gives each test its own database with every migration applied', async () => 
             const sql = postgres(database.url, { max: 1 });
             try {
               await sql`
-                insert into courses (name, target_language)
-                values (${courseName}, 'en')
+                insert into "user" (id, name, email)
+                values ('owner', 'Owner', 'owner@example.com')
+              `;
+              await sql`
+                insert into courses (owner_id, name, target_language)
+                values ('owner', ${courseName}, 'en')
               `;
               const migrations = await sql<Array<{ readonly count: number }>>`
                 select count(*)::int as count from drizzle.__drizzle_migrations

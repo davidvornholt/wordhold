@@ -32,7 +32,6 @@ export const unitRepositoryLive = (sql: Database) => ({
         units.book_id as "bookId",
         units.name,
         units.position,
-        units.is_holding as "isHolding",
         count(entries.id)::integer as "entryCount"
       from units
       join books on books.id = units.book_id
