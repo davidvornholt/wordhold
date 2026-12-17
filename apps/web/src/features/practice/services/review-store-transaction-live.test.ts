@@ -108,8 +108,6 @@ const judgeAlternatives = (sql: Database) =>
   `;
 
 describe('PracticeReviewStore PostgreSQL transaction', () => {
-  // The review keeps the time the schedule was computed for, not the
-  // transaction time, so repair can replay its fractional intervals exactly.
   it('returns the revision written by PostgreSQL and logs the scheduled time', async () => {
     await runReviewTest(
       Effect.gen(function* () {

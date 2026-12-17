@@ -8,8 +8,7 @@ const uuidArray = (ids: ReadonlyArray<string>) => `{${ids.join(',')}}`;
 // soon as its word has been learned or skipped in a translation direction,
 // stamped with when the word was first met. While it has not been answered,
 // it goes back with the word once no translation direction is introduced any
-// more. The database migration applies the same rule to every card. Runs
-// inside the caller's transaction.
+// more. Runs inside the caller's transaction.
 export const syncRelationIntroduction = (
   sql: Database,
   entryIds: ReadonlyArray<string>,
