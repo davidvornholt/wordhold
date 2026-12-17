@@ -118,7 +118,7 @@ const leaveWhileTheSentenceIsPrepared = async (
   );
   await page.getByRole('link', { name: unitName }).click();
   await expect(
-    page.getByRole('heading', { level: 1, name: unitName }),
+    page.getByRole('heading', { exact: true, level: 1, name: unitName }),
   ).toBeVisible();
   await example.release();
   await prepared;
