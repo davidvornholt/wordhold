@@ -25,10 +25,7 @@ export const entries = pgTable(
     courseId: uuid('course_id')
       .notNull()
       .references(() => courses.id, { onDelete: 'cascade' }),
-    // Every word belongs to a book. Nullable only while deployed databases
-    // file their existing words into their unit's book; see the entries
-    // rollout in the package README.
-    bookId: uuid('book_id'),
+    bookId: uuid('book_id').notNull(),
     // A unit is optional: a novel's words live directly in the book. A book
     // or unit outlives the photo it was captured from, so deleting a page
     // only clears provenance. Deleting a book or unit that still holds

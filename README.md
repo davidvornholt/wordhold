@@ -13,7 +13,7 @@ just dev
 
 `just dev` generates the environment, starts PostgreSQL, applies migrations, and starts the app at `http://localhost:3000`. Keep port 3000 free for the configured GitHub OAuth callback. Configuration lives in `config/dev.yaml`, encrypted values in `secrets/dev.yaml`, and machine overrides in ignored `config/dev.local.yaml`; secret shapes are in `secrets/dev.example.yaml`.
 
-Run `bun run check:fix` for the full gate. See [database operations](packages/db/README.md) for backfills required when upgrading old databases and [provider operations](apps/web/README.md) for credential rotation and verification. Run `provider:verify` in `apps/web` before deploying a changed judge or sentence provider.
+Run `bun run check:fix` for the full gate. See [provider operations](apps/web/README.md) for credential rotation and verification. Run `provider:verify` in `apps/web` before deploying a changed judge or sentence provider.
 
 CI doesn't build the flake's `wordhold-cli` package, so after changing `bun.lock` or the Bun version, run `nix build .#wordhold-cli` and update `outputHash` in `nix/package.nix` to the hash the failing build prints.
 

@@ -35,7 +35,6 @@ export type Unit = {
   readonly bookId: string;
   readonly name: string;
   readonly position: number;
-  readonly isHolding: boolean;
   readonly entryCount: number;
 };
 

@@ -32,8 +32,7 @@ export const exams = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
-    // Tests created without one (before this column, or by a page loaded
-    // before the deploy) have none, and any number of rows may.
+    // Tests created through the API have none, and any number of rows may.
     submissionId: uuid('submission_id'),
   },
   (table) => [

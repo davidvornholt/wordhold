@@ -6,9 +6,12 @@ import {
 } from '@wordhold/db/testing/postgres-test-database';
 import { Effect, Layer } from 'effect';
 import { sessionSectionSize } from '../../../shared/session/section-policy';
+import { seedOwner } from '../../../shared/testing/owner-fixture';
 import { writeRelatedWords } from '../../../shared/vocabulary/related-words-store';
 import { LearningService } from './learning-service';
 import { LearningStore } from './learning-store';
+
+const ownerId = 'owner';
 
 const courseA = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const courseB = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
@@ -24,11 +27,12 @@ const largeBatchCount = sessionSectionSize + remainingBatchCount;
 
 const seed = Effect.gen(function* () {
   const sql = yield* Database;
+  yield* seedOwner(ownerId);
   yield* sql`
-    insert into courses (id, name, target_language, directions)
+    insert into courses (owner_id, id, name, target_language, directions)
     values
-      (${courseA}, 'French', 'fr', '{to_target}'),
-      (${courseB}, 'English', 'en', '{to_target,to_native}')
+      (${ownerId}, ${courseA}, 'French', 'fr', '{to_target}'),
+      (${ownerId}, ${courseB}, 'English', 'en', '{to_target,to_native}')
   `;
   yield* sql`
     insert into books (id, course_id, name, position)

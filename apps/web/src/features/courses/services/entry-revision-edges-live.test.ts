@@ -5,8 +5,11 @@ import {
   withMigratedTestDatabase,
 } from '@wordhold/db/testing/postgres-test-database';
 import { Effect, Layer } from 'effect';
+import { seedOwner } from '../../../shared/testing/owner-fixture';
 import { TermEntryStore } from './term-entry-store';
 import { VocabularyEntryStore } from './vocabulary-entry-store';
+
+const ownerId = 'owner';
 
 const run = <A, E>(
   effect: Effect.Effect<A, E, Database | TermEntryStore | VocabularyEntryStore>,
@@ -27,9 +30,10 @@ const insertCourse = (kind: 'language' | 'terms') =>
     const sql = yield* Database;
     const courseId = crypto.randomUUID();
     const bookId = crypto.randomUUID();
+    yield* seedOwner(ownerId);
     yield* sql`
-      insert into courses (id, name, kind, target_language, native_language, directions)
-      values (${courseId}, 'Synthetic course', ${kind}, 'de', 'de', '{to_native}')
+      insert into courses (owner_id, id, name, kind, target_language, native_language, directions)
+      values (${ownerId}, ${courseId}, 'Synthetic course', ${kind}, 'de', 'de', '{to_native}')
     `;
     yield* sql`
       insert into books (id, course_id, name, position)

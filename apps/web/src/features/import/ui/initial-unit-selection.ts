@@ -84,10 +84,9 @@ export const initialUnitSelection = (
   extractedUnitName: string | undefined,
   bookName: string,
 ): UnitSelectionData => {
-  const realUnits = units.filter((unit) => !unit.isHolding);
   const unitName = headingWithoutBookTitle(extractedUnitName ?? '', bookName);
   if (unitName !== '') {
-    const existingUnit = matchingUnit(realUnits, unitName);
+    const existingUnit = matchingUnit(units, unitName);
     return existingUnit === undefined
       ? { kind: 'new', name: unitName }
       : { kind: 'existing', unitId: existingUnit.id };
@@ -95,8 +94,8 @@ export const initialUnitSelection = (
 
   // Without a heading on the page, words go where the last page went: the
   // latest unit, or directly into a book that has no units, like a novel.
-  const latestRealUnit = realUnits.at(-1);
-  return latestRealUnit === undefined
+  const latestUnit = units.at(-1);
+  return latestUnit === undefined
     ? { kind: 'none' }
-    : { kind: 'existing', unitId: latestRealUnit.id };
+    : { kind: 'existing', unitId: latestUnit.id };
 };

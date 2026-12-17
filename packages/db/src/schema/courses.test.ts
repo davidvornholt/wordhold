@@ -7,6 +7,15 @@ import {
 } from '../testing/postgres-test-database';
 
 const courseId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const ownerId = 'owner';
+
+const seedOwner = Effect.gen(function* () {
+  const sql = yield* Database;
+  yield* sql`
+    insert into "user" (id, name, email)
+    values (${ownerId}, 'Owner', 'owner@example.com')
+  `;
+});
 
 describe('course direction constraint', () => {
   it('keeps at least one direction in PostgreSQL', async () => {
@@ -14,9 +23,10 @@ describe('course direction constraint', () => {
       withMigratedTestDatabase((database) =>
         Effect.gen(function* () {
           const sql = yield* Database;
+          yield* seedOwner;
           yield* sql`
-            insert into courses (id, name, target_language)
-            values (${courseId}, 'French', 'fr')
+            insert into courses (id, owner_id, name, target_language)
+            values (${courseId}, ${ownerId}, 'French', 'fr')
           `;
 
           const update = yield* Effect.result(sql`
@@ -40,9 +50,10 @@ describe('course direction constraint', () => {
       withMigratedTestDatabase((database) =>
         Effect.gen(function* () {
           const sql = yield* Database;
+          yield* seedOwner;
           yield* sql`
-            insert into courses (id, name, target_language)
-            values (${courseId}, 'English', 'en')
+            insert into courses (id, owner_id, name, target_language)
+            values (${courseId}, ${ownerId}, 'English', 'en')
           `;
 
           const update = yield* Effect.result(sql`
@@ -77,20 +88,21 @@ describe('list course constraint', () => {
       withMigratedTestDatabase((database) =>
         Effect.gen(function* () {
           const sql = yield* Database;
+          yield* seedOwner;
           const bilingual = yield* Effect.result(sql`
-            insert into courses (id, name, kind, target_language, directions)
-            values (${courseId}, 'Chemie', 'terms', 'fr', '{to_native}')
+            insert into courses (id, owner_id, name, kind, target_language, directions)
+            values (${courseId}, ${ownerId}, 'Chemie', 'terms', 'fr', '{to_native}')
           `);
           expect(bilingual._tag).toBe('Failure');
           const bothDirections = yield* Effect.result(sql`
-            insert into courses (id, name, kind, target_language)
-            values (${courseId}, 'Chemie', 'terms', 'de')
+            insert into courses (id, owner_id, name, kind, target_language)
+            values (${courseId}, ${ownerId}, 'Chemie', 'terms', 'de')
           `);
           expect(bothDirections._tag).toBe('Failure');
 
           yield* sql`
-            insert into courses (id, name, kind, target_language, directions)
-            values (${courseId}, 'Chemie', 'terms', 'de', '{to_native}')
+            insert into courses (id, owner_id, name, kind, target_language, directions)
+            values (${courseId}, ${ownerId}, 'Chemie', 'terms', 'de', '{to_native}')
           `;
           const widen = yield* Effect.result(sql`
             update courses
@@ -112,15 +124,16 @@ describe('list course constraint', () => {
       withMigratedTestDatabase((database) =>
         Effect.gen(function* () {
           const sql = yield* Database;
+          yield* seedOwner;
           const bothDirections = yield* Effect.result(sql`
-            insert into courses (id, name, kind, target_language)
-            values (${courseId}, 'Bibelverse', 'texts', 'de')
+            insert into courses (id, owner_id, name, kind, target_language)
+            values (${courseId}, ${ownerId}, 'Bibelverse', 'texts', 'de')
           `);
           expect(bothDirections._tag).toBe('Failure');
 
           yield* sql`
-            insert into courses (id, name, kind, target_language, directions)
-            values (${courseId}, 'Bibelverse', 'texts', 'de', '{to_native}')
+            insert into courses (id, owner_id, name, kind, target_language, directions)
+            values (${courseId}, ${ownerId}, 'Bibelverse', 'texts', 'de', '{to_native}')
           `;
           const rows = yield* sql<{ readonly kind: string }>`
             select kind from courses where id = ${courseId}

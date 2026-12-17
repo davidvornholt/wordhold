@@ -5,10 +5,13 @@ import {
   withMigratedTestDatabase,
 } from '@wordhold/db/testing/postgres-test-database';
 import { Effect } from 'effect';
+import { seedOwner } from '../../../shared/testing/owner-fixture';
 import { BookNotFoundError } from '../errors/book-not-found-error';
 import { UnitNotFoundError } from '../errors/unit-not-found-error';
 import { decodeImportPayload } from '../schemas/import-payload';
 import { verifyPageLive } from './verify-page-live';
+
+const ownerId = 'owner';
 
 const courseId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const otherCourseId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
@@ -23,19 +26,25 @@ const selectedEntry = (unitId: string) => ({
 
 const seed = Effect.gen(function* () {
   const sql = yield* Database;
+  yield* seedOwner(ownerId);
   yield* sql`
-    insert into courses (id, name, target_language)
+    insert into courses (owner_id, id, name, target_language)
     values
-      (${courseId}, 'French', 'fr'),
-      (${otherCourseId}, 'English', 'en')
+      (${ownerId}, ${courseId}, 'French', 'fr'),
+      (${ownerId}, ${otherCourseId}, 'English', 'en')
   `;
   yield* sql`
     insert into pages (id, course_id, image_path)
     values (${pageId}, ${courseId}, 'page.png')
   `;
   return yield* sql<{ readonly id: string }>`
-    insert into units (course_id, name, position)
-    values (${otherCourseId}, 'Unit 1', 0)
+    with book as (
+      insert into books (course_id, name, position)
+      values (${otherCourseId}, 'Green Line 3', 0)
+      returning id, course_id
+    )
+    insert into units (course_id, book_id, name, position)
+    select course_id, id, 'Unit 1', 0 from book
     returning id
   `;
 });
@@ -152,7 +161,7 @@ describe('verifyPageLive book integrity', () => {
           const sql = yield* Database;
           const [otherBook] = yield* sql<{ readonly id: string }>`
             insert into books (course_id, name, position)
-            values (${otherCourseId}, 'Green Line 2', 0)
+            values (${otherCourseId}, 'Green Line 2', 1)
             returning id
           `;
           const books = yield* sql<{ readonly id: string }>`

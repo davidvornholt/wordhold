@@ -53,23 +53,19 @@ export const writeReadPage = (input: {
     return pageId;
   });
 
-// A unit no sample course holds: an empty one, or the holding unit for
-// unsorted words that older databases still have, placed after the book's
-// other units.
+// An empty unit no sample course holds, placed after the book's other units.
 export const addUnit = (input: {
   readonly ownerId: string;
   readonly bookName: string;
   readonly unitName: string;
-  readonly holding?: boolean;
 }) =>
   Effect.gen(function* () {
     const sql = yield* Database;
     const rows = yield* sql<{ readonly id: string }>`
-      insert into units (course_id, book_id, name, position, is_holding)
+      insert into units (course_id, book_id, name, position)
       select books.course_id, books.id, ${input.unitName},
         (select coalesce(max(position) + 1, 0) from units
-          where book_id = books.id),
-        ${input.holding ?? false}
+          where book_id = books.id)
       from books
       join courses on courses.id = books.course_id
       where courses.owner_id = ${input.ownerId}

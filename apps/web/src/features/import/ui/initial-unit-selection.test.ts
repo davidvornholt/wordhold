@@ -10,7 +10,6 @@ const units: ReadonlyArray<Unit> = [
     bookId,
     name: 'Unité 2',
     position: 0,
-    isHolding: false,
     entryCount: 18,
   },
   {
@@ -18,16 +17,7 @@ const units: ReadonlyArray<Unit> = [
     bookId,
     name: 'Unité 3',
     position: 1,
-    isHolding: false,
     entryCount: 12,
-  },
-  {
-    id: '33333333-3333-4333-8333-333333333333',
-    bookId,
-    name: 'Ohne Einheit',
-    position: 2,
-    isHolding: true,
-    entryCount: 2,
   },
 ];
 
@@ -37,7 +27,6 @@ const chapterUnits: ReadonlyArray<Unit> = [
     bookId,
     name: 'Chapter 1: The time of your life',
     position: 0,
-    isHolding: false,
     entryCount: 14,
   },
   {
@@ -45,7 +34,6 @@ const chapterUnits: ReadonlyArray<Unit> = [
     bookId,
     name: 'Chapter 10: Global issues',
     position: 1,
-    isHolding: false,
     entryCount: 9,
   },
 ];
@@ -121,15 +109,15 @@ describe('initialUnitSelection', () => {
     ).toEqual({ kind: 'existing', unitId: chapterUnits[1]?.id });
   });
 
-  it('falls back to the latest real unit without an extracted name', () => {
+  it('falls back to the latest unit without an extracted name', () => {
     expect(initialUnitSelection(units, undefined, 'Découvertes')).toEqual({
       kind: 'existing',
       unitId: units[1]?.id,
     });
   });
 
-  it('files words directly into the book when no real unit or extraction exists', () => {
-    expect(initialUnitSelection(units.slice(2), undefined, '')).toEqual({
+  it('files words directly into the book when no unit or extraction exists', () => {
+    expect(initialUnitSelection([], undefined, '')).toEqual({
       kind: 'none',
     });
   });

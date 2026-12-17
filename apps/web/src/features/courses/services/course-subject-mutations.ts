@@ -37,7 +37,7 @@ export const makeCourseSubjectMutations = (sql: Database) => {
     sql<{ readonly id: string }>`
       select other.id from courses other
       join courses course on course.id = ${courseId}
-      where other.owner_id is not distinct from course.owner_id
+      where other.owner_id = course.owner_id
         and other.id <> course.id
         and lower(other.name) = lower(${name})
       limit 1

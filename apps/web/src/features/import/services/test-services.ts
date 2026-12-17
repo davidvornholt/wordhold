@@ -42,7 +42,6 @@ const unit = {
   bookId: book.id,
   name: 'Unité 3',
   position: 0,
-  isHolding: false,
   entryCount: 12,
 };
 

@@ -1,15 +1,8 @@
 // biome-ignore-all lint/suspicious/noMisplacedAssertion: This standalone integration executable uses assertions without a test runner.
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { makeDrizzle } from '@wordhold/db/drizzle';
-import {
-  migrateDatabase,
-  migrationsFolder as migrationFolder,
-} from '@wordhold/db/migrate';
+import { migrateDatabase } from '@wordhold/db/migrate';
 import { stdout, write } from 'bun';
-import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import { Effect } from 'effect';
 import { serverEnv } from '../src/shared/env/server';
 
@@ -36,12 +29,9 @@ const pool = {
   }),
   end: () => database.$client.end(),
 };
-const previousMigrations = await mkdtemp(
-  join(tmpdir(), 'wordhold-oauth-migrations-'),
-);
 const originalFetch = globalThis.fetch;
-const legacyUser = crypto.randomUUID();
-const legacyEmail = `${legacyUser}@example.test`;
+const existingUser = crypto.randomUUID();
+const existingEmail = `${existingUser}@example.test`;
 const token = 'fixture-github-access-token';
 let profileId = allowedId;
 let providerRequests = 0;
@@ -57,100 +47,23 @@ try {
   ) {
     throw new Error('The isolated wordhold_test_* database must be empty.');
   }
-  // Upgrade the actual previous generated schema with a populated legacy account.
-  const journal = JSON.parse(
-    await readFile(join(migrationFolder, 'meta/_journal.json'), 'utf8'),
-  ) as { entries: Array<{ tag: string }> };
-  // Later migrations belong to the upgraded schema: drizzle skips any
-  // migration older than the newest one already applied.
-  journal.entries = journal.entries.slice(
-    0,
-    journal.entries.findIndex(({ tag }) => tag === '0020_lush_photon'),
-  );
-  await mkdir(join(previousMigrations, 'meta'));
-  await writeFile(
-    join(previousMigrations, 'meta/_journal.json'),
-    JSON.stringify(journal),
-  );
-  await Promise.all(
-    journal.entries.map(async ({ tag }) => {
-      await writeFile(
-        join(previousMigrations, `${tag}.sql`),
-        await readFile(join(migrationFolder, `${tag}.sql`)),
-      );
-    }),
-  );
-  await migrate(database, { migrationsFolder: previousMigrations });
+  await Effect.runPromise(migrateDatabase(databaseUrl.toString()));
   await pool.query('insert into "user" (id,name,email) values ($1,$2,$3)', [
-    legacyUser,
+    existingUser,
     'Owner fixture',
-    legacyEmail,
+    existingEmail,
   ]);
   await pool.query(
-    'insert into account (id,issuer,account_id,provider_id,user_id,access_token,updated_at) values ($1,$2,$3,$4,$5,$6,now())',
-    [
-      legacyUser,
-      'https://github.com',
-      allowedId,
-      'github',
-      legacyUser,
-      'legacy-token',
-    ],
-  );
-  // Duplicate provider identities must abort the whole generated migration,
-  // preserving the previous required column, index and all account rows.
-  const duplicateAccount = crypto.randomUUID();
-  await pool.query(
-    'insert into account (id,issuer,account_id,provider_id,user_id,updated_at) values ($1,$2,$3,$4,$5,now())',
-    [duplicateAccount, 'legacy:other-issuer', allowedId, 'github', legacyUser],
-  );
-  await assert.rejects(() =>
-    Effect.runPromise(
-      migrateDatabase({
-        url: databaseUrl.toString(),
-        timeZone: serverEnv.ownerTimeZone(),
-      }),
-    ),
-  );
-  assert.equal(
-    (
-      await pool.query(
-        "select is_nullable from information_schema.columns where table_name='account' and column_name='issuer'",
-      )
-    ).rows[0].is_nullable,
-    'NO',
-  );
-  assert.equal(
-    (
-      await pool.query(
-        "select count(*)::int as count from pg_indexes where indexname='account_issuer_accountId_idx'",
-      )
-    ).rows[0].count,
-    1,
-  );
-  assert.equal(
-    (await pool.query('select count(*)::int as count from account')).rows[0]
-      .count,
-    2,
-  );
-  await pool.query('delete from account where id=$1', [duplicateAccount]);
-  await Effect.runPromise(
-    migrateDatabase({
-      url: databaseUrl.toString(),
-      timeZone: serverEnv.ownerTimeZone(),
-    }),
-  );
-  assert.equal(
-    (await pool.query('select issuer from account where id=$1', [legacyUser]))
-      .rows[0].issuer,
-    'https://github.com',
+    'insert into account (id,account_id,provider_id,user_id,access_token,updated_at) values ($1,$2,$3,$4,$5,now())',
+    [existingUser, allowedId, 'github', existingUser, 'earlier-token'],
   );
 
   // Only transport is mocked: Better Auth handles state, callbacks, the allowlist,
   // database writes and sessions using the production configuration.
   const providerResponse = (input: Parameters<typeof fetch>[0]): Response => {
     const url = String(input instanceof Request ? input.url : input);
-    const email = profileId === allowedId ? legacyEmail : 'denied@example.test';
+    const email =
+      profileId === allowedId ? existingEmail : 'denied@example.test';
     providerRequests += 1;
     if (url === 'https://github.com/login/oauth/access_token') {
       return Response.json({
@@ -238,11 +151,11 @@ try {
     assert.equal(session.status, ok);
     return (await session.json()).user.id as string;
   };
-  assert.equal(await login(), legacyUser);
+  assert.equal(await login(), existingUser);
   assert.equal(
     (
       await pool.query('select access_token from account where id=$1', [
-        legacyUser,
+        existingUser,
       ])
     ).rows[0].access_token,
     token,
@@ -274,17 +187,14 @@ try {
       .count,
     1,
   );
-  // New allowed accounts insert without issuer; returning accounts retain it.
-  await pool.query('delete from "user" where id=$1', [legacyUser]);
+  await pool.query('delete from "user" where id=$1', [existingUser]);
   profileId = allowedId;
   const newUser = await login();
   const [inserted] = (
-    await pool.query(
-      'select issuer,access_token from account where user_id=$1',
-      [newUser],
-    )
+    await pool.query('select access_token from account where user_id=$1', [
+      newUser,
+    ])
   ).rows;
-  assert.equal(inserted.issuer, null);
   assert.equal(inserted.access_token, token);
   const requestsBeforeInvalidState = providerRequests;
   const invalid = await callback({ state: 'invalid-state', cookie: '' });
@@ -298,12 +208,11 @@ try {
   await pool.query('delete from "user" where id=$1', [newUser]);
   await write(
     stdout,
-    'PASS: generated migration preserves legacy identity; real OAuth callbacks reuse/create accounts, persist tokens, enforce allowlist/state, and create usable sessions.\n',
+    'PASS: real OAuth callbacks reuse/create accounts, persist tokens, enforce allowlist/state, and create usable sessions.\n',
   );
 } finally {
   globalThis.fetch = originalFetch;
   await appDatabase?.$client.end();
   await disposeAuth?.();
   await pool.end();
-  await rm(previousMigrations, { recursive: true, force: true });
 }

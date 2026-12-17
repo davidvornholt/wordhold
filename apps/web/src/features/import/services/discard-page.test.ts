@@ -7,11 +7,14 @@ import {
 import { Effect } from 'effect';
 import { Storage } from '../../../shared/storage/server';
 import { StorageError } from '../../../shared/storage/storage-error';
+import { seedOwner } from '../../../shared/testing/owner-fixture';
 import { PageNotPendingError } from '../errors/page-not-pending-error';
 import { discardPendingImportSession } from './discard-page';
 import { ImportRepository } from './repository';
 import { ImportRepositoryLive } from './repository-live';
 import { makeStorage } from './test-services';
+
+const ownerId = 'owner';
 
 const courseId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const pendingPageId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
@@ -24,9 +27,10 @@ it('deletes the open pages in one import session and keeps verified pages', asyn
       Effect.gen(function* () {
         const sql = yield* Database;
         const repository = yield* ImportRepository;
+        yield* seedOwner(ownerId);
         yield* sql`
-          insert into courses (id, name, target_language)
-          values (${courseId}, 'English', 'en')
+          insert into courses (owner_id, id, name, target_language)
+          values (${ownerId}, ${courseId}, 'English', 'en')
         `;
         yield* sql`
           insert into pages (id, course_id, import_session_id, import_position, import_expected_count, image_path, status, verified_at)

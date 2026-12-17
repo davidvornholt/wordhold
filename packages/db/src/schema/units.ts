@@ -1,5 +1,4 @@
 import {
-  boolean,
   foreignKey,
   integer,
   pgTable,
@@ -22,13 +21,11 @@ export const units = pgTable(
     courseId: uuid('course_id')
       .notNull()
       .references(() => courses.id, { onDelete: 'cascade' }),
-    // Nullable only while deployed databases file their existing units into a
-    // book; see the books rollout in the package README. A book that still
-    // holds units cannot be deleted, while deleting the course removes both.
-    bookId: uuid('book_id'),
+    // A book that still holds units cannot be deleted, while deleting the
+    // course removes both.
+    bookId: uuid('book_id').notNull(),
     name: text('name').notNull(),
     position: integer('position').notNull().default(0),
-    isHolding: boolean('is_holding').notNull().default(false),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),

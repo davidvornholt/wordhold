@@ -140,9 +140,9 @@ describe('replayReviews', () => {
     expect(replayed.dueAt).toEqual(new Date('2026-11-14T23:00:00Z'));
   });
 
-  // The migration moved the first answer's due time to the start of its day,
-  // so live practice counted the second answer.
-  it('counts a later answer against the due day the migration set', () => {
+  // The first answer's due time moved to the start of its day when due days
+  // began at midnight, so live practice counted the second answer.
+  it('counts a later answer against the due day it moved to', () => {
     const first = {
       reviewedAt: new Date('2026-11-18T13:05:00Z'),
       rating: ratings.good,

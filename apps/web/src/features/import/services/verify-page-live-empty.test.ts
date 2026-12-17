@@ -5,9 +5,12 @@ import {
   withMigratedTestDatabase,
 } from '@wordhold/db/testing/postgres-test-database';
 import { Effect } from 'effect';
+import { seedOwner } from '../../../shared/testing/owner-fixture';
 import { DuplicateEntryError } from '../errors/duplicate-entry-error';
 import { decodeImportPayload } from '../schemas/import-payload';
 import { verifyPageLive } from './verify-page-live';
+
+const ownerId = 'owner';
 
 const courseId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const pageIds = [
@@ -25,9 +28,10 @@ const entry = (targetText: string, extras: Record<string, unknown> = {}) => ({
 
 const seedCourse = Effect.gen(function* () {
   const sql = yield* Database;
+  yield* seedOwner(ownerId);
   yield* sql`
-    insert into courses (id, name, target_language)
-    values (${courseId}, 'French', 'fr')
+    insert into courses (owner_id, id, name, target_language)
+    values (${ownerId}, ${courseId}, 'French', 'fr')
   `;
   yield* sql`
     insert into pages (id, course_id, image_path)

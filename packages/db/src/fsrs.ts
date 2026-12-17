@@ -1,5 +1,5 @@
-// Boundary to the ts-fsrs scheduler. It lives next to the cards schema because
-// both the app and the migration runner derive card schedules from it.
+// Boundary to the ts-fsrs scheduler, next to the cards schema whose scheduling
+// columns it reads and writes.
 import { DateTime } from 'effect';
 import { DefaultScheduler, type Grade, State } from 'ts-fsrs';
 import type { CardState, cards } from './schema/practice';
@@ -64,8 +64,8 @@ const toSchedulerCard = (row: CardSchedule, now: Date) => {
     return scheduler.newCard({ now, cardId });
   }
   if (row.stabilityFast === null || row.difficulty === null) {
-    // The migration runner rebuilds every reviewed card's FSRS-7 memory, so a
-    // half-filled memory is a defect, never a card to start over.
+    // Every reviewed card has its FSRS-7 memory, so a half-filled memory is a
+    // defect, never a card to start over.
     throw new Error('A reviewed card is missing its FSRS-7 memory state.');
   }
   return {
@@ -167,7 +167,7 @@ export type ReplayedReview = {
 // against the due time they had then.
 const dueDaysSince = new Date('2026-11-20T16:00:00Z');
 
-// The due time a card has once the migration has moved it to its day.
+// The due time a card has once it is moved to the start of its day.
 const settled = (card: CardSchedule, timeZone: string): CardSchedule =>
   card.dueAt === null || card.lastReviewedAt === null
     ? card

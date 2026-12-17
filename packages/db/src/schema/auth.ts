@@ -47,9 +47,6 @@ export const account = pgTable(
     id: text('id').primaryKey(),
     accountId: text('account_id').notNull(),
     providerId: text('provider_id').notNull(),
-    // Preserve values written by Better Auth 1.7.0–1.7.2. Later versions
-    // identify accounts by provider/account ID and no longer write issuer.
-    issuer: text('issuer'),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),

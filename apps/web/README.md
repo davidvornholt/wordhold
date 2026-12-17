@@ -2,7 +2,7 @@
 
 ## Production image
 
-The root `Dockerfile` builds the app with TanStack Start's Nitro Bun preset and serves HTTP on `0.0.0.0:3000`. Run `bun run --cwd packages/db db:migrate:production` from the same image before starting a new digest. The command applies the committed Drizzle migrations from `packages/db/drizzle` and exits non-zero when PostgreSQL is unavailable or a migration fails.
+The root `Dockerfile` builds the app with TanStack Start's Nitro Bun preset and serves HTTP on `0.0.0.0:3000`. Run `bun run --cwd packages/db db:migrate:production` from the same image before starting a new digest.
 
 `GET /api/health` returns `200` only after a real PostgreSQL query succeeds. It returns `503` when the database is unavailable and always disables response caching. Runtime infrastructure should use this endpoint for readiness after migrations.
 
@@ -14,7 +14,7 @@ Passkeys are bound to the host name of `WORDHOLD_PUBLIC_URL`. Changing the domai
 
 ## AI costs
 
-Every Claude API, Polly, and Transcribe request is recorded in `ai_usage` against the person it was made for, with the tokens, characters, or audio seconds the provider reported. Estimates use the prices in `packages/ai/src/cost.ts`, and each request stores the price it was estimated with. Update those prices and their `checkedOn` date when Anthropic or AWS changes them or a production model changes. A request without a price or reported usage is counted with an unknown cost, not zero. The Claude Console and AWS bills are authoritative. Rows with the provider `bedrock` are requests from before the move to the Claude API.
+Every Claude API, Polly, and Transcribe request is recorded in `ai_usage` against the person it was made for, with the tokens, characters, or audio seconds the provider reported. Estimates use the prices in `packages/ai/src/cost.ts`, and each request stores the price it was estimated with. Update those prices and their `checkedOn` date when Anthropic or AWS changes them or a production model changes. A request without a price or reported usage is counted with an unknown cost, not zero. The Claude Console and AWS bills are authoritative.
 
 ## Provider credentials
 

@@ -39,11 +39,9 @@ export const courses = pgTable(
   'courses',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    // Nullable only until the administrator claims the courses created before
-    // accounts existed; see the package README for the second phase.
-    ownerId: text('owner_id').references(() => user.id, {
-      onDelete: 'cascade',
-    }),
+    ownerId: text('owner_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     kind: courseKindEnum('kind').notNull().default('language'),
     targetLanguage: languageEnum('target_language').notNull(),

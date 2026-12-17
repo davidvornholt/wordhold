@@ -36,9 +36,7 @@ await mkdir(browserDataDir);
 await serveOnFreshDatabase({
   databasePrefix: 'wordhold_browser',
   prepare: async (databaseUrl) => {
-    await Effect.runPromise(
-      migrateDatabase({ url: databaseUrl, timeZone: browserTimeZone }),
-    );
+    await Effect.runPromise(migrateDatabase(databaseUrl));
     await writeFile(browserDatabaseUrlFile, databaseUrl, { mode: 0o600 });
   },
   command: ['bun', '.output/server/index.mjs'],
