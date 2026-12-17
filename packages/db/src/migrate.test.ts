@@ -15,7 +15,7 @@ import {
 
 const migrationCount = readMigrationFiles({ migrationsFolder }).length;
 // This test runs the migrations itself, which takes several seconds on a
-// cold hosted runner. Every other test clones the migrated template.
+// cold hosted runner.
 const migrationTimeoutMs = 15_000;
 
 const getMigrationError = (url: string) =>
