@@ -7,12 +7,12 @@ import {
 import { Effect } from 'effect';
 import { Storage } from '../../../shared/storage/server';
 import { seedOwner } from '../../../shared/testing/owner-fixture';
+import { makeStorage } from '../../../shared/testing/storage';
 import { ImportDatabaseError } from '../errors/import-database-error';
 import { PageNotPendingError } from '../errors/page-not-pending-error';
 import { discardPendingImportPage } from './discard-page';
 import { ImportRepository } from './repository';
 import { ImportRepositoryLive } from './repository-live';
-import { makeStorage } from './test-services';
 
 const ownerId = 'owner';
 

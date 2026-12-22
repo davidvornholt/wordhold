@@ -6,12 +6,13 @@ import { untrackedAiUsage } from '@wordhold/ai/testing/usage';
 import { Effect } from 'effect';
 import { Storage } from '../../../shared/storage/server';
 import { StorageError } from '../../../shared/storage/storage-error';
+import { makeStorage } from '../../../shared/testing/storage';
 import { ExtractionFailedError } from '../errors/extraction-failed-error';
 import { ImportDatabaseError } from '../errors/import-database-error';
 import { PageNotPendingError } from '../errors/page-not-pending-error';
 import { retryPendingExtraction } from './extraction-retry';
 import { ImportRepository } from './repository';
-import { makeImportRepository, makeStorage } from './test-services';
+import { makeImportRepository } from './test-services';
 
 const extraction: ExtractionResult = {
   modelId: 'test-model',

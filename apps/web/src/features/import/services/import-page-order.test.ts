@@ -3,6 +3,7 @@ import { untrackedAiUsage } from '@wordhold/ai/testing/usage';
 import { Tts } from '@wordhold/ai/tts';
 import { Effect, Option, Result } from 'effect';
 import { Storage } from '../../../shared/storage/server';
+import { makeStorage } from '../../../shared/testing/storage';
 import { PageReviewOrderError } from '../errors/page-review-order-error';
 import { AudioGenerationStore } from './audio-generation-store';
 import { importVerifiedPage } from './import-page';
@@ -10,7 +11,6 @@ import { ImportRepository } from './repository';
 import {
   makeAudioGenerationStore,
   makeImportRepository,
-  makeStorage,
 } from './test-services';
 
 const earlierPageId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';

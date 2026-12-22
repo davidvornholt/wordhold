@@ -3,6 +3,7 @@ import { untrackedAiUsage } from '@wordhold/ai/testing/usage';
 import { Tts } from '@wordhold/ai/tts';
 import { Effect, Semaphore } from 'effect';
 import { Storage } from '../../../shared/storage/server';
+import { makeStorage } from '../../../shared/testing/storage';
 import { ImportDatabaseError } from '../errors/import-database-error';
 import {
   maximumAudioProviderCallsPerImport,
@@ -12,7 +13,7 @@ import {
   AudioGenerationStore,
   type AudioTarget,
 } from './audio-generation-store';
-import { makeAudioGenerationStore, makeStorage } from './test-services';
+import { makeAudioGenerationStore } from './test-services';
 
 const uuidSuffixWidth = 12;
 const targets = (count: number): ReadonlyArray<AudioTarget> =>

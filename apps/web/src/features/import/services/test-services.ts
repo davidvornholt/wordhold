@@ -1,5 +1,4 @@
 import { Effect } from 'effect';
-import { Storage, type StorageShape } from '../../../shared/storage/server';
 import {
   AudioGenerationStore,
   type AudioGenerationStoreShape,
@@ -93,16 +92,6 @@ export const makeImportRepository = (
     verifyPage: () => Effect.succeed([]),
     verifyTermPage: () => Effect.succeed([]),
     referencedPaths: Effect.succeed(new Set()),
-    ...overrides,
-  });
-
-export const makeStorage = (overrides: Partial<StorageShape> = {}) =>
-  Storage.of({
-    write: () => Effect.void,
-    writeIfAbsent: () => Effect.void,
-    read: () => Effect.succeed(new Uint8Array()),
-    remove: () => Effect.void,
-    reconcile: () => Effect.succeed([]),
     ...overrides,
   });
 
