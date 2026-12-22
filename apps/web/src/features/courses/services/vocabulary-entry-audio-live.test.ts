@@ -15,7 +15,7 @@ import {
   fixtureUnitId,
   seedIntroducedCardFixture,
 } from '../../../shared/testing/introduced-card-fixture';
-import { makeStorage } from '../../import/services/test-services';
+import { makeStorage } from '../../../shared/testing/storage';
 import { VocabularyEntryService } from './vocabulary-entry-service';
 import { VocabularyEntryStore } from './vocabulary-entry-store';
 

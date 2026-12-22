@@ -4,6 +4,7 @@ import { Tts } from '@wordhold/ai/tts';
 import { TtsError } from '@wordhold/ai/tts/error';
 import { Effect, Option, Result } from 'effect';
 import { Storage } from '../../../shared/storage/server';
+import { makeStorage } from '../../../shared/testing/storage';
 import { ImportDatabaseError } from '../errors/import-database-error';
 import { retryPageAudio } from './audio-generation';
 import { AudioGenerationStore } from './audio-generation-store';
@@ -13,7 +14,6 @@ import { ImportRepository } from './repository';
 import {
   makeAudioGenerationStore,
   makeImportRepository,
-  makeStorage,
 } from './test-services';
 
 const ownerId = 'owner';

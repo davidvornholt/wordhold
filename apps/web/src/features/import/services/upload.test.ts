@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { Effect } from 'effect';
 import { Storage } from '../../../shared/storage/server';
+import { makeStorage } from '../../../shared/testing/storage';
 import { ImportDatabaseError } from '../errors/import-database-error';
 import { UploadValidationError } from '../errors/upload-validation-error';
 import {
@@ -8,7 +9,7 @@ import {
   validateRequestContentLength,
 } from './multipart';
 import { ImportRepository } from './repository';
-import { makeImportRepository, makeStorage } from './test-services';
+import { makeImportRepository } from './test-services';
 import {
   maximumImageBytes,
   maximumImageWidth,

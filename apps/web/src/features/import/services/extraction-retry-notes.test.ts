@@ -6,10 +6,11 @@ import type { NotesPageData } from '@wordhold/ai/notes/schema';
 import { untrackedAiUsage } from '@wordhold/ai/testing/usage';
 import { Effect } from 'effect';
 import { Storage } from '../../../shared/storage/server';
+import { makeStorage } from '../../../shared/testing/storage';
 import { ImportInvariantError } from '../errors/import-invariant-error';
 import { retryPendingExtraction } from './extraction-retry';
 import { ImportRepository, type PageReading } from './repository';
-import { makeImportRepository, makeStorage } from './test-services';
+import { makeImportRepository } from './test-services';
 
 const onePixelPng = Uint8Array.fromBase64(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',

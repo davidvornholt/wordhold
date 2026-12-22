@@ -7,13 +7,14 @@ import { Effect } from 'effect';
 import { FileReferenceError } from '../../../shared/storage/file-reference-error';
 import { Storage } from '../../../shared/storage/server';
 import { StorageError } from '../../../shared/storage/storage-error';
+import { makeStorage } from '../../../shared/testing/storage';
 import { ImportDatabaseError } from '../errors/import-database-error';
 import {
   generateAudio,
   maximumAudioProviderCallsPerImport,
 } from './audio-generation';
 import { AudioGenerationStore } from './audio-generation-store';
-import { makeAudioGenerationStore, makeStorage } from './test-services';
+import { makeAudioGenerationStore } from './test-services';
 
 const uuidSuffixWidth = 12;
 const entries = (count: number) =>
