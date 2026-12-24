@@ -9,6 +9,7 @@ import type {
   CreateExamData,
   ExamDetail,
   ExamSummary,
+  StartExamRoundData,
   UpdateExamData,
 } from '../schemas/exam-models';
 import type {
@@ -49,6 +50,11 @@ const invalidDirections = new ExamInputError({
 const nothingLearned = new ExamStateError({
   message:
     'Du hast noch keine Karte dieses Tests kennengelernt. Lerne seine Einträge zuerst kennen.',
+});
+
+const roundOpen = new ExamStateError({
+  message:
+    'Zu diesem Test läuft schon eine Runde. Setze sie fort oder beginne neu.',
 });
 
 type ExamFailure = ExamDatabaseError | ExamNotFoundError;
@@ -101,6 +107,8 @@ const started = (
       return Effect.fail(examMissing);
     case 'nothing-learned':
       return Effect.fail(nothingLearned);
+    case 'round-open':
+      return Effect.fail(roundOpen);
     case 'started':
       return Effect.succeed({ roundId: result.roundId });
     default:
@@ -130,7 +138,7 @@ export class ExamService extends Context.Service<
     ) => Effect.Effect<void, ExamFailure | ExamInputError>;
     readonly remove: (examId: string) => Effect.Effect<void, ExamFailure>;
     readonly startRound: (
-      examId: string,
+      input: StartExamRoundData,
     ) => Effect.Effect<
       { readonly roundId: string },
       ExamFailure | ExamStateError
@@ -214,9 +222,9 @@ export class ExamService extends Context.Service<
       });
 
       const startRound = Effect.fn('ExamService.startRound')(function* (
-        examId: string,
+        input: StartExamRoundData,
       ) {
-        return yield* started(yield* store.startRound(examId));
+        return yield* started(yield* store.startRound(input));
       });
 
       return ExamService.of({

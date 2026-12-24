@@ -23,7 +23,11 @@ const roundOn = (examId: string, startedAt: string) =>
   Effect.gen(function* () {
     const sql = yield* Database;
     const service = yield* ExamService;
-    const { roundId } = yield* service.startRound(examId);
+    const { openRound } = yield* service.get(examId);
+    const { roundId } = yield* service.startRound({
+      examId,
+      replacing: openRound?.id ?? null,
+    });
     yield* sql`
       update exam_rounds set started_at = ${new Date(startedAt)}
       where id = ${roundId}
