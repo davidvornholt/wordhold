@@ -1,4 +1,8 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import {
+  createFileRoute,
+  useNavigate,
+  useRouter,
+} from '@tanstack/react-router';
 import { PencilIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { ExamDetail } from '../../../../../features/exams/schemas/exam-models';
@@ -27,9 +31,12 @@ const roundPage = (exam: ExamDetail, roundId: string) =>
   }) as const;
 
 // An open round is continued. Starting over gives it up, which the round
-// history then shows as given up.
+// history then shows as given up. A start the server refuses, such as from a
+// page loaded before a round began elsewhere, reloads the test so that the
+// open round shows.
 const RoundControls = ({ exam }: { readonly exam: ExamDetail }) => {
   const navigate = useNavigate();
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -37,14 +44,17 @@ const RoundControls = ({ exam }: { readonly exam: ExamDetail }) => {
     setBusy(true);
     setStatus(null);
     try {
-      const { roundId } = await startExamRound({ data: { examId: exam.id } });
+      const { roundId } = await startExamRound({
+        data: { examId: exam.id, replacing: exam.openRound?.id ?? null },
+      });
       await navigate(roundPage(exam, roundId));
     } catch (cause) {
+      setConfirming(false);
+      await router.invalidate();
       setStatus(
         failureText(cause, 'Die Testrunde konnte nicht gestartet werden.'),
       );
       setBusy(false);
-      setConfirming(false);
     }
   };
   const { openRound } = exam;

@@ -195,6 +195,20 @@ const aNewTestWaitsForItsFirstRound = async (page: Page) => {
   expect(await scanWcag22AaViolations(page)).toEqual([]);
 };
 
+// The page still offers to start a round after one began elsewhere. Starting
+// from it leaves that round open and shows it instead.
+const anOutdatedPageKeepsTheOpenRound = async (page: Page) => {
+  await page.getByRole('button', { name: 'Runde starten' }).click();
+  await expect(page.getByRole('alert')).toHaveText(
+    'Zu diesem Test läuft schon eine Runde. Setze sie fort oder beginne neu.',
+  );
+  await expect(
+    page.getByRole('link', { name: 'Runde fortsetzen' }),
+  ).toBeVisible();
+  await expect(page.getByText('läuft · 1 von 6 beantwortet')).toBeVisible();
+  expect(await scanWcag22AaViolations(page)).toEqual([]);
+};
+
 // The standing is numbers only: the last finished round and how its cards
 // went, the change, and each round's share right. The missed cards show
 // only what they ask, and a given-up round stays in the history.
@@ -281,6 +295,7 @@ test('a test is put together, shows its standing and folds away behind newer one
   await aNewTestWaitsForItsFirstRound(page);
   const ids = examPathPattern.exec(new URL(page.url()).pathname)?.groups;
   await database(writeRounds(ids?.exam ?? '', pastRounds));
+  await anOutdatedPageKeepsTheOpenRound(page);
   await theStandingShowsTheRounds(page);
   await database(
     addExams(ids?.course ?? '', [

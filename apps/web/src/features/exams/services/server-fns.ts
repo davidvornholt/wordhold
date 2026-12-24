@@ -5,6 +5,7 @@ import {
   decodeCourseExamsRequest,
   decodeCreateExam,
   decodeExamRequest,
+  decodeStartExamRound,
   decodeUpdateExam,
 } from '../schemas/exam-models';
 import { examRuntime } from './exam-runtime';
@@ -56,10 +57,10 @@ export const deleteExam = createServerFn({ method: 'POST' })
   });
 
 export const startExamRound = createServerFn({ method: 'POST' })
-  .validator(decodeExamRequest)
+  .validator(decodeStartExamRound)
   .handler(async ({ data }) => {
     await requestMember({ exams: [data.examId] });
     return examRuntime.runPromise(
-      Effect.flatMap(ExamService, (service) => service.startRound(data.examId)),
+      Effect.flatMap(ExamService, (service) => service.startRound(data)),
     );
   });

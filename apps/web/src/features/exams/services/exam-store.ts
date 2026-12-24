@@ -4,6 +4,7 @@ import type { ExamDatabaseError } from '../errors/exam-errors';
 import type {
   CreateExamData,
   ExamEntry,
+  StartExamRoundData,
   UpdateExamData,
 } from '../schemas/exam-models';
 import {
@@ -63,7 +64,7 @@ export class ExamStore extends Context.Service<
       examId: string,
     ) => Effect.Effect<boolean, ExamDatabaseError>;
     readonly startRound: (
-      examId: string,
+      input: StartExamRoundData,
     ) => Effect.Effect<StartRoundResult, ExamDatabaseError>;
   }
 >()('wordhold/ExamStore') {
@@ -76,7 +77,7 @@ export class ExamStore extends Context.Service<
         create: (input) => createExam(sql, input),
         update: (input) => updateExam(sql, input),
         remove: (examId) => deleteExam(sql, examId),
-        startRound: (examId) => startExamRound(sql, examId),
+        startRound: (input) => startExamRound(sql, input),
       });
     }),
   );

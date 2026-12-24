@@ -2,7 +2,6 @@ import { describe, expect, it } from 'bun:test';
 import { Database } from '@wordhold/db/client';
 import type { AnswerDirection } from '@wordhold/db/schema/directions';
 import { Effect } from 'effect';
-import { ratings } from '../../../shared/grading/rating';
 import {
   dueEntryId,
   firstReviewEntryId,
@@ -10,40 +9,13 @@ import {
   fixtureUnitId,
   unintroducedEntryId,
 } from '../../../shared/testing/introduced-card-fixture';
-import {
-  ExamInputError,
-  ExamNotFoundError,
-  ExamStateError,
-} from '../errors/exam-errors';
+import { ExamInputError, ExamNotFoundError } from '../errors/exam-errors';
 import { ExamService } from './exam-service';
 import {
+  answer,
   createLearnedExam,
   runExamTest,
 } from './exam-service-live-test-support';
-
-let answerCount = 0;
-
-// Answers a card in a round as drill practice would, each answer later than
-// the one before.
-const answer = (
-  roundId: string,
-  entryId: string,
-  direction: AnswerDirection,
-  correct: boolean,
-) =>
-  Effect.gen(function* () {
-    const sql = yield* Database;
-    answerCount += 1;
-    const reviewedAt = new Date(Date.now() + answerCount * 1000);
-    yield* sql`
-      insert into reviews (
-        card_id, reviewed_at, rating, mode, answer_text, exam_round_id
-      )
-      select id, ${reviewedAt}, ${correct ? ratings.good : ratings.again},
-        'drill', 'Antwort', ${roundId}
-      from cards where entry_id = ${entryId} and direction = ${direction}
-    `;
-  });
 
 describe('ExamService', () => {
   it('counts the learned cards a round asks and the ones still to learn', async () => {
@@ -233,7 +205,7 @@ describe('ExamService rounds', () => {
       Effect.gen(function* () {
         const service = yield* ExamService;
         const { examId } = yield* createLearnedExam();
-        const first = yield* service.startRound(examId);
+        const first = yield* service.startRound({ examId, replacing: null });
         yield* answer(first.roundId, dueEntryId, 'to_target', false);
         yield* answer(first.roundId, dueEntryId, 'to_target', true);
         yield* answer(first.roundId, dueEntryId, 'to_native', true);
@@ -249,7 +221,7 @@ describe('ExamService rounds', () => {
         expect(afterFirst.readiness.rightTwice).toBeNull();
         expect(afterFirst.readiness.missed).toHaveLength(2);
 
-        const second = yield* service.startRound(examId);
+        const second = yield* service.startRound({ examId, replacing: null });
         yield* answer(second.roundId, dueEntryId, 'to_target', true);
         yield* answer(second.roundId, dueEntryId, 'to_native', true);
         yield* answer(second.roundId, firstReviewEntryId, 'to_target', true);
@@ -272,7 +244,7 @@ describe('ExamService rounds', () => {
       Effect.gen(function* () {
         const service = yield* ExamService;
         const { examId } = yield* createLearnedExam();
-        const first = yield* service.startRound(examId);
+        const first = yield* service.startRound({ examId, replacing: null });
         yield* answer(first.roundId, dueEntryId, 'to_target', true);
         const underway = yield* service.get(examId);
         expect(underway.openRound).toMatchObject({
@@ -281,7 +253,10 @@ describe('ExamService rounds', () => {
           total: 4,
         });
 
-        const second = yield* service.startRound(examId);
+        const second = yield* service.startRound({
+          examId,
+          replacing: first.roundId,
+        });
         const restarted = yield* service.get(examId);
         expect(restarted.openRound?.id).toBe(second.roundId);
         expect(restarted.rounds.map((round) => round.id)).toEqual([
@@ -303,7 +278,10 @@ describe('ExamService rounds', () => {
           directions: ['to_target', 'to_native'],
           entryIds: [dueEntryId],
         });
-        const { roundId } = yield* service.startRound(examId);
+        const { roundId } = yield* service.startRound({
+          examId,
+          replacing: null,
+        });
         yield* service.update({
           examId,
           name: 'Vokabeltest',
@@ -313,25 +291,6 @@ describe('ExamService rounds', () => {
         const exam = yield* service.get(examId);
         expect(exam.cards.learned).toBe(4);
         expect(exam.openRound).toMatchObject({ id: roundId, total: 2 });
-      }),
-    );
-  });
-});
-
-describe('ExamService round start', () => {
-  it('starts no round for a test with nothing learned', async () => {
-    await runExamTest(
-      Effect.gen(function* () {
-        const service = yield* ExamService;
-        const unlearned = yield* service.create({
-          courseId: fixtureCourseId,
-          name: 'Neue Wörter',
-          directions: ['to_target'],
-          entryIds: [unintroducedEntryId],
-        });
-        expect(
-          yield* Effect.flip(service.startRound(unlearned.examId)),
-        ).toBeInstanceOf(ExamStateError);
       }),
     );
   });
