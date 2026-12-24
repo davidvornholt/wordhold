@@ -162,8 +162,7 @@ export const studySelections = pgTable(
       .array()
       .$type<Array<AnswerDirection>>(),
     // The cards missed in a test's last round, so practising its mistakes
-    // asks only those and not every direction of their words. Null leaves
-    // every card of the words open.
+    // asks only those and not every direction of their words.
     cardIds: uuid('card_ids').array(),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()

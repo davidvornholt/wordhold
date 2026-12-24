@@ -10,7 +10,6 @@ type StudySelectionButtonProps = {
   readonly entryIds: ReadonlyArray<string>;
   // A test's directions, so its words are studied only in those.
   readonly directions?: ReadonlyArray<AnswerDirection>;
-  // A test's missed cards, so only those are practised.
   readonly cardIds?: ReadonlyArray<string>;
   readonly open: (selectionId: string) => Promise<void>;
   readonly variant?: ActionVariant;
