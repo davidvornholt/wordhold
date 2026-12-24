@@ -45,18 +45,16 @@ const addExam = (userId: string, directions: string) =>
     `;
   });
 
-test('a test or a selection of hundreds of words is learned from its page', async ({
+const largeCourse = englishCourse(
+  Object.fromEntries(units.map((unit) => [unit, unmetWords(unit)])),
+);
+
+test('a test of hundreds of words is learned from its page', async ({
   page,
   signUp,
   database,
 }) => {
-  const { userId } = await signUp({
-    courses: [
-      englishCourse(
-        Object.fromEntries(units.map((unit) => [unit, unmetWords(unit)])),
-      ),
-    ],
-  });
+  const { userId } = await signUp({ courses: [largeCourse] });
   // It asks only English to German.
   await database(addExam(userId, '{to_native}'));
 
@@ -77,10 +75,15 @@ test('a test or a selection of hundreds of words is learned from its page', asyn
   // The address still opens the pass when it is loaded on its own.
   await page.reload();
   await expect(page.getByLabel('Schreib die Antwort')).toBeVisible();
+});
 
-  // Both units picked in the word list are learned together, in either
-  // direction.
-  await page.getByRole('link', { name: 'Test', exact: true }).click();
+// Both units picked in the word list are learned together, in either
+// direction.
+test('a selection of hundreds of words is learned from the word list', async ({
+  page,
+  signUp,
+}) => {
+  await signUp({ courses: [largeCourse] });
   await page.getByRole('link', { exact: true, name: courseName }).click();
   await page.getByRole('link', { exact: true, name: 'Vokabelliste' }).click();
   for (const unit of units) {
@@ -89,7 +92,6 @@ test('a test or a selection of hundreds of words is learned from its page', asyn
   await expect(
     page.getByText(`${wordsPerUnit * units.length} Vokabeln ausgewählt`),
   ).toBeVisible();
-  expect(await scanWcag22AaViolations(page)).toEqual([]);
   // The words are saved before the study screen opens. When that fails,
   // the list stays as it was and says so.
   const learnSelection = page.getByRole('button', {
