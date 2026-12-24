@@ -9,7 +9,7 @@ import { readyCardsInNextSection } from '../../../shared/practice/session-policy
 import { sessionSectionSize } from '../../../shared/session/section-policy';
 import {
   type PlaceSelectionData,
-  selectedDirections,
+  selectedCards,
   selectedEntries,
 } from '../../../shared/session/vocabulary-selection';
 import { PracticeDatabaseError } from '../errors/practice-errors';
@@ -168,7 +168,7 @@ export class PracticeSessionStore extends Context.Service<
       }: StudyRequestData) => {
         const only = chosenDirection(direction);
         const selectionClause = selectedEntries(sql, selection);
-        const askedClause = selectedDirections(sql, selection);
+        const askedClause = selectedCards(sql, selection);
         return sql<ItemRow>`
           select c.id as "cardId", c.revision, c.direction,
             e.id as "entryId", ${entryIsKnown(sql)} as "entryKnown",

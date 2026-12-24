@@ -1,0 +1,2 @@
+ALTER TABLE "study_selections" ADD COLUMN "card_ids" uuid[];--> statement-breakpoint
+ALTER TABLE "study_selections" ADD CONSTRAINT "study_selections_card_ids_non_empty" CHECK ("study_selections"."card_ids" is null or cardinality("study_selections"."card_ids") > 0);

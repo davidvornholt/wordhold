@@ -10,6 +10,8 @@ type StudySelectionButtonProps = {
   readonly entryIds: ReadonlyArray<string>;
   // A test's directions, so its words are studied only in those.
   readonly directions?: ReadonlyArray<AnswerDirection>;
+  // A test's missed cards, so only those are practised.
+  readonly cardIds?: ReadonlyArray<string>;
   readonly open: (selectionId: string) => Promise<void>;
   readonly variant?: ActionVariant;
   readonly enter?: boolean;
@@ -25,6 +27,7 @@ export const StudySelectionButton = ({
   courseId,
   entryIds,
   directions,
+  cardIds,
   open,
   variant,
   enter = false,
@@ -44,7 +47,7 @@ export const StudySelectionButton = ({
     setFailed(false);
     try {
       const { selectionId } = await saveStudySelection({
-        data: { courseId, entryIds, directions },
+        data: { courseId, entryIds, directions, cardIds },
       });
       await open(selectionId);
     } catch {

@@ -143,6 +143,49 @@ describe('PracticeSessionStore saved selections', () => {
       }),
     );
   });
+
+  it('practises only the saved cards when the selection names them', async () => {
+    await Effect.runPromise(
+      withMigratedTestDatabase((database) => {
+        const databaseLayer = testDatabaseLayer(database.url);
+        return Effect.gen(function* () {
+          yield* seedIntroducedCardFixture;
+          const sql = yield* Database;
+          const store = yield* PracticeSessionStore;
+          // One word missed one way and the other word the other way.
+          yield* sql`
+            insert into study_selections (id, course_id, entry_ids, card_ids)
+            select ${savedSelection}, ${fixtureCourseId},
+              ${`{${dueEntryId},${firstReviewEntryId}}`}, array_agg(id)
+            from cards
+            where (entry_id = ${dueEntryId} and direction = 'to_native')
+              or (entry_id = ${firstReviewEntryId} and direction = 'to_target')
+          `;
+          const asked = yield* store.loadSelection({
+            courseId: fixtureCourseId,
+            direction: 'both',
+            selection: { selectionId: savedSelection },
+            includeSwitchedOff: true,
+          });
+          expect(
+            asked
+              .map(({ entryId, direction }) => `${entryId}:${direction}`)
+              .sort(),
+          ).toEqual(
+            [
+              `${dueEntryId}:to_native`,
+              `${firstReviewEntryId}:to_target`,
+            ].sort(),
+          );
+        }).pipe(
+          Effect.provide(
+            PracticeSessionStore.live.pipe(Layer.provide(databaseLayer)),
+          ),
+          Effect.provide(databaseLayer),
+        );
+      }),
+    );
+  });
 });
 
 describe('PracticeSessionStore test rounds', () => {
