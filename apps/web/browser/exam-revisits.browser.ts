@@ -1,3 +1,4 @@
+import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
 // biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page through playwright/test, a chain Biome does not follow.
 import { expect, type Page } from '@playwright/test';
 import { Database } from '@wordhold/db/client';
@@ -65,7 +66,6 @@ const writeTestWithFinishedRound = (userId: string) =>
     return `/courses/${exam?.courseId ?? ''}/exams/${examId}`;
   });
 
-// Answers the card on screen with its word and waits for the verdict.
 const answerRight = async (page: Page) => {
   const prompt = (await askedWord(page)).trim();
   const answer = englishFor.get(prompt);
@@ -79,7 +79,9 @@ const answerRight = async (page: Page) => {
 
 const backToTest = async (page: Page, link: string, name: string) => {
   await page.getByRole('link', { exact: true, name: link }).click();
-  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { exact: true, level: 1, name }),
+  ).toBeVisible();
 };
 
 // Opening the form again right after saving it shows what was saved, so
@@ -88,19 +90,29 @@ const theEditFormShowsTheLastSave = async (page: Page) => {
   await page.getByRole('link', { name: 'Test bearbeiten' }).click();
   const name = page.getByRole('textbox', { name: 'Name' });
   await expect(name).toHaveValue('Vokabeltest');
+  expect(await scanWcag22AaViolations(page)).toEqual([]);
   await name.fill('Neuer Name');
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Neuer Name' }),
+    page.getByRole('heading', {
+      exact: true,
+      level: 1,
+      name: 'Neuer Name',
+    }),
   ).toBeVisible();
   await page.getByRole('link', { name: 'Test bearbeiten' }).click();
   await expect(
     page.getByRole('heading', { level: 1, name: 'Neuer Name bearbeiten' }),
   ).toBeVisible();
   await expect(name).toHaveValue('Neuer Name');
+  expect(await scanWcag22AaViolations(page)).toEqual([]);
   await page.getByRole('button', { name: 'Speichern' }).click();
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Neuer Name' }),
+    page.getByRole('heading', {
+      exact: true,
+      level: 1,
+      name: 'Neuer Name',
+    }),
   ).toBeVisible();
 };
 
@@ -150,7 +162,11 @@ test('a test edited, practised or continued again at once starts from what chang
   });
   await page.goto(await database(writeTestWithFinishedRound(userId)));
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Vokabeltest' }),
+    page.getByRole('heading', {
+      exact: true,
+      level: 1,
+      name: 'Vokabeltest',
+    }),
   ).toBeVisible();
 
   await theEditFormShowsTheLastSave(page);
