@@ -59,7 +59,9 @@ export const answer = (
   Effect.gen(function* () {
     const sql = yield* Database;
     answerCount += 1;
-    const reviewedAt = new Date(Date.now() + answerCount * secondInMilliseconds);
+    const reviewedAt = new Date(
+      Date.now() + answerCount * secondInMilliseconds,
+    );
     yield* sql`
       insert into reviews (
         card_id, reviewed_at, rating, mode, answer_text, exam_round_id
