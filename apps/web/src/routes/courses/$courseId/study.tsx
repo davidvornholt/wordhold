@@ -291,7 +291,7 @@ const StudyScreen = () => {
   } else if (
     place !== undefined &&
     selection !== null &&
-    !('entryIds' in selection)
+    !('selectionId' in selection)
   ) {
     titleSubject = place.name;
   }

@@ -82,11 +82,11 @@ const aSelectionCrossesUnits = async (page: Page) => {
   await select(page, 'the souvenir');
   await select(page, 'the pupil');
   await expect(page.getByText('2 Vokabeln ausgewählt')).toBeVisible();
-  await page.getByRole('link', { name: 'Auswahl üben' }).click();
+  await page.getByRole('button', { name: 'Auswahl üben' }).click();
   await expect(page).toHaveURL(studyPathPattern);
   await page.goBack();
   await select(page, 'the souvenir');
-  const sentences = page.getByRole('link', { name: 'Sätze übersetzen' });
+  const sentences = page.getByRole('button', { name: 'Sätze übersetzen' });
   await expect(sentences).toBeVisible();
   expect(await scanWcag22AaViolations(page)).toEqual([]);
   await sentences.click();

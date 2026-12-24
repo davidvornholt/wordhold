@@ -4,7 +4,7 @@ import {
   chartedRounds,
   completedRounds,
   entryGroups,
-  missedPracticeSearch,
+  missedPractice,
   type PickableEntry,
   roundParts,
   roundStatus,
@@ -101,7 +101,7 @@ describe('roundStatus', () => {
   });
 });
 
-describe('missedPracticeSearch', () => {
+describe('missedPractice', () => {
   const missed = (entryId: string, direction: 'to_target' | 'to_native') => ({
     cardId: `${entryId}-${direction}`,
     entryId,
@@ -112,20 +112,22 @@ describe('missedPracticeSearch', () => {
 
   it('keeps the one direction all missed cards share', () => {
     expect(
-      missedPracticeSearch([
-        missed('a', 'to_native'),
-        missed('b', 'to_native'),
-      ]),
-    ).toEqual({ entries: 'a,b', direction: 'to_native' });
+      missedPractice([missed('a', 'to_native'), missed('b', 'to_native')]),
+    ).toEqual({
+      entryIds: ['a', 'b'],
+      directions: ['to_native'],
+      direction: 'to_native',
+    });
   });
 
   it('practises every direction once the missed cards differ', () => {
     expect(
-      missedPracticeSearch([
-        missed('a', 'to_native'),
-        missed('a', 'to_target'),
-      ]),
-    ).toEqual({ entries: 'a', direction: 'both' });
+      missedPractice([missed('a', 'to_native'), missed('a', 'to_target')]),
+    ).toEqual({
+      entryIds: ['a'],
+      directions: ['to_target', 'to_native'],
+      direction: 'both',
+    });
   });
 });
 

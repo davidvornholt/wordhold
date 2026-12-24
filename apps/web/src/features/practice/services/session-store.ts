@@ -9,6 +9,7 @@ import { readyCardsInNextSection } from '../../../shared/practice/session-policy
 import { sessionSectionSize } from '../../../shared/session/section-policy';
 import {
   type PlaceSelectionData,
+  selectedDirections,
   selectedEntries,
 } from '../../../shared/session/vocabulary-selection';
 import { PracticeDatabaseError } from '../errors/practice-errors';
@@ -167,6 +168,7 @@ export class PracticeSessionStore extends Context.Service<
       }: StudyRequestData) => {
         const only = chosenDirection(direction);
         const selectionClause = selectedEntries(sql, selection);
+        const askedClause = selectedDirections(sql, selection);
         return sql<ItemRow>`
           select c.id as "cardId", c.revision, c.direction,
             e.id as "entryId", ${entryIsKnown(sql)} as "entryKnown",
@@ -179,6 +181,7 @@ export class PracticeSessionStore extends Context.Service<
           join courses co on co.id = e.course_id
           where e.course_id = ${courseId}
             and ${selectionClause}
+            and ${askedClause}
             and c.introduced_at is not null
             and (${includeSwitchedOff}::boolean
               or c.direction = any(${practisedDirections(sql)}))

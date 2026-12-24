@@ -15,7 +15,7 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } });
 const daysInWeek = 7;
 const knownCount = /^(?<known>\d+) von (?<entries>\d+) sicher$/u;
 const coursePage = /\/courses\/[\w-]+$/u;
-const fragileSitting = /\/study\?entries=[\w-]+&mode=practice&from=fragile$/u;
+const fragileSitting = /\/study\?selection=[\w-]+&mode=practice&from=fragile$/u;
 const practicePage = /\/courses\/[\w-]+\/practice/u;
 const startPage = /\/$/u;
 const expectedAnswer = /Erwartet: (?<solution>.+?)\./u;
@@ -113,6 +113,16 @@ const entryIdOf = (userId: string, target: string) =>
       from entries e join courses c on c.id = e.course_id
       where c.owner_id = ${userId} and e.target_text = ${target}`;
     return row?.id;
+  });
+
+const savedSelectionEntries = (selectionId: string) =>
+  Effect.gen(function* () {
+    const sql = yield* Database;
+    const [row] = yield* sql<{ readonly entryIds: ReadonlyArray<string> }>`
+      select entry_ids::text[] as "entryIds"
+      from study_selections where id = ${selectionId}
+    `;
+    return row?.entryIds;
   });
 
 // How much of a course is known, as words and as a bar.
@@ -271,11 +281,15 @@ test('the overview leads to the busiest course, every course and the words that 
   await expect(page).toHaveURL(startPage);
 
   // The Wackelkandidaten start a sitting of exactly those words.
-  await page.getByRole('link', { name: 'Wackelkandidaten üben' }).click();
+  await page.getByRole('button', { name: 'Wackelkandidaten üben' }).click();
   await expect(page).toHaveURL(fragileSitting);
-  expect(new URL(page.url()).searchParams.get('entries')).toBe(
-    await database(entryIdOf(member.userId, 'the memory')),
-  );
+  expect(
+    await database(
+      savedSelectionEntries(
+        new URL(page.url()).searchParams.get('selection') ?? '',
+      ),
+    ),
+  ).toEqual([await database(entryIdOf(member.userId, 'the memory'))]);
   await expect(page.getByRole('link', { name: 'Übersicht' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(busiest).toBeVisible();

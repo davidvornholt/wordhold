@@ -331,10 +331,8 @@ const SubjectScreen = ({
         <SelectionActions
           action={action}
           courseId={course.id}
-          search={{
-            entries: action.entryIds.join(','),
-            filter: action.list.filter,
-          }}
+          picked={true}
+          search={{ filter: action.list.filter }}
           sentences={false}
         />
       )}

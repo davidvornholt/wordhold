@@ -52,8 +52,9 @@ const VocabularyScreen = () => {
           <SelectionActions
             action={action}
             courseId={course.id}
+            picked={true}
             screenKey={true}
-            search={{ entries: action.entryIds.join(','), ...action.list }}
+            search={action.list}
             sentences={true}
           />
         )}

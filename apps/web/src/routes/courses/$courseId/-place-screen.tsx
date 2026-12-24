@@ -201,16 +201,10 @@ export const PlaceWords = ({
         <SelectionActions
           action={action}
           courseId={courseId}
-          search={{
-            filter: action.list.filter,
-            // The place stays the origin of a partial selection, so the
-            // screen it opens leads back to its page.
-            entries:
-              action.entryIds.length === entries.length
-                ? undefined
-                : action.entryIds.join(','),
-            ...placeSearch(selection),
-          }}
+          // The place stays the origin of a partial selection, so the
+          // screen it opens leads back to its page.
+          picked={action.entryIds.length !== entries.length}
+          search={{ filter: action.list.filter, ...placeSearch(selection) }}
           sentences={course.kind === 'language'}
         />
       )}

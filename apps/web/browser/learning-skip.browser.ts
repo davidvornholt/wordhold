@@ -254,9 +254,9 @@ test('a selection skips its learning pass per direction and can undo it', async 
 
   await page.getByLabel('memory auswählen').check();
   await page.getByLabel('the referee auswählen').check();
-  await expect(page.getByRole('link', { name: studyActionPattern })).toHaveText(
-    ['Kennenlernen', 'Üben'],
-  );
+  await expect(
+    page.getByRole('button', { name: studyActionPattern }),
+  ).toHaveText(['Kennenlernen', 'Üben']);
   const dialog = await openSkipDialog(page);
   const toTarget = dialog.getByRole('region', { name: 'Deutsch → Englisch' });
   const toNative = dialog.getByRole('region', { name: 'Englisch → Deutsch' });
@@ -301,10 +301,10 @@ test('a selection skips its learning pass per direction and can undo it', async 
   // once it has reloaded; a menu opened before that would be drawn anew and
   // lose the keyboard.
   await expect(
-    page.getByRole('link', { exact: true, name: 'Auswahl kennenlernen' }),
+    page.getByRole('button', { exact: true, name: 'Auswahl kennenlernen' }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole('link', { exact: true, name: 'Auswahl üben' }),
+    page.getByRole('button', { exact: true, name: 'Auswahl üben' }),
   ).toBeVisible();
   await menuButton.click();
   // The menu takes focus once it is open; an Escape before that would leave
@@ -362,10 +362,10 @@ test('a term has one learning pass to skip, without naming a direction', async (
   // With nothing learned yet, the selection offers only learning.
   await page.getByLabel('Enzym auswählen').check();
   await expect(
-    page.getByRole('link', { exact: true, name: 'Auswahl kennenlernen' }),
+    page.getByRole('button', { exact: true, name: 'Auswahl kennenlernen' }),
   ).toBeVisible();
   await expect(
-    page.getByRole('link', { exact: true, name: 'Auswahl üben' }),
+    page.getByRole('button', { exact: true, name: 'Auswahl üben' }),
   ).toHaveCount(0);
 
   await page.getByLabel('Katalysator auswählen').check();

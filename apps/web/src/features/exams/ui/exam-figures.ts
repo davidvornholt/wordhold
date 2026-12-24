@@ -1,5 +1,6 @@
 import {
   type AnswerDirection,
+  answerDirections,
   translationDirections,
 } from '@wordhold/db/schema/directions';
 import { countNoun } from '../../../shared/format/count';
@@ -93,16 +94,18 @@ export const roundStatus = (round: RoundScore, open: boolean): string => {
   return open ? `läuft · ${progress}` : `abgebrochen · ${progress}`;
 };
 
-// What practising the missed cards covers: their words, in the one
-// direction they share or in all of theirs.
-export const missedPracticeSearch = (missed: ReadonlyArray<MissedCard>) => {
-  const directions = new Set<AnswerDirection>(
-    missed.map((card) => card.direction),
+// What practising the missed cards covers: their words, only in the
+// directions they were missed in, starting with the one direction they share
+// or with all of them.
+export const missedPractice = (missed: ReadonlyArray<MissedCard>) => {
+  const directions = answerDirections.filter((direction) =>
+    missed.some((card) => card.direction === direction),
   );
-  const [only] = directions;
+  const [only, ...others] = directions;
   return {
-    entries: [...new Set(missed.map((card) => card.entryId))].join(','),
-    direction: directions.size === 1 && only !== undefined ? only : 'both',
+    entryIds: [...new Set(missed.map((card) => card.entryId))],
+    directions,
+    direction: only !== undefined && others.length === 0 ? only : 'both',
   } as const;
 };
 

@@ -11,6 +11,7 @@ import {
 } from '../../../features/practice/services/session-options';
 import type { VocabularySelectionData } from '../../../shared/session/vocabulary-selection';
 import { courseSelection, findCoursePlace } from './-course-place';
+import { savedSelection } from './-saved-selection';
 
 const loadLearningMode = async (
   courseId: string,
@@ -83,12 +84,13 @@ export const loadStudyData = async (
   courseId: string,
   deps: StudySearchData,
 ) => {
-  const [course, outline] = await Promise.all([
+  const [course, outline, saved] = await Promise.all([
     getCourse({ data: courseId }),
     getCourseOutline({ data: courseId }),
+    savedSelection(courseId, deps.selection),
   ]);
   const place = findCoursePlace(outline, deps);
-  const selection = courseSelection(place, deps.entries);
+  const selection = courseSelection(place, saved);
   if (selection === null) {
     return {
       availableDirections: [],

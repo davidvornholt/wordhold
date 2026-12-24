@@ -246,7 +246,7 @@ const theStandingShowsTheRounds = async (page: Page) => {
     page.getByRole('link', { name: 'Runde fortsetzen' }),
   ).toBeVisible();
   expect(await scanWcag22AaViolations(page)).toEqual([]);
-  await page.getByRole('link', { name: 'Diese Fehler üben' }).click();
+  await page.getByRole('button', { name: 'Diese Fehler üben' }).click();
   await expect(page).toHaveURL(studyPathPattern);
   await page.goBack();
 };

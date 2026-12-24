@@ -11,11 +11,11 @@ export const PlaceSelection = Schema.Union([
 
 export type PlaceSelectionData = typeof PlaceSelection.Type;
 
+// A place, or words picked by hand and saved as a study selection, whose ID
+// stands in for them because their entry IDs could outgrow a request.
 export const VocabularySelection = Schema.Union([
   ...PlaceSelection.members,
-  Schema.Struct({
-    entryIds: Schema.Array(Uuid).check(Schema.isMinLength(1)),
-  }),
+  Schema.Struct({ selectionId: Uuid }),
 ]);
 
 export type VocabularySelectionData = typeof VocabularySelection.Type;
@@ -31,5 +31,25 @@ export const selectedEntries = (
   if ('unitId' in selection) {
     return sql`e.unit_id = ${selection.unitId}`;
   }
-  return sql`e.id = any(${`{${selection.entryIds.join(',')}}`}::uuid[])`;
+  // The callers limit `e` to one course, so a selection saved for another
+  // course matches nothing.
+  return sql`e.id in (
+    select unnest(s.entry_ids) from study_selections s
+    where s.id = ${selection.selectionId}
+  )`;
 };
+
+// Matches the cards `c` of the selected rows that the selection asks: a saved
+// selection may be limited to a test's directions.
+export const selectedDirections = (
+  sql: Database,
+  selection: VocabularySelectionData,
+) =>
+  'selectionId' in selection
+    ? sql`not exists (
+        select 1 from study_selections s
+        where s.id = ${selection.selectionId}
+          and s.directions is not null
+          and c.direction <> all(s.directions)
+      )`
+    : sql`true`;

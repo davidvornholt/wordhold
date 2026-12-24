@@ -29,6 +29,7 @@ import {
   PlaceBackLink,
   PlacePageLink,
 } from './-course-place';
+import { savedSelection } from './-saved-selection';
 
 type SentenceOriginProps = {
   readonly courseId: string;
@@ -142,15 +143,16 @@ export const Route = createFileRoute('/courses/$courseId/sentences')({
   loaderDeps: ({ search }) => ({
     book: search.book,
     unit: search.unit,
-    entries: search.entries,
+    selection: search.selection,
   }),
   loader: async ({ params, deps }) => {
-    const [course, outline] = await Promise.all([
+    const [course, outline, saved] = await Promise.all([
       getCourse({ data: params.courseId }),
       getCourseOutline({ data: params.courseId }),
+      savedSelection(params.courseId, deps.selection),
     ]);
     const place = findCoursePlace(outline, deps);
-    const selection = courseSelection(place, deps.entries);
+    const selection = courseSelection(place, saved);
     // Sentences come from a language course's example sentences, and a
     // round is drawn from the book, unit or words it was opened from.
     if (isListCourse(course.kind) || selection === null) {
@@ -167,7 +169,7 @@ export const Route = createFileRoute('/courses/$courseId/sentences')({
     });
     // Words picked by hand are a selection of their own, even when they
     // were picked on a book's or unit's page.
-    return { course, picked: 'entryIds' in selection, place, session };
+    return { course, picked: 'selectionId' in selection, place, session };
   },
   component: SentenceScreen,
 });

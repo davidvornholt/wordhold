@@ -9,10 +9,11 @@ import type { ExamDetail } from '../../../../../features/exams/schemas/exam-mode
 import { startExamRound } from '../../../../../features/exams/services/server-fns';
 import {
   failureText,
-  missedPracticeSearch,
+  missedPractice,
 } from '../../../../../features/exams/ui/exam-figures';
 import { ExamOverview } from '../../../../../features/exams/ui/exam-overview';
 import { getCourse } from '../../../../../features/import/server-fns';
+import { StudySelectionButton } from '../../../../../features/practice/ui/study-selection-button';
 import { notFoundOnMissingRecord } from '../../../../../shared/routing/missing-record';
 import { ActionLink } from '../../../../../shared/ui/action-link';
 import { BackLink } from '../../../../../shared/ui/back-link';
@@ -111,27 +112,57 @@ const RoundControls = ({
   );
 };
 
+const MissedPracticeButton = ({ exam }: { readonly exam: ExamDetail }) => {
+  const navigate = useNavigate();
+  const { entryIds, directions, direction } = missedPractice(
+    exam.readiness.missed,
+  );
+  return (
+    <StudySelectionButton
+      className="w-fit"
+      courseId={exam.courseId}
+      directions={directions}
+      entryIds={entryIds}
+      open={(selection) =>
+        navigate({
+          params: { courseId: exam.courseId },
+          search: { mode: 'practice', direction, selection, exam: exam.id },
+          to: '/courses/$courseId/study',
+        })
+      }
+      variant="quiet"
+    >
+      Diese Fehler üben
+    </StudySelectionButton>
+  );
+};
+
 const ExamScreen = () => {
   const { course, exam } = Route.useLoaderData();
+  const navigate = useNavigate();
   const { missed } = exam.readiness;
   const { learned, unlearned, unlearnedEntryIds, switchedOff } = exam.cards;
   // While no card is learned and no round is open, learning the cards is the
-  // page's key. Otherwise it is a link beside the notice.
+  // page's key. Otherwise it is an action beside the notice. Only the
+  // directions the test asks are learned.
   const learnLink = (key: boolean) => (
-    <ActionLink
+    <StudySelectionButton
       className="w-fit"
+      courseId={course.id}
+      directions={exam.directions}
       enter={key}
-      params={{ courseId: course.id }}
-      search={{
-        mode: 'learn',
-        entries: unlearnedEntryIds.join(','),
-        exam: exam.id,
-      }}
-      to="/courses/$courseId/study"
+      entryIds={unlearnedEntryIds}
+      open={(selection) =>
+        navigate({
+          params: { courseId: course.id },
+          search: { mode: 'learn', selection, exam: exam.id },
+          to: '/courses/$courseId/study',
+        })
+      }
       variant={key ? 'primary' : 'quiet'}
     >
       Jetzt kennenlernen
-    </ActionLink>
+    </StudySelectionButton>
   );
   const learnable = unlearned > switchedOff;
   const learnKey = learnable ? learnLink(true) : null;
@@ -167,21 +198,7 @@ const ExamScreen = () => {
         }
         learnAction={learnable && roundsAsked ? learnLink(false) : null}
         practiceMissedAction={
-          missed.length === 0 ? null : (
-            <ActionLink
-              className="w-fit"
-              params={{ courseId: course.id }}
-              search={{
-                mode: 'practice',
-                ...missedPracticeSearch(missed),
-                exam: exam.id,
-              }}
-              to="/courses/$courseId/study"
-              variant="quiet"
-            >
-              Diese Fehler üben
-            </ActionLink>
-          )
+          missed.length === 0 ? null : <MissedPracticeButton exam={exam} />
         }
         subject={course}
       />

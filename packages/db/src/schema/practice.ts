@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  check,
   doublePrecision,
   index,
   integer,
@@ -14,7 +15,8 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { answerDirectionEnum } from './directions';
+import { courses } from './courses';
+import { type AnswerDirection, answerDirectionEnum } from './directions';
 import { entries } from './entries';
 import { examRounds } from './exams';
 
@@ -138,6 +140,41 @@ export const judgeCache = pgTable(
       table.entryId,
       table.direction,
       table.normalizedAnswer,
+    ),
+  ],
+);
+
+// Words picked to learn or practise together, such as a selection in the
+// vocabulary list or a test's unlearned words. The study screen's address
+// names the row instead of carrying every entry ID, which would outgrow the
+// limits on a request's size. A row never changes, and rows older than the
+// retention in the study selection store are deleted when a new one is saved.
+export const studySelections = pgTable(
+  'study_selections',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    courseId: uuid('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    entryIds: uuid('entry_ids').array().notNull(),
+    // The directions a test asks, so its words are learned and practised
+    // only in those. Null leaves every direction open.
+    directions: answerDirectionEnum('directions')
+      .array()
+      .$type<Array<AnswerDirection>>(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index('study_selections_created_at').on(table.createdAt),
+    check(
+      'study_selections_entry_ids_non_empty',
+      sql`cardinality(${table.entryIds}) > 0`,
+    ),
+    check(
+      'study_selections_directions_non_empty',
+      sql`${table.directions} is null or cardinality(${table.directions}) > 0`,
     ),
   ],
 );

@@ -69,6 +69,9 @@ const seed = Effect.gen(function* () {
   `;
 });
 
+const savedSelection = 'f0f0f0f0-f0f0-4f0f-8f0f-f0f0f0f0f0f0';
+const nativeOnlySelection = 'f1f1f1f1-f1f1-4f1f-8f1f-f1f1f1f1f1f1';
+
 describe('Learning selection store live', () => {
   it('loads only selected vocabulary from the matching course', async () => {
     await Effect.runPromise(
@@ -79,9 +82,14 @@ describe('Learning selection store live', () => {
         );
         return Effect.gen(function* () {
           yield* seed.pipe(Effect.provide(databaseLayer));
+          const sql = yield* Database.pipe(Effect.provide(databaseLayer));
+          yield* sql`
+            insert into study_selections (id, course_id, entry_ids)
+            values (${savedSelection}, ${courseA}, ${`{${entryA}}`})
+          `;
           const service = yield* LearningService;
           const selection = yield* service.getSelection(courseA, {
-            entryIds: [entryA],
+            selectionId: savedSelection,
           });
           expect(selection.directions).toEqual([
             { direction: 'to_target', unintroduced: 1 },
@@ -90,9 +98,52 @@ describe('Learning selection store live', () => {
             expect.objectContaining({ cardId: targetCard }),
           ]);
           const wrongCourse = yield* service.getSelection(courseB, {
-            entryIds: [entryA],
+            selectionId: savedSelection,
           });
           expect(wrongCourse.items).toEqual([]);
+        }).pipe(Effect.provide(serviceLayer));
+      }),
+    );
+  });
+
+  it('learns a saved selection only in the directions it names', async () => {
+    await Effect.runPromise(
+      withMigratedTestDatabase((database) => {
+        const databaseLayer = testDatabaseLayer(database.url);
+        const serviceLayer = LearningService.layer.pipe(
+          Layer.provide(LearningStore.live.pipe(Layer.provide(databaseLayer))),
+        );
+        return Effect.gen(function* () {
+          yield* seed.pipe(Effect.provide(databaseLayer));
+          const sql = yield* Database.pipe(Effect.provide(databaseLayer));
+          yield* sql`
+            update courses set directions = '{to_target,to_native}'
+            where id = ${courseA}
+          `;
+          yield* sql`
+            insert into study_selections (id, course_id, entry_ids, directions)
+            values
+              (${savedSelection}, ${courseA}, ${`{${entryA}}`}, null),
+              (${nativeOnlySelection}, ${courseA}, ${`{${entryA}}`},
+                '{to_native}')
+          `;
+          const service = yield* LearningService;
+          const open = yield* service.getSelection(courseA, {
+            selectionId: savedSelection,
+          });
+          expect(open.directions.map(({ direction }) => direction)).toEqual([
+            'to_target',
+            'to_native',
+          ]);
+          const nativeOnly = yield* service.getSelection(courseA, {
+            selectionId: nativeOnlySelection,
+          });
+          expect(nativeOnly.directions).toEqual([
+            { direction: 'to_native', unintroduced: 1 },
+          ]);
+          expect(nativeOnly.items).toEqual([
+            expect.objectContaining({ cardId: nativeCard }),
+          ]);
         }).pipe(Effect.provide(serviceLayer));
       }),
     );
