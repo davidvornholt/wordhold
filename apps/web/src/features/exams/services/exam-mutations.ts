@@ -169,7 +169,9 @@ export const deleteExam = (sql: Database, examId: string) =>
   );
 
 // The test's cards in its directions that have been learned.
-const learnedCards = (sql: Database, examId: string) => sql`
+const learnedCards = (sql: Database, examId: string) => sql<{
+  readonly id: string;
+}>`
   select c.id
   from exams x
   join exam_entries xe on xe.exam_id = x.id
@@ -199,7 +201,10 @@ const openRoundId = (sql: Database, examId: string) =>
 // A round asks every learned card of the test, and gives up the open round
 // only when that is the one the learner agreed to give up. The lock keeps an
 // edit of the test or another start from landing between the checks and
-// writing the round down.
+// writing the round down. It is taken in a statement of its own, because a
+// statement reads the other tables as they were when it began, so checks in
+// the locking statement could see the test from before the edit it waited
+// for.
 export const startExamRound = (
   sql: Database,
   { examId, replacing }: StartExamRoundData,
@@ -207,10 +212,8 @@ export const startExamRound = (
   sql
     .withTransaction(
       Effect.gen(function* () {
-        const [exam] = yield* sql<{ readonly learned: boolean }>`
-          select exists(${learnedCards(sql, examId)}) as learned
-          from exams where id = ${examId}
-          for update
+        const [exam] = yield* sql`
+          select id from exams where id = ${examId} for update
         `;
         if (exam === undefined) {
           return { kind: 'exam-missing' } as const;
@@ -219,19 +222,34 @@ export const startExamRound = (
         if (open !== null && open !== replacing) {
           return { kind: 'round-open' } as const;
         }
-        if (!exam.learned) {
+        const cards = yield* learnedCards(sql, examId);
+        if (cards.length === 0) {
           return { kind: 'nothing-learned' } as const;
         }
+        // `now()` is when the transaction began, which can be before a round
+        // that was stored while this start waited for the lock. Rounds sort by
+        // their start, and only the newest can be continued, so a new round
+        // starts after every other round of the test.
         const [round] = yield* sql<{ readonly id: string }>`
-          insert into exam_rounds (exam_id) values (${examId}) returning id
+          insert into exam_rounds (exam_id, started_at)
+          values (
+            ${examId},
+            greatest(
+              clock_timestamp(),
+              (
+                select max(started_at) + interval '1 microsecond'
+                from exam_rounds where exam_id = ${examId}
+              )
+            )
+          )
+          returning id
         `;
         if (round === undefined) {
           return yield* Effect.die(new Error('The round was not inserted.'));
         }
         yield* sql`
           insert into exam_round_cards (round_id, card_id)
-          select ${round.id}, learned.id
-          from (${learnedCards(sql, examId)}) learned
+          select ${round.id}, unnest(${uuidArray(cards.map((card) => card.id))}::uuid[])
         `;
         return { kind: 'started', roundId: round.id } as const;
       }),

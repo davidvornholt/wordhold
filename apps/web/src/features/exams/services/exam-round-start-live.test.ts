@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import { Database } from '@wordhold/db/client';
 import { Effect } from 'effect';
 import {
   dueEntryId,
@@ -108,6 +109,99 @@ describe('ExamService round start', () => {
         ).toHaveLength(1);
         const exam = yield* service.get(examId);
         expect(exam.rounds).toHaveLength(1);
+      }),
+    );
+  });
+});
+
+describe('ExamService round start beside other writes', () => {
+  it('asks the test as saved by an edit that the start waited for', async () => {
+    await runExamTest(
+      Effect.gen(function* () {
+        const service = yield* ExamService;
+        const sql = yield* Database;
+        const { examId } = yield* createLearnedExam();
+        const edited = Promise.withResolvers<number>();
+        const commitEdit = Promise.withResolvers<void>();
+        let startReturned = false;
+        const [, start] = yield* Effect.all(
+          [
+            // An edit that replaces the learned words with a new one, as
+            // `updateExam` does, holding the lock until it is told to commit.
+            sql.withTransaction(
+              Effect.gen(function* () {
+                const [backend] = yield* sql<{ readonly pid: number }>`
+                  select pg_backend_pid() as pid
+                `;
+                yield* sql`select id from exams where id = ${examId} for update`;
+                yield* sql`delete from exam_entries where exam_id = ${examId}`;
+                yield* sql`
+                  insert into exam_entries (exam_id, entry_id)
+                  values (${examId}, ${unintroducedEntryId})
+                `;
+                edited.resolve(backend?.pid ?? 0);
+                yield* Effect.promise(() => commitEdit.promise);
+              }),
+            ),
+            Effect.gen(function* () {
+              yield* Effect.promise(() => edited.promise);
+              const result = yield* Effect.result(
+                service.startRound({ examId, replacing: null }),
+              );
+              startReturned = true;
+              return result;
+            }),
+            // Commits the edit once the start waits for its lock, so the
+            // start began before the edit was saved.
+            Effect.gen(function* () {
+              const pid = yield* Effect.promise(() => edited.promise);
+              let readyToCommit = false;
+              while (!readyToCommit) {
+                const [row] = yield* sql<{ readonly blocked: boolean }>`
+                  select exists (
+                    select 1 from pg_stat_activity
+                    where datname = current_database()
+                      and ${pid} = any(pg_blocking_pids(pid))
+                  ) as blocked
+                `;
+                readyToCommit = startReturned || row?.blocked === true;
+                if (!readyToCommit) {
+                  yield* Effect.sleep('10 millis');
+                }
+              }
+              commitEdit.resolve();
+            }),
+          ],
+          { concurrency: 'unbounded' },
+        ).pipe(Effect.timeout('3 seconds'));
+        expect(start._tag).toBe('Failure');
+        const exam = yield* service.get(examId);
+        expect(exam.rounds).toEqual([]);
+      }),
+    );
+  });
+
+  it('starts a round after every other round of the test', async () => {
+    await runExamTest(
+      Effect.gen(function* () {
+        const service = yield* ExamService;
+        const sql = yield* Database;
+        const { examId } = yield* createLearnedExam();
+        // A round stored while the new start waited for the lock starts
+        // after the new start's transaction began. With no cards, it is
+        // finished.
+        const [stored] = yield* sql<{ readonly id: string }>`
+          insert into exam_rounds (exam_id, started_at)
+          values (${examId}, now() + interval '1 minute')
+          returning id
+        `;
+        const started = yield* service.startRound({ examId, replacing: null });
+        const exam = yield* service.get(examId);
+        expect(exam.openRound?.id).toBe(started.roundId);
+        expect(exam.rounds.map((round) => round.id)).toEqual([
+          started.roundId,
+          stored?.id,
+        ]);
       }),
     );
   });
