@@ -83,6 +83,9 @@ test('a selection of hundreds of words is learned from the word list', async ({
   page,
   signUp,
 }) => {
+  // Scanning a word list of 240 rows at two widths takes the CI runner about
+  // half of a usual test's time on its own.
+  test.slow();
   await signUp({ courses: [largeCourse] });
   await page.getByRole('link', { exact: true, name: courseName }).click();
   await page.getByRole('link', { exact: true, name: 'Vokabelliste' }).click();
