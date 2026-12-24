@@ -63,13 +63,15 @@ const StudySearch = Schema.Struct({
   direction: Schema.optional(SessionDirectionSchema),
   book: Schema.optional(Uuid),
   unit: Schema.optional(Uuid),
-  entries: Schema.optional(Schema.String),
+  // Words picked by hand, saved as a study selection. They narrow the book
+  // or unit named beside them, which stays where they were picked.
+  selection: Schema.optional(Uuid),
   mode: Schema.optional(Schema.Literals(['learn', 'practice'])),
   // The selection is the overview's Wackelkandidaten, so the sitting is named
   // after them and leads back to the overview.
   from: Schema.optional(Schema.Literal('fragile')),
   // The selection is a test's unlearned or missed words, so the sitting
-  // leads back to the test.
+  // leads back to the test and its answers count for it.
   exam: Schema.optional(Uuid),
 });
 
@@ -79,10 +81,3 @@ const decodeStudySearch = Schema.decodeUnknownOption(StudySearch);
 
 export const parseStudySearch = (input: unknown): StudySearchData =>
   Option.getOrElse(decodeStudySearch(input), (): StudySearchData => ({}));
-
-export const selectedEntryIds = (
-  entries: string | undefined,
-): ReadonlyArray<string> =>
-  entries === undefined
-    ? []
-    : entries.split(',').filter((entryId) => Schema.is(Uuid)(entryId));

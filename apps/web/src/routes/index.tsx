@@ -32,6 +32,7 @@ import {
 import { clearUploadQueueIfSession } from '../features/import/services/upload-queue-persistence';
 import { AudioRecoveryPages } from '../features/import/ui/audio-recovery-pages';
 import { PendingImportSessions } from '../features/import/ui/pending-import-sessions';
+import { StudySelectionButton } from '../features/practice/ui/study-selection-button';
 import { authClient, rejectAuthError } from '../shared/auth/client';
 import { getSessionUser } from '../shared/auth/session-fn';
 import { earliestDate } from '../shared/dates/learning-date';
@@ -185,6 +186,7 @@ const Home = () => {
   const { user, courses, pendingImportSessions, audioRecovery, dashboard } =
     Route.useLoaderData();
   const router = useRouter();
+  const navigate = useNavigate();
   const todayHeadingRef = useRef<HTMLHeadingElement>(null);
 
   return (
@@ -280,18 +282,20 @@ const Home = () => {
               courses,
             )}
             renderPracticeAction={(group, label) => (
-              <ActionLink
-                params={{ courseId: group.courseId }}
-                search={{
-                  entries: group.entryIds.join(','),
-                  mode: 'practice',
-                  from: 'fragile',
-                }}
-                to="/courses/$courseId/study"
+              <StudySelectionButton
+                courseId={group.courseId}
+                entryIds={group.entryIds}
+                open={(selection) =>
+                  navigate({
+                    params: { courseId: group.courseId },
+                    search: { selection, mode: 'practice', from: 'fragile' },
+                    to: '/courses/$courseId/study',
+                  })
+                }
                 variant="quiet"
               >
                 {label}
-              </ActionLink>
+              </StudySelectionButton>
             )}
           />
         </StartStage>

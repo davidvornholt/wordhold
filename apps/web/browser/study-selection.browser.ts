@@ -34,14 +34,14 @@ test('a unit’s selection is practised where it is learned and learned where it
     ],
   });
   await openUnit(page);
-  const learnSelection = page.getByRole('link', {
-    exact: true,
-    name: 'Auswahl kennenlernen',
-  });
-  const practiseSelection = page.getByRole('link', {
-    exact: true,
-    name: 'Auswahl üben',
-  });
+  // Some of the unit's words are saved as a selection first, so their actions
+  // are buttons. All of them are the unit itself, so those are links.
+  const studyAction = (name: string) =>
+    page
+      .getByRole('button', { exact: true, name })
+      .or(page.getByRole('link', { exact: true, name }));
+  const learnSelection = studyAction('Auswahl kennenlernen');
+  const practiseSelection = studyAction('Auswahl üben');
   const backToUnit = page.getByRole('link', { name: unitName });
 
   // A learned word alone is practised in a sitting of its own.
@@ -79,9 +79,9 @@ test('a unit’s selection is practised where it is learned and learned where it
       ),
     )
     .toBe(true);
-  await expect(page.getByRole('link', { name: studyActionPattern })).toHaveText(
-    ['Kennenlernen', 'Üben'],
-  );
+  await expect(
+    page.getByRole('button', { name: studyActionPattern }),
+  ).toHaveText(['Kennenlernen', 'Üben']);
   await selectAll.check();
   await expect(page.getByText('3 Vokabeln ausgewählt')).toBeVisible();
   expect(await scanWcag22AaViolations(page)).toEqual([]);

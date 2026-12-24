@@ -99,6 +99,52 @@ describe('PracticeSessionStore selected practice', () => {
   });
 });
 
+const savedSelection = 'f0f0f0f0-f0f0-4f0f-8f0f-f0f0f0f0f0f0';
+
+describe('PracticeSessionStore saved selections', () => {
+  it('practises the saved words only in the directions the selection names', async () => {
+    await Effect.runPromise(
+      withMigratedTestDatabase((database) => {
+        const databaseLayer = testDatabaseLayer(database.url);
+        return Effect.gen(function* () {
+          yield* seedIntroducedCardFixture;
+          const sql = yield* Database;
+          const store = yield* PracticeSessionStore;
+          yield* sql`
+            insert into study_selections (id, course_id, entry_ids, directions)
+            values (
+              ${savedSelection}, ${fixtureCourseId}, ${`{${dueEntryId}}`},
+              '{to_native}'
+            )
+          `;
+          const asked = yield* store.loadSelection({
+            courseId: fixtureCourseId,
+            direction: 'both',
+            selection: { selectionId: savedSelection },
+            includeSwitchedOff: true,
+          });
+          expect(
+            asked.map(({ entryId, direction }) => `${entryId}:${direction}`),
+          ).toEqual([`${dueEntryId}:to_native`]);
+          expect(
+            yield* store.loadSelection({
+              courseId: fixtureCourseId,
+              direction: 'to_target',
+              selection: { selectionId: savedSelection },
+              includeSwitchedOff: true,
+            }),
+          ).toEqual([]);
+        }).pipe(
+          Effect.provide(
+            PracticeSessionStore.live.pipe(Layer.provide(databaseLayer)),
+          ),
+          Effect.provide(databaseLayer),
+        );
+      }),
+    );
+  });
+});
+
 describe('PracticeSessionStore test rounds', () => {
   it('loads the round cards not yet answered in that round', async () => {
     await Effect.runPromise(

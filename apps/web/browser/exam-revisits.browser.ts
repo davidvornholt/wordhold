@@ -119,7 +119,7 @@ const theEditFormShowsTheLastSave = async (page: Page) => {
 // Practising the same mistakes a second time asks the cards as they are
 // after the first try, so the answers count.
 const theMistakesStartFromTheLastTry = async (page: Page) => {
-  const practiseMistakes = page.getByRole('link', {
+  const practiseMistakes = page.getByRole('button', {
     name: 'Diese Fehler üben',
   });
   await practiseMistakes.click();

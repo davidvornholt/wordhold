@@ -16,6 +16,8 @@ import {
 } from '../../../shared/testing/introduced-card-fixture';
 import { SentenceStore } from './sentence-store';
 
+const pickedSelection = 'f0f0f0f0-f0f0-4f0f-8f0f-f0f0f0f0f0f0';
+
 describe('SentenceStore', () => {
   it('draws introduced words and grades against their first translated example', async () => {
     await Effect.runPromise(
@@ -53,8 +55,16 @@ describe('SentenceStore', () => {
             }),
           ).toEqual([]);
           // Picked words follow the same rule: one not met yet is left out.
+          yield* sql`
+            insert into study_selections (id, course_id, entry_ids)
+            values (
+              ${pickedSelection},
+              ${fixtureCourseId},
+              ${`{${firstReviewEntryId},${unintroducedEntryId}}`}
+            )
+          `;
           const picked = yield* store.loadSession(fixtureCourseId, {
-            entryIds: [firstReviewEntryId, unintroducedEntryId],
+            selectionId: pickedSelection,
           });
           expect(picked.map(({ entryId }) => entryId)).toEqual([
             firstReviewEntryId,

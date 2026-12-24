@@ -4,6 +4,7 @@ import { Context, Effect, Layer } from 'effect';
 import { syncRelationIntroduction } from '../../../shared/practice/relation-introduction';
 import { sessionSectionSize } from '../../../shared/session/section-policy';
 import {
+  learnedDirections,
   type PlaceSelectionData,
   selectedEntries,
   type VocabularySelectionData,
@@ -163,6 +164,8 @@ export class LearningStore extends Context.Service<
       ) => {
         const selected =
           selection === null ? sql`true` : selectedEntries(sql, selection);
+        const asked =
+          selection === null ? sql`true` : learnedDirections(sql, selection);
         return Effect.all(
           {
             items: sql<ItemRow>`
@@ -189,6 +192,7 @@ export class LearningStore extends Context.Service<
                 join courses co on co.id = e.course_id
                 join cards c on c.entry_id = e.id
                 where e.course_id = ${courseId} and ${selected}
+                  and ${asked}
                   and c.direction = any(co.directions)
                   and c.introduced_at is null
               ) section

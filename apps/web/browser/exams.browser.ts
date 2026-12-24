@@ -246,7 +246,7 @@ const theStandingShowsTheRounds = async (page: Page) => {
     page.getByRole('link', { name: 'Runde fortsetzen' }),
   ).toBeVisible();
   expect(await scanWcag22AaViolations(page)).toEqual([]);
-  await page.getByRole('link', { name: 'Diese Fehler üben' }).click();
+  await page.getByRole('button', { name: 'Diese Fehler üben' }).click();
   await expect(page).toHaveURL(studyPathPattern);
   await page.goBack();
 };
@@ -288,7 +288,7 @@ const anOpenRoundOutlivesItsLearnedCards = async (
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Neu beginnen' })).toBeHidden();
   await expect(
-    page.getByRole('link', { name: 'Jetzt kennenlernen' }),
+    page.getByRole('button', { name: 'Jetzt kennenlernen' }),
   ).toBeVisible();
   expect(await scanWcag22AaViolations(page)).toEqual([]);
 };

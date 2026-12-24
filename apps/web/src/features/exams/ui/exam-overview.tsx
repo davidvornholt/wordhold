@@ -24,7 +24,7 @@ type ExamOverviewProps = {
   // round, or learns the test's cards while there is nothing to ask. Null
   // when neither is possible.
   readonly keyAction: ReactNode | null;
-  // Learns the cards a round leaves out, as a link beside the notice about
+  // Learns the cards a round leaves out, beside the notice about
   // them; null when the learning pass has none of them or it is the key.
   readonly learnAction: ReactNode | null;
   readonly practiceMissedAction: ReactNode;

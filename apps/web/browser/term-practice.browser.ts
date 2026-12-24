@@ -54,10 +54,10 @@ const checkFailedTerms = async (page: Page) => {
   await expect(fragile).toContainText('Impuls');
   await expect(fragile.getByText('halbdurchlässige')).toHaveCount(0);
   await expect(
-    page.getByRole('link', { name: 'Biologie üben · 1 Begriff' }),
+    page.getByRole('button', { name: 'Biologie üben · 1 Begriff' }),
   ).toBeVisible();
   await expect(
-    page.getByRole('link', { name: 'Physik üben · 1 Begriff' }),
+    page.getByRole('button', { name: 'Physik üben · 1 Begriff' }),
   ).toBeVisible();
   expect(await scanWcag22AaViolations(page)).toEqual([]);
 };

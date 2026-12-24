@@ -7,7 +7,6 @@ import {
   type WordProgress,
 } from '../../../features/courses/schemas/course-units';
 import type { VocabularyFilter } from '../../../features/courses/schemas/vocabulary-search';
-import { selectedEntryIds } from '../../../features/practice/schemas/session-request';
 import type {
   PlaceSelectionData,
   VocabularySelectionData,
@@ -42,19 +41,14 @@ export const findCoursePlace = (
       : selection.unitId === search.unit,
   );
 
-// Words picked by hand, given as comma-separated entry IDs, narrow the book
-// or unit named in the search to those words. The place still names where
-// they were picked, so the screen leads back there.
+// A saved selection narrows the book or unit named in the search to its
+// words. The place still names where they were picked, so the screen leads
+// back there.
 export const courseSelection = (
   place: CoursePlace | undefined,
-  entries: string | undefined,
-): VocabularySelectionData | null => {
-  const [first, ...rest] = selectedEntryIds(entries);
-  if (first !== undefined) {
-    return { entryIds: [first, ...rest] };
-  }
-  return place === undefined ? null : place.selection;
-};
+  saved: { readonly selection: VocabularySelectionData } | null | undefined,
+): VocabularySelectionData | null =>
+  saved === undefined ? (place?.selection ?? null) : (saved?.selection ?? null);
 
 // The search parameters that narrow practice or study to a place. Without a
 // place they cover the whole course, as a subject's list does.

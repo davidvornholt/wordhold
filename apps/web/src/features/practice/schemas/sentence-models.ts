@@ -65,7 +65,8 @@ export type SentenceResult =
 const SentenceSearch = Schema.Struct({
   book: Schema.optional(Uuid),
   unit: Schema.optional(Uuid),
-  entries: Schema.optional(Schema.String),
+  // A saved study selection of words picked by hand.
+  selection: Schema.optional(Uuid),
 });
 
 export type SentenceSearchData = typeof SentenceSearch.Type;

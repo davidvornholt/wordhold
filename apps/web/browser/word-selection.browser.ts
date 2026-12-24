@@ -62,7 +62,7 @@ const theMenuWorksFromTheKeyboard = async (page: Page) => {
   await page.keyboard.press('Shift+Tab');
   await expect(menu).toHaveCount(0);
   await expect(
-    page.getByRole('link', { name: 'Sätze übersetzen' }),
+    page.getByRole('button', { name: 'Sätze übersetzen' }),
   ).toBeFocused();
   await button.click();
   await expect(menu).toBeVisible();

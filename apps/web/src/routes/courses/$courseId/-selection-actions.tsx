@@ -1,16 +1,24 @@
+import { useNavigate } from '@tanstack/react-router';
 import {
   type StudyAction,
   studyActionLabels,
 } from '../../../features/courses/ui/study-action';
+import { StudySelectionButton } from '../../../features/practice/ui/study-selection-button';
 import { ActionLink } from '../../../shared/ui/action-link';
 import type { StudyRouteSearch } from './-study-link';
 
 type SelectionActionsProps = {
   readonly courseId: string;
   readonly action: StudyAction;
-  // The selected words and where they were picked: their book's or unit's
-  // page, or the list with its filter and place.
-  readonly search: Omit<StudyRouteSearch, 'direction' | 'mode' | 'from'>;
+  // Where the words were picked: their book's or unit's page, or the list
+  // with its filter and place.
+  readonly search: Omit<
+    StudyRouteSearch,
+    'direction' | 'mode' | 'from' | 'selection' | 'exam'
+  >;
+  // False when the action covers the whole book or unit named in `search`,
+  // which needs no saved selection.
+  readonly picked: boolean;
   // Only a language course's words have example sentences to translate.
   readonly sentences: boolean;
   // The page has no key of its own, so the selection's leading action is
@@ -24,29 +32,75 @@ export const SelectionActions = ({
   courseId,
   action,
   search,
+  picked,
   sentences,
   screenKey = false,
-}: SelectionActionsProps) => (
-  <>
-    <ActionLink
-      aria-label={studyActionLabels[action.intent].name}
-      enter={screenKey && action.primary}
-      params={{ courseId }}
-      search={{ ...search, mode: action.intent }}
-      to="/courses/$courseId/study"
-      variant={action.primary ? 'primary' : 'quiet'}
-    >
-      {studyActionLabels[action.intent].label}
-    </ActionLink>
-    {sentences && action.intent === 'practice' ? (
-      <ActionLink
-        params={{ courseId }}
-        search={search}
-        to="/courses/$courseId/sentences"
-        variant="quiet"
+}: SelectionActionsProps) => {
+  const navigate = useNavigate();
+  const { label, name } = studyActionLabels[action.intent];
+  const enter = screenKey && action.primary;
+  const variant = action.primary ? 'primary' : 'quiet';
+  const translatable = sentences && action.intent === 'practice';
+  if (!picked) {
+    return (
+      <>
+        <ActionLink
+          aria-label={name}
+          enter={enter}
+          params={{ courseId }}
+          search={{ ...search, mode: action.intent }}
+          to="/courses/$courseId/study"
+          variant={variant}
+        >
+          {label}
+        </ActionLink>
+        {translatable ? (
+          <ActionLink
+            params={{ courseId }}
+            search={search}
+            to="/courses/$courseId/sentences"
+            variant="quiet"
+          >
+            Sätze übersetzen
+          </ActionLink>
+        ) : null}
+      </>
+    );
+  }
+  return (
+    <>
+      <StudySelectionButton
+        aria-label={name}
+        courseId={courseId}
+        enter={enter}
+        entryIds={action.entryIds}
+        open={(selection) =>
+          navigate({
+            params: { courseId },
+            search: { ...search, mode: action.intent, selection },
+            to: '/courses/$courseId/study',
+          })
+        }
+        variant={variant}
       >
-        Sätze übersetzen
-      </ActionLink>
-    ) : null}
-  </>
-);
+        {label}
+      </StudySelectionButton>
+      {translatable ? (
+        <StudySelectionButton
+          courseId={courseId}
+          entryIds={action.entryIds}
+          open={(selection) =>
+            navigate({
+              params: { courseId },
+              search: { ...search, selection },
+              to: '/courses/$courseId/sentences',
+            })
+          }
+          variant="quiet"
+        >
+          Sätze übersetzen
+        </StudySelectionButton>
+      ) : null}
+    </>
+  );
+};

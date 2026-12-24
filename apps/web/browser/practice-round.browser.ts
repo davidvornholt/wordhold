@@ -389,7 +389,7 @@ test('one-card sittings count in the singular, the start offers only the directi
   await page.getByRole('link', { name: 'Englisch' }).click();
   await page.getByRole('link', { name: 'Vokabelliste' }).click();
   await page.getByRole('checkbox', { name: 'the bridge auswählen' }).check();
-  await page.getByRole('link', { name: 'Auswahl üben' }).click();
+  await page.getByRole('button', { name: 'Auswahl üben' }).click();
   await page.getByRole('radio', { name: toEnglish }).check();
   await page.getByRole('link', { name: '1 Karte starten' }).click();
   await leaveTheBridgeUngraded(page);
