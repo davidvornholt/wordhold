@@ -114,6 +114,63 @@ describe('ExamService round start', () => {
   });
 });
 
+// Starts a round while another transaction holds the uncommitted `write`, and
+// commits it once the start waits for it, so the start began before the
+// write was saved.
+const startDuringWrite = <E>(
+  examId: string,
+  write: Effect.Effect<void, E, Database>,
+) =>
+  Effect.gen(function* () {
+    const service = yield* ExamService;
+    const sql = yield* Database;
+    const written = Promise.withResolvers<number>();
+    const commit = Promise.withResolvers<void>();
+    let startReturned = false;
+    const [, start] = yield* Effect.all(
+      [
+        sql.withTransaction(
+          Effect.gen(function* () {
+            const [backend] = yield* sql<{ readonly pid: number }>`
+              select pg_backend_pid() as pid
+            `;
+            yield* write;
+            written.resolve(backend?.pid ?? 0);
+            yield* Effect.promise(() => commit.promise);
+          }),
+        ),
+        Effect.gen(function* () {
+          yield* Effect.promise(() => written.promise);
+          const result = yield* Effect.result(
+            service.startRound({ examId, replacing: null }),
+          );
+          startReturned = true;
+          return result;
+        }),
+        Effect.gen(function* () {
+          const pid = yield* Effect.promise(() => written.promise);
+          let readyToCommit = false;
+          while (!readyToCommit) {
+            const [row] = yield* sql<{ readonly blocked: boolean }>`
+              select exists (
+                select 1 from pg_stat_activity
+                where datname = current_database()
+                  and ${pid} = any(pg_blocking_pids(pid))
+              ) as blocked
+            `;
+            readyToCommit = startReturned || row?.blocked === true;
+            if (!readyToCommit) {
+              yield* Effect.sleep('10 millis');
+            }
+          }
+          commit.resolve();
+        }),
+      ],
+      { concurrency: 'unbounded' },
+    ).pipe(Effect.timeout('3 seconds'));
+    return start;
+  });
+
 describe('ExamService round start beside other writes', () => {
   it('asks the test as saved by an edit that the start waited for', async () => {
     await runExamTest(
@@ -121,60 +178,39 @@ describe('ExamService round start beside other writes', () => {
         const service = yield* ExamService;
         const sql = yield* Database;
         const { examId } = yield* createLearnedExam();
-        const edited = Promise.withResolvers<number>();
-        const commitEdit = Promise.withResolvers<void>();
-        let startReturned = false;
-        const [, start] = yield* Effect.all(
-          [
-            // An edit that replaces the learned words with a new one, as
-            // `updateExam` does, holding the lock until it is told to commit.
-            sql.withTransaction(
-              Effect.gen(function* () {
-                const [backend] = yield* sql<{ readonly pid: number }>`
-                  select pg_backend_pid() as pid
-                `;
-                yield* sql`select id from exams where id = ${examId} for update`;
-                yield* sql`delete from exam_entries where exam_id = ${examId}`;
-                yield* sql`
-                  insert into exam_entries (exam_id, entry_id)
-                  values (${examId}, ${unintroducedEntryId})
-                `;
-                edited.resolve(backend?.pid ?? 0);
-                yield* Effect.promise(() => commitEdit.promise);
-              }),
-            ),
-            Effect.gen(function* () {
-              yield* Effect.promise(() => edited.promise);
-              const result = yield* Effect.result(
-                service.startRound({ examId, replacing: null }),
-              );
-              startReturned = true;
-              return result;
-            }),
-            // Commits the edit once the start waits for its lock, so the
-            // start began before the edit was saved.
-            Effect.gen(function* () {
-              const pid = yield* Effect.promise(() => edited.promise);
-              let readyToCommit = false;
-              while (!readyToCommit) {
-                const [row] = yield* sql<{ readonly blocked: boolean }>`
-                  select exists (
-                    select 1 from pg_stat_activity
-                    where datname = current_database()
-                      and ${pid} = any(pg_blocking_pids(pid))
-                  ) as blocked
-                `;
-                readyToCommit = startReturned || row?.blocked === true;
-                if (!readyToCommit) {
-                  yield* Effect.sleep('10 millis');
-                }
-              }
-              commitEdit.resolve();
-            }),
-          ],
-          { concurrency: 'unbounded' },
-        ).pipe(Effect.timeout('3 seconds'));
+        // An edit that replaces the learned words with a new one, as
+        // `updateExam` does.
+        const start = yield* startDuringWrite(
+          examId,
+          Effect.gen(function* () {
+            yield* sql`select id from exams where id = ${examId} for update`;
+            yield* sql`delete from exam_entries where exam_id = ${examId}`;
+            yield* sql`
+              insert into exam_entries (exam_id, entry_id)
+              values (${examId}, ${unintroducedEntryId})
+            `;
+          }),
+        );
         // Nothing learned, rather than a database error.
+        expect(start._tag === 'Failure' && start.failure).toBeInstanceOf(
+          ExamStateError,
+        );
+        const exam = yield* service.get(examId);
+        expect(exam.rounds).toEqual([]);
+      }),
+    );
+  });
+
+  it('starts no round when the learned words are deleted while it starts', async () => {
+    await runExamTest(
+      Effect.gen(function* () {
+        const service = yield* ExamService;
+        const sql = yield* Database;
+        const { examId } = yield* createLearnedExam();
+        const start = yield* startDuringWrite(
+          examId,
+          sql`delete from entries where id in (${dueEntryId}, ${firstReviewEntryId})`,
+        );
         expect(start._tag === 'Failure' && start.failure).toBeInstanceOf(
           ExamStateError,
         );

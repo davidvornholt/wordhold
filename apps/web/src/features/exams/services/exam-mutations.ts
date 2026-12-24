@@ -222,7 +222,12 @@ export const startExamRound = (
         if (open !== null && open !== replacing) {
           return { kind: 'round-open' } as const;
         }
-        const cards = yield* learnedCards(sql, examId);
+        // Deleting a word deletes its cards without locking the test, so
+        // the cards are locked until the round holds them. A card deleted
+        // while this waits drops out instead of failing the insert below.
+        const cards = yield* sql<{ readonly id: string }>`
+          ${learnedCards(sql, examId)} for key share of c
+        `;
         if (cards.length === 0) {
           return { kind: 'nothing-learned' } as const;
         }
