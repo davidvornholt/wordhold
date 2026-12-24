@@ -209,6 +209,11 @@ const skipWhileTheDialogCloses = async (
   expect(saves.held()).toBe(1);
   await saves.release();
   await expect.poll(saved).toBe(true);
+  // Until the skip settles with the page's reload, the closed dialog keeps
+  // its content and an opening would go nowhere.
+  await expect(
+    page.locator('dialog', { hasText: 'Kennenlernen überspringen' }),
+  ).toHaveCount(0);
 
   await openSkipDialog(page);
   await expect(toNative).toContainText('Schon kennengelernt');
