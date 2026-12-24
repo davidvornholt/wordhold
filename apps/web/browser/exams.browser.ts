@@ -288,7 +288,7 @@ const anOpenRoundOutlivesItsLearnedCards = async (
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Neu beginnen' })).toBeHidden();
   await expect(
-    page.getByRole('link', { name: 'Jetzt kennenlernen' }),
+    page.getByRole('button', { name: 'Jetzt kennenlernen' }),
   ).toBeVisible();
   expect(await scanWcag22AaViolations(page)).toEqual([]);
 };
