@@ -45,13 +45,15 @@ export const trendText = (last: RoundScore, previous: RoundScore): string => {
 // each bar to carry its own label on a phone.
 export const chartedRounds = 8;
 
+// `rounds` come newest first, in the database's order, which also tells
+// apart rounds whose starts differ by less than a millisecond.
 export const completedRounds = (
   rounds: ReadonlyArray<RoundScore>,
 ): ReadonlyArray<RoundScore> =>
   rounds
     .filter((round) => round.completed)
-    .sort((a, b) => a.startedAt.getTime() - b.startedAt.getTime())
-    .slice(-chartedRounds);
+    .slice(0, chartedRounds)
+    .reverse();
 
 export type RoundPart = {
   readonly kind: 'right-twice' | 'right-last' | 'right' | 'wrong';

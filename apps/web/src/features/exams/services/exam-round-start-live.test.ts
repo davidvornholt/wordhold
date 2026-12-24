@@ -174,7 +174,10 @@ describe('ExamService round start beside other writes', () => {
           ],
           { concurrency: 'unbounded' },
         ).pipe(Effect.timeout('3 seconds'));
-        expect(start._tag).toBe('Failure');
+        // Nothing learned, rather than a database error.
+        expect(start._tag === 'Failure' && start.failure).toBeInstanceOf(
+          ExamStateError,
+        );
         const exam = yield* service.get(examId);
         expect(exam.rounds).toEqual([]);
       }),
@@ -202,6 +205,13 @@ describe('ExamService round start beside other writes', () => {
           started.roundId,
           stored?.id,
         ]);
+        // Later, not tied and sorted by ID.
+        const [order] = yield* sql<{ readonly later: boolean }>`
+          select n.started_at > s.started_at as later
+          from exam_rounds n, exam_rounds s
+          where n.id = ${started.roundId} and s.id = ${stored?.id ?? null}
+        `;
+        expect(order?.later).toBeTrue();
       }),
     );
   });
