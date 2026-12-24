@@ -14,7 +14,8 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 const toNativePattern = /^Englisch → Deutsch/u;
 const toTargetPattern = /^Deutsch → Englisch/u;
-const cardStartPattern = /Karten? starten/u;
+const cardStartPattern = /^2 Karten starten/u;
+const mixedPattern = /^Gemischt/u;
 const examPattern = /\/exams\/[^/?]+$/u;
 // More words than the addresses that listed every entry ID could carry: at
 // about 200 the server refused them as too large (#385).
@@ -152,8 +153,10 @@ test('a test of only synonyms and antonyms learns its words first', async ({
   // The word's synonym and antonym cards are learned with it. The other
   // translation direction isn't asked, so nothing is left to learn.
   await page.getByRole('link', { name: 'Jetzt üben' }).click();
+  await expect(page.getByRole('radio')).toHaveCount(3);
+  await page.getByRole('radio', { name: mixedPattern }).check();
   await expect(
-    page.getByRole('link', { name: cardStartPattern }).first(),
+    page.getByRole('link', { name: cardStartPattern }),
   ).toBeVisible();
   await expect(page.getByText('noch nicht kennengelernt')).toHaveCount(0);
   expect(await scanWcag22AaViolations(page)).toEqual([]);
