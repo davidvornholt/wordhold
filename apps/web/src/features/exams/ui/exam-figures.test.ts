@@ -124,17 +124,17 @@ describe('missedPractice', () => {
       missedPractice([missed('a', 'to_native'), missed('b', 'to_native')]),
     ).toEqual({
       entryIds: ['a', 'b'],
-      directions: ['to_native'],
+      cardIds: ['a-to_native', 'b-to_native'],
       direction: 'to_native',
     });
   });
 
-  it('practises every direction once the missed cards differ', () => {
+  it('asks only the missed cards once they differ in direction', () => {
     expect(
-      missedPractice([missed('a', 'to_native'), missed('a', 'to_target')]),
+      missedPractice([missed('a', 'to_native'), missed('b', 'to_target')]),
     ).toEqual({
-      entryIds: ['a'],
-      directions: ['to_target', 'to_native'],
+      entryIds: ['a', 'b'],
+      cardIds: ['a-to_native', 'b-to_target'],
       direction: 'both',
     });
   });

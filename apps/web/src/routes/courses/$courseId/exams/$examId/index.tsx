@@ -114,14 +114,14 @@ const RoundControls = ({
 
 const MissedPracticeButton = ({ exam }: { readonly exam: ExamDetail }) => {
   const navigate = useNavigate();
-  const { entryIds, directions, direction } = missedPractice(
+  const { entryIds, cardIds, direction } = missedPractice(
     exam.readiness.missed,
   );
   return (
     <StudySelectionButton
       className="w-fit"
+      cardIds={cardIds}
       courseId={exam.courseId}
-      directions={directions}
       entryIds={entryIds}
       open={(selection) =>
         navigate({

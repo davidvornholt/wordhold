@@ -43,9 +43,19 @@ export const selectedEntries = (
   )`;
 };
 
+// Matches the cards `c` of the selected rows that a saved selection limits
+// itself to: the cards missed in a test's round.
+const savedCards = (sql: Database, selectionId: string) =>
+  sql`not exists (
+    select 1 from study_selections s
+    where s.id = ${selectionId}
+      and s.card_ids is not null
+      and c.id <> all(s.card_ids)
+  )`;
+
 // Matches the cards `c` of the selected rows that the selection asks: a saved
-// selection may be limited to a test's directions.
-export const selectedDirections = (
+// selection may be limited to a test's directions or to certain cards.
+export const selectedCards = (
   sql: Database,
   selection: VocabularySelectionData,
 ) =>
@@ -55,7 +65,7 @@ export const selectedDirections = (
         where s.id = ${selection.selectionId}
           and s.directions is not null
           and c.direction <> all(s.directions)
-      )`
+      ) and ${savedCards(sql, selection.selectionId)}`
     : sql`true`;
 
 // Matches the cards `c` of the selected rows that learning introduces. A
@@ -76,5 +86,5 @@ export const learnedDirections = (
           and (s.directions && co.directions
             or not s.directions && ${relationDirectionArray}::answer_direction[])
           and c.direction <> all(s.directions)
-      )`
+      ) and ${savedCards(sql, selection.selectionId)}`
     : sql`true`;

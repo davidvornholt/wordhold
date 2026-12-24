@@ -223,3 +223,54 @@ describe('StudySelectionStore counts and retention', () => {
     );
   });
 });
+
+describe('StudySelectionStore cards', () => {
+  it('keeps only the given cards of the saved words', async () => {
+    await Effect.runPromise(
+      withMigratedTestDatabase((database) =>
+        Effect.gen(function* () {
+          yield* seedIntroducedCardFixture;
+          const sql = yield* Database;
+          const store = yield* StudySelectionStore;
+          const cards = yield* sql<{
+            readonly id: string;
+            readonly entryId: string;
+          }>`
+            select id, entry_id as "entryId" from cards
+            where entry_id in (${dueEntryId}, ${firstReviewEntryId})
+              and direction = 'to_native'
+          `;
+          const dueCard = cards.find((card) => card.entryId === dueEntryId);
+          const otherWordCard = cards.find(
+            (card) => card.entryId === firstReviewEntryId,
+          );
+          if (dueCard === undefined || otherWordCard === undefined) {
+            throw new Error('The fixture has no such cards.');
+          }
+          // A card of a word that isn't saved is left out.
+          const selectionId = yield* store.save({
+            courseId: fixtureCourseId,
+            entryIds: [dueEntryId],
+            cardIds: [dueCard.id, otherWordCard.id],
+          });
+          const [row] = yield* sql<{ readonly cardIds: ReadonlyArray<string> }>`
+            select card_ids::text[] as "cardIds"
+            from study_selections where id = ${selectionId ?? missingSelection}
+          `;
+          expect(row?.cardIds).toEqual([dueCard.id]);
+          // Only cards of other words save nothing, rather than every card.
+          expect(
+            yield* store.save({
+              courseId: fixtureCourseId,
+              entryIds: [dueEntryId],
+              cardIds: [otherWordCard.id],
+            }),
+          ).toBeUndefined();
+        }).pipe(
+          Effect.provide(storeLayer(database.url)),
+          Effect.provide(testDatabaseLayer(database.url)),
+        ),
+      ),
+    );
+  });
+});

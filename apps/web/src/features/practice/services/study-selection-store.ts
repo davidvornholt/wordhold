@@ -30,8 +30,9 @@ export type StudySelectionInfo = {
 export class StudySelectionStore extends Context.Service<
   StudySelectionStore,
   {
-    // Keeps only the words of the course. Undefined when none of them is
-    // there, such as when they were deleted meanwhile.
+    // Keeps only the words of the course, and only the given cards of those
+    // words. Undefined when none of them is there, such as when they were
+    // deleted meanwhile.
     readonly save: (
       data: SaveStudySelectionData,
     ) => Effect.Effect<string | undefined, PracticeDatabaseError>;
@@ -50,6 +51,7 @@ export class StudySelectionStore extends Context.Service<
         courseId,
         entryIds,
         directions,
+        cardIds,
       }: SaveStudySelectionData) =>
         sql
           .withTransaction(
@@ -58,14 +60,30 @@ export class StudySelectionStore extends Context.Service<
                 delete from study_selections
                 where created_at < now() - make_interval(days => ${retentionDays})
               `;
+              const asked =
+                cardIds === undefined ? null : `{${cardIds.join(',')}}`;
+              // Given cards that are all gone save nothing, because a null
+              // `card_ids` would open every card of the words.
               const rows = yield* sql<{ readonly id: string }>`
-                insert into study_selections (course_id, entry_ids, directions)
-                select ${courseId}, array_agg(e.id order by e.id),
-                  ${directions === undefined ? null : `{${directions.join(',')}}`}::answer_direction[]
-                from entries e
-                where e.course_id = ${courseId}
-                  and e.id = any(${`{${entryIds.join(',')}}`}::uuid[])
-                having count(*) > 0
+                with kept as (
+                  select e.id from entries e
+                  where e.course_id = ${courseId}
+                    and e.id = any(${`{${entryIds.join(',')}}`}::uuid[])
+                ), kept_cards as (
+                  select c.id from cards c
+                  where c.id = any(${asked}::uuid[])
+                    and c.entry_id in (select id from kept)
+                )
+                insert into study_selections (
+                  course_id, entry_ids, directions, card_ids
+                )
+                select ${courseId},
+                  (select array_agg(id order by id) from kept),
+                  ${directions === undefined ? null : `{${directions.join(',')}}`}::answer_direction[],
+                  (select array_agg(id order by id) from kept_cards)
+                where exists (select 1 from kept)
+                  and (${asked}::uuid[] is null
+                    or exists (select 1 from kept_cards))
                 returning id
               `;
               return rows[0]?.id;
@@ -85,6 +103,7 @@ export class StudySelectionStore extends Context.Service<
               where e.id = any(s.entry_ids) and e.course_id = s.course_id
                 and c.introduced_at is null
                 and (s.directions is null or c.direction = any(s.directions))
+                and (s.card_ids is null or c.id = any(s.card_ids))
             ) as "unlearnedCards"
           from study_selections s
           join courses co on co.id = s.course_id

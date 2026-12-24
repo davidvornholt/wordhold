@@ -161,6 +161,9 @@ export const studySelections = pgTable(
     directions: answerDirectionEnum('directions')
       .array()
       .$type<Array<AnswerDirection>>(),
+    // The cards missed in a test's last round, so practising its mistakes
+    // asks only those and not every direction of their words.
+    cardIds: uuid('card_ids').array(),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -174,6 +177,10 @@ export const studySelections = pgTable(
     check(
       'study_selections_directions_non_empty',
       sql`${table.directions} is null or cardinality(${table.directions}) > 0`,
+    ),
+    check(
+      'study_selections_card_ids_non_empty',
+      sql`${table.cardIds} is null or cardinality(${table.cardIds}) > 0`,
     ),
   ],
 );

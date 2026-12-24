@@ -96,17 +96,15 @@ export const roundStatus = (round: RoundScore, open: boolean): string => {
   return open ? `läuft · ${progress}` : `abgebrochen · ${progress}`;
 };
 
-// What practising the missed cards covers: their words, only in the
-// directions they were missed in, starting with the one direction they share
-// or with all of them.
+// What practising the missed cards covers: exactly those cards, starting
+// with the one direction they share or with all of them.
 export const missedPractice = (missed: ReadonlyArray<MissedCard>) => {
-  const directions = answerDirections.filter((direction) =>
+  const [only, ...others] = answerDirections.filter((direction) =>
     missed.some((card) => card.direction === direction),
   );
-  const [only, ...others] = directions;
   return {
     entryIds: [...new Set(missed.map((card) => card.entryId))],
-    directions,
+    cardIds: missed.map((card) => card.cardId),
     direction: only !== undefined && others.length === 0 ? only : 'both',
   } as const;
 };
