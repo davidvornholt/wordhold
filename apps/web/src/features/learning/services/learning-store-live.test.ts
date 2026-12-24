@@ -71,6 +71,8 @@ const seed = Effect.gen(function* () {
 
 const savedSelection = 'f0f0f0f0-f0f0-4f0f-8f0f-f0f0f0f0f0f0';
 const nativeOnlySelection = 'f1f1f1f1-f1f1-4f1f-8f1f-f1f1f1f1f1f1';
+const relationsSelection = 'f2f2f2f2-f2f2-4f2f-8f2f-f2f2f2f2f2f2';
+const switchedOffSelection = 'f3f3f3f3-f3f3-4f3f-8f3f-f3f3f3f3f3f3';
 
 describe('Learning selection store live', () => {
   it('loads only selected vocabulary from the matching course', async () => {
@@ -144,6 +146,38 @@ describe('Learning selection store live', () => {
           expect(nativeOnly.items).toEqual([
             expect.objectContaining({ cardId: nativeCard }),
           ]);
+          // Synonyms and antonyms come with their word, so a selection of
+          // only those learns the word in every direction the course learns.
+          // So does one whose translation direction the course switched off.
+          yield* sql`
+            insert into study_selections (id, course_id, entry_ids, directions)
+            values
+              (${relationsSelection}, ${courseA}, ${`{${entryA}}`},
+                '{to_synonym}'),
+              (${switchedOffSelection}, ${courseA}, ${`{${entryA}}`},
+                '{to_native,to_antonym}')
+          `;
+          const relations = yield* service.getSelection(courseA, {
+            selectionId: relationsSelection,
+          });
+          expect(
+            relations.directions.map(({ direction }) => direction),
+          ).toEqual(['to_target', 'to_native']);
+          yield* sql`
+            update courses set directions = '{to_target}' where id = ${courseA}
+          `;
+          const switchedOff = yield* service.getSelection(courseA, {
+            selectionId: switchedOffSelection,
+          });
+          expect(switchedOff.directions).toEqual([
+            { direction: 'to_target', unintroduced: 1 },
+          ]);
+          // Without synonyms or antonyms, a selection keeps to its own
+          // directions even then.
+          const stillNativeOnly = yield* service.getSelection(courseA, {
+            selectionId: nativeOnlySelection,
+          });
+          expect(stillNativeOnly.items).toEqual([]);
         }).pipe(Effect.provide(serviceLayer));
       }),
     );

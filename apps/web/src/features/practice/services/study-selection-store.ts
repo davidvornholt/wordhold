@@ -1,5 +1,6 @@
 import { Database } from '@wordhold/db/client';
 import { Context, Effect, Layer } from 'effect';
+import { relationDirectionArray } from '../../../shared/session/vocabulary-selection';
 import { PracticeDatabaseError } from '../errors/practice-errors';
 import type { SaveStudySelectionData } from '../schemas/study-selection';
 
@@ -14,6 +15,14 @@ const databaseError = (operation: string) => (cause: unknown) =>
     message: 'Die Auswahl konnte nicht geladen werden.',
   });
 
+// What the study screen needs to know about a saved selection beyond its
+// words: whether learning has to use directions the test doesn't ask,
+// because it asks synonyms or antonyms and the course learns none of the
+// translation directions it asks.
+export type StudySelectionInfo = {
+  readonly learnsUnaskedDirections: boolean;
+};
+
 export class StudySelectionStore extends Context.Service<
   StudySelectionStore,
   {
@@ -22,10 +31,11 @@ export class StudySelectionStore extends Context.Service<
     readonly save: (
       data: SaveStudySelectionData,
     ) => Effect.Effect<string | undefined, PracticeDatabaseError>;
-    readonly exists: (
+    // Undefined once none of its words is left, so it selects nothing.
+    readonly find: (
       courseId: string,
       selectionId: string,
-    ) => Effect.Effect<boolean, PracticeDatabaseError>;
+    ) => Effect.Effect<StudySelectionInfo | undefined, PracticeDatabaseError>;
   }
 >()('wordhold/StudySelectionStore') {
   static readonly live = Layer.effect(
@@ -58,17 +68,25 @@ export class StudySelectionStore extends Context.Service<
             }),
           )
           .pipe(Effect.mapError(databaseError('save study selection')));
-      const exists = (courseId: string, selectionId: string) =>
-        sql<{ readonly found: boolean }>`
-          select exists(
-            select 1 from study_selections
-            where id = ${selectionId} and course_id = ${courseId}
-          ) as found
+      const find = (courseId: string, selectionId: string) =>
+        sql<StudySelectionInfo>`
+          select coalesce(
+              s.directions && ${relationDirectionArray}::answer_direction[]
+                and not (s.directions && co.directions),
+              false
+            ) as "learnsUnaskedDirections"
+          from study_selections s
+          join courses co on co.id = s.course_id
+          where s.id = ${selectionId} and s.course_id = ${courseId}
+            and exists (
+              select 1 from entries e
+              where e.id = any(s.entry_ids) and e.course_id = s.course_id
+            )
         `.pipe(
-          Effect.map((rows) => rows[0]?.found === true),
+          Effect.map((rows) => rows[0]),
           Effect.mapError(databaseError('find study selection')),
         );
-      return { save, exists };
+      return { save, find };
     }),
   );
 }

@@ -46,9 +46,9 @@ export const findCoursePlace = (
 // back there.
 export const courseSelection = (
   place: CoursePlace | undefined,
-  saved: VocabularySelectionData | null | undefined,
+  saved: { readonly selection: VocabularySelectionData } | null | undefined,
 ): VocabularySelectionData | null =>
-  saved === undefined ? (place?.selection ?? null) : saved;
+  saved === undefined ? (place?.selection ?? null) : (saved?.selection ?? null);
 
 // The search parameters that narrow practice or study to a place. Without a
 // place they cover the whole course, as a subject's list does.

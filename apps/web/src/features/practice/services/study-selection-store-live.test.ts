@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { Database } from '@wordhold/db/client';
+import type { AnswerDirection } from '@wordhold/db/schema/directions';
 import {
   testDatabaseLayer,
   withMigratedTestDatabase,
@@ -36,12 +37,14 @@ const seedOtherCourse = Effect.gen(function* () {
   `;
 });
 
+const storeLayer = (url: string) =>
+  StudySelectionStore.live.pipe(Layer.provide(testDatabaseLayer(url)));
+
 describe('StudySelectionStore', () => {
   it('saves only the course’s words and finds the selection in that course', async () => {
     await Effect.runPromise(
-      withMigratedTestDatabase((database) => {
-        const databaseLayer = testDatabaseLayer(database.url);
-        return Effect.gen(function* () {
+      withMigratedTestDatabase((database) =>
+        Effect.gen(function* () {
           yield* seedIntroducedCardFixture;
           yield* seedOtherCourse;
           const sql = yield* Database;
@@ -51,28 +54,28 @@ describe('StudySelectionStore', () => {
             entryIds: [dueEntryId, firstReviewEntryId, otherCourseEntry],
             directions: ['to_native'],
           });
-          expect(selectionId).toBeString();
+          if (selectionId === undefined) {
+            throw new Error('The selection was not saved.');
+          }
           const [row] = yield* sql<{
             readonly entryIds: ReadonlyArray<string>;
             readonly directions: ReadonlyArray<string>;
           }>`
             select entry_ids::text[] as "entryIds",
               directions::text[] as directions
-            from study_selections where id = ${selectionId ?? null}
+            from study_selections where id = ${selectionId}
           `;
           expect([...(row?.entryIds ?? [])].sort()).toEqual(
             [dueEntryId, firstReviewEntryId].sort(),
           );
           expect(row?.directions).toEqual(['to_native']);
+          expect(yield* store.find(fixtureCourseId, selectionId)).toEqual({
+            learnsUnaskedDirections: false,
+          });
+          expect(yield* store.find(otherCourseId, selectionId)).toBeUndefined();
           expect(
-            yield* store.exists(fixtureCourseId, selectionId ?? ''),
-          ).toBeTrue();
-          expect(
-            yield* store.exists(otherCourseId, selectionId ?? ''),
-          ).toBeFalse();
-          expect(
-            yield* store.exists(fixtureCourseId, missingSelection),
-          ).toBeFalse();
+            yield* store.find(fixtureCourseId, missingSelection),
+          ).toBeUndefined();
           // Words of another course save nothing.
           expect(
             yield* store.save({
@@ -80,21 +83,66 @@ describe('StudySelectionStore', () => {
               entryIds: [otherCourseEntry],
             }),
           ).toBeUndefined();
+          // Once none of its words is left, it selects nothing.
+          yield* sql`
+            delete from entries
+            where id in (${dueEntryId}, ${firstReviewEntryId})
+          `;
+          expect(
+            yield* store.find(fixtureCourseId, selectionId),
+          ).toBeUndefined();
         }).pipe(
-          Effect.provide(
-            StudySelectionStore.live.pipe(Layer.provide(databaseLayer)),
-          ),
-          Effect.provide(databaseLayer),
-        );
-      }),
+          Effect.provide(storeLayer(database.url)),
+          Effect.provide(testDatabaseLayer(database.url)),
+        ),
+      ),
+    );
+  });
+
+  it('says when learning needs a direction the selection doesn’t ask', async () => {
+    await Effect.runPromise(
+      withMigratedTestDatabase((database) =>
+        Effect.gen(function* () {
+          yield* seedIntroducedCardFixture;
+          const sql = yield* Database;
+          const store = yield* StudySelectionStore;
+          const learnsUnasked = (
+            directions: ReadonlyArray<AnswerDirection> | undefined,
+          ) =>
+            Effect.gen(function* () {
+              const selectionId = yield* store.save({
+                courseId: fixtureCourseId,
+                entryIds: [dueEntryId],
+                directions,
+              });
+              const info = yield* store.find(
+                fixtureCourseId,
+                selectionId ?? missingSelection,
+              );
+              return info?.learnsUnaskedDirections;
+            });
+          expect(yield* learnsUnasked(undefined)).toBeFalse();
+          expect(yield* learnsUnasked(['to_native', 'to_synonym'])).toBeFalse();
+          // Synonyms and antonyms are asked once their word is learned.
+          expect(yield* learnsUnasked(['to_synonym'])).toBeTrue();
+          // So is a direction the course has switched off.
+          yield* sql`
+            update courses set directions = '{to_target}'
+            where id = ${fixtureCourseId}
+          `;
+          expect(yield* learnsUnasked(['to_native', 'to_synonym'])).toBeTrue();
+        }).pipe(
+          Effect.provide(storeLayer(database.url)),
+          Effect.provide(testDatabaseLayer(database.url)),
+        ),
+      ),
     );
   });
 
   it('deletes selections past their retention when it saves a new one', async () => {
     await Effect.runPromise(
-      withMigratedTestDatabase((database) => {
-        const databaseLayer = testDatabaseLayer(database.url);
-        return Effect.gen(function* () {
+      withMigratedTestDatabase((database) =>
+        Effect.gen(function* () {
           yield* seedIntroducedCardFixture;
           const sql = yield* Database;
           const store = yield* StudySelectionStore;
@@ -112,18 +160,16 @@ describe('StudySelectionStore', () => {
             entryIds: [dueEntryId],
           });
           expect(
-            yield* store.exists(fixtureCourseId, old?.id ?? ''),
-          ).toBeFalse();
+            yield* store.find(fixtureCourseId, old?.id ?? missingSelection),
+          ).toBeUndefined();
           expect(
-            yield* store.exists(fixtureCourseId, recent?.id ?? ''),
-          ).toBeTrue();
+            yield* store.find(fixtureCourseId, recent?.id ?? missingSelection),
+          ).toBeDefined();
         }).pipe(
-          Effect.provide(
-            StudySelectionStore.live.pipe(Layer.provide(databaseLayer)),
-          ),
-          Effect.provide(databaseLayer),
-        );
-      }),
+          Effect.provide(storeLayer(database.url)),
+          Effect.provide(testDatabaseLayer(database.url)),
+        ),
+      ),
     );
   });
 });

@@ -13,6 +13,7 @@ import { bookName, courseName, englishCourse } from './new-vocabulary';
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 const toNativePattern = /^Englisch → Deutsch/u;
+const toTargetPattern = /^Deutsch → Englisch/u;
 const examPattern = /\/exams\/[^/?]+$/u;
 // More words than the addresses that listed every entry ID could carry: at
 // about 200 the server refused them as too large (#385).
@@ -24,13 +25,13 @@ const unmetWords = (unit: string): ReadonlyArray<SampleWord> =>
     word(`${unit} word ${index + 1}`, `${unit} Wort ${index + 1}`, 'unmet'),
   );
 
-// A test over every word of the course that asks only English to German.
-const addOneWayExam = (userId: string) =>
+// A test over every word of the course that asks only the given directions.
+const addExam = (userId: string, directions: string) =>
   Effect.gen(function* () {
     const sql = yield* Database;
     const [exam] = yield* sql<{ readonly id: string }>`
       insert into exams (course_id, name, directions)
-      select id, 'Großer Test', '{to_native}' from courses
+      select id, 'Großer Test', ${directions}::answer_direction[] from courses
       where owner_id = ${userId}
       returning id
     `;
@@ -54,7 +55,8 @@ test('a test or a selection of hundreds of words is learned from its page', asyn
       ),
     ],
   });
-  await database(addOneWayExam(userId));
+  // It asks only English to German.
+  await database(addExam(userId, '{to_native}'));
 
   // The test's words are learned only in the direction it asks.
   await page.getByRole('link', { exact: true, name: courseName }).click();
@@ -108,4 +110,49 @@ test('a test or a selection of hundreds of words is learned from its page', asyn
   expect(await scanWcag22AaViolations(page)).toEqual([]);
   await expect(page.getByText('Welche Richtung?')).toBeVisible();
   expect(page.url().length).toBeLessThan(500);
+});
+
+// Synonyms and antonyms are asked once their word is learned, so a test of
+// only those learns its words in a direction it doesn't ask, and says so.
+test('a test of only synonyms learns its words first', async ({
+  page,
+  signUp,
+  database,
+}) => {
+  const { userId } = await signUp({
+    courses: [
+      englishCourse(
+        {
+          [units[0]]: [
+            word('happy', 'glücklich', 'unmet', {
+              related: { synonyms: ['glad'], antonyms: [] },
+            }),
+          ],
+        },
+        { practisesRelatedWords: true },
+      ),
+    ],
+  });
+  await database(addExam(userId, '{to_synonym}'));
+  await page.getByRole('link', { exact: true, name: courseName }).click();
+  await page.getByRole('link', { name: 'Großer Test' }).click();
+  await page.getByRole('button', { name: 'Jetzt kennenlernen' }).click();
+  await expect(
+    page.getByText('Weil dieser Test keine Übersetzungsrichtung abfragt', {
+      exact: false,
+    }),
+  ).toBeVisible();
+  expect(await scanWcag22AaViolations(page)).toEqual([]);
+  await page.getByRole('radio', { name: toTargetPattern }).check();
+  await page.getByRole('link', { name: '1 Vokabel kennenlernen' }).click();
+  const field = page.getByLabel('Schreib die Antwort');
+  await field.fill('happy');
+  await field.press('Enter');
+  await expect(page.getByRole('link', { name: 'Jetzt üben' })).toBeVisible();
+
+  // The word's synonym card is learned with it, so the test has a round.
+  await page.getByRole('link', { name: 'Test', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Runde starten' }),
+  ).toBeVisible();
 });

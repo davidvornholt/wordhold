@@ -25,6 +25,7 @@ import { notFoundOnMissingRecord } from '../../../shared/routing/missing-record'
 import { focusShell } from '../../../shared/routing/shell';
 import { ActionLink } from '../../../shared/ui/action-link';
 import { BackLink } from '../../../shared/ui/back-link';
+import { Callout } from '../../../shared/ui/callout';
 import { FocusLayout } from '../../../shared/ui/focus-layout';
 import { RoundNotice } from '../../../shared/ui/round-notice';
 import {
@@ -258,12 +259,27 @@ const StudyPracticeStart = ({
   );
 };
 
+// A test's synonym and antonym cards are asked once their word is learned.
+// When the course learns none of the translation directions the test asks,
+// its words are learned in one the test doesn't ask, and the screen says why.
+const UnaskedDirectionsNote = () => (
+  <Callout className="mb-6 max-w-[44em]" tone="neutral">
+    <p>
+      Synonyme und Gegenteile fragt Wordhold erst ab, wenn du ihr Wort
+      kennengelernt hast. Weil dieser Test keine Übersetzungsrichtung abfragt,
+      die du gerade lernst, lernst du die Wörter hier in einer Richtung kennen,
+      die der Test selbst nicht abfragt.
+    </p>
+  </Callout>
+);
+
 const StudyScreen = () => {
   const {
     availableDirections,
     course,
     direction,
     learningPass,
+    learnsUnaskedDirections,
     mode,
     place,
     preview,
@@ -312,12 +328,15 @@ const StudyScreen = () => {
     );
   } else if (mode === 'learn') {
     content = (
-      <StudyLearning
-        courseId={course.id}
-        direction={direction}
-        pass={learningPass}
-        subject={course}
-      />
+      <>
+        {learnsUnaskedDirections ? <UnaskedDirectionsNote /> : null}
+        <StudyLearning
+          courseId={course.id}
+          direction={direction}
+          pass={learningPass}
+          subject={course}
+        />
+      </>
     );
   } else if (session === null) {
     content = (

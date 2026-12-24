@@ -10,10 +10,8 @@ type StudySelectionButtonProps = {
   readonly entryIds: ReadonlyArray<string>;
   // A test's directions, so its words are studied only in those.
   readonly directions?: ReadonlyArray<AnswerDirection>;
-  // Opens the screen that studies the saved selection.
   readonly open: (selectionId: string) => Promise<void>;
   readonly variant?: ActionVariant;
-  // The screen's key, as on Button.
   readonly enter?: boolean;
   readonly className?: string;
   readonly 'aria-label'?: string;

@@ -13,7 +13,6 @@ const studySelectionRuntime = ManagedRuntime.make(
 );
 
 // Sent as a POST, because a test or a selection may hold thousands of words.
-// The store keeps only the words of this course.
 export const saveStudySelection = createServerFn({ method: 'POST' })
   .validator(decodeSaveStudySelection)
   .handler(async ({ data }) => {
@@ -33,7 +32,10 @@ export const findStudySelection = createServerFn()
     await requestMember({ courses: [data.courseId] });
     return studySelectionRuntime.runPromise(
       Effect.flatMap(StudySelectionStore, (store) =>
-        store.exists(data.courseId, data.selectionId),
+        Effect.map(
+          store.find(data.courseId, data.selectionId),
+          (info) => info ?? null,
+        ),
       ),
     );
   });

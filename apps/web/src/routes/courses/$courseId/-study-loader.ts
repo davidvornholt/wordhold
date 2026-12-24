@@ -96,6 +96,7 @@ export const loadStudyData = async (
       availableDirections: [],
       course,
       direction: undefined,
+      learnsUnaskedDirections: false,
       learningPass: null,
       mode: 'practice' as const,
       preview: { items: [] },
@@ -109,5 +110,11 @@ export const loadStudyData = async (
     deps.mode === 'learn'
       ? await loadLearningMode(course.id, selection, deps)
       : await loadPracticeMode(course.id, selection, deps);
-  return { ...mode, course, place, selection };
+  return {
+    ...mode,
+    course,
+    learnsUnaskedDirections: saved?.learnsUnaskedDirections ?? false,
+    place,
+    selection,
+  };
 };

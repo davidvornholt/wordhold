@@ -4,8 +4,8 @@ import { Context, Effect, Layer } from 'effect';
 import { syncRelationIntroduction } from '../../../shared/practice/relation-introduction';
 import { sessionSectionSize } from '../../../shared/session/section-policy';
 import {
+  learnedDirections,
   type PlaceSelectionData,
-  selectedDirections,
   selectedEntries,
   type VocabularySelectionData,
 } from '../../../shared/session/vocabulary-selection';
@@ -165,7 +165,7 @@ export class LearningStore extends Context.Service<
         const selected =
           selection === null ? sql`true` : selectedEntries(sql, selection);
         const asked =
-          selection === null ? sql`true` : selectedDirections(sql, selection);
+          selection === null ? sql`true` : learnedDirections(sql, selection);
         return Effect.all(
           {
             items: sql<ItemRow>`

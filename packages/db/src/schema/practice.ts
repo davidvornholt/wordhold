@@ -147,8 +147,7 @@ export const judgeCache = pgTable(
 // Words picked to learn or practise together, such as a selection in the
 // vocabulary list or a test's unlearned words. The study screen's address
 // names the row instead of carrying every entry ID, which would outgrow the
-// limits on a request's size. A row never changes, and rows older than the
-// retention in the study selection store are deleted when a new one is saved.
+// limits on a request's size. A row never changes.
 export const studySelections = pgTable(
   'study_selections',
   {
