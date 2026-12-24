@@ -177,8 +177,7 @@ const learnedCards = (sql: Database, examId: string) => sql`
   where x.id = ${examId} and c.introduced_at is not null
 `;
 
-// The test's newest round while one of its cards has no answer yet. A newer
-// round gives up any older one, so only the newest can be open.
+// The open round as `openRound` in exam-results.ts defines it.
 const openRoundId = (sql: Database, examId: string) =>
   sql<{ readonly id: string }>`
     select r.id

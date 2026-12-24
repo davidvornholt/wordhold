@@ -73,6 +73,18 @@ const writeRounds = (examId: string, rounds: ReadonlyArray<Round>) =>
     }
   });
 
+// The learner's cards of the test count as not learned yet again, as when
+// the test's words are swapped for new ones.
+const unlearnTheTest = (examId: string) =>
+  Effect.gen(function* () {
+    const sql = yield* Database;
+    yield* sql`
+      update cards c set introduced_at = null
+      from exam_entries xe
+      where xe.exam_id = ${examId} and c.entry_id = xe.entry_id
+    `;
+  });
+
 // Older tests of the course, made before this one or after it.
 const addExams = (
   courseId: string,
@@ -195,8 +207,6 @@ const aNewTestWaitsForItsFirstRound = async (page: Page) => {
   expect(await scanWcag22AaViolations(page)).toEqual([]);
 };
 
-// The page still offers to start a round after one began elsewhere. Starting
-// from it leaves that round open and shows it instead.
 const anOutdatedPageKeepsTheOpenRound = async (page: Page) => {
   await page.getByRole('button', { name: 'Runde starten' }).click();
   await expect(page.getByRole('alert')).toHaveText(
@@ -266,6 +276,23 @@ const olderTestsFoldAway = async (page: Page) => {
   ).toBeVisible();
 };
 
+// A round begun before the test lost its learned cards can still be
+// continued, but not started over.
+const anOpenRoundOutlivesItsLearnedCards = async (
+  page: Page,
+  examPath: string,
+) => {
+  await page.goto(examPath);
+  await expect(
+    page.getByRole('link', { name: 'Runde fortsetzen' }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Neu beginnen' })).toBeHidden();
+  await expect(
+    page.getByRole('link', { name: 'Jetzt kennenlernen' }),
+  ).toBeVisible();
+  expect(await scanWcag22AaViolations(page)).toEqual([]);
+};
+
 test('a test is put together, shows its standing and folds away behind newer ones', async ({
   page,
   signUp,
@@ -293,7 +320,8 @@ test('a test is put together, shows its standing and folds away behind newer one
 
   await aTestIsPutTogether(page);
   await aNewTestWaitsForItsFirstRound(page);
-  const ids = examPathPattern.exec(new URL(page.url()).pathname)?.groups;
+  const examPath = new URL(page.url()).pathname;
+  const ids = examPathPattern.exec(examPath)?.groups;
   await database(writeRounds(ids?.exam ?? '', pastRounds));
   await anOutdatedPageKeepsTheOpenRound(page);
   await theStandingShowsTheRounds(page);
@@ -306,5 +334,7 @@ test('a test is put together, shows its standing and folds away behind newer one
     ]),
   );
   await olderTestsFoldAway(page);
+  await database(unlearnTheTest(ids?.exam ?? ''));
+  await anOpenRoundOutlivesItsLearnedCards(page, examPath);
   expect(pageErrors).toEqual([]);
 });
