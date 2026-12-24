@@ -56,6 +56,15 @@ describe('completedRounds', () => {
       completedRounds([open, ...[...rounds].reverse()]).map((r) => r.id),
     ).toEqual(rounds.slice(-chartedRounds).map((r) => r.id));
   });
+
+  it('keeps the order of rounds that started within one millisecond', () => {
+    const older = { ...round(3, 12), id: 'older' };
+    const newer = { ...round(5, 12), id: 'newer' };
+    expect(completedRounds([newer, older]).map((r) => r.id)).toEqual([
+      'older',
+      'newer',
+    ]);
+  });
 });
 
 describe('roundParts', () => {
