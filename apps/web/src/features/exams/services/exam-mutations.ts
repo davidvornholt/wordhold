@@ -3,7 +3,11 @@ import type { CourseKind } from '@wordhold/db/schema/courses';
 import type { AnswerDirection } from '@wordhold/db/schema/directions';
 import { Effect } from 'effect';
 import { ExamDatabaseError } from '../errors/exam-errors';
-import type { CreateExamData, UpdateExamData } from '../schemas/exam-models';
+import type {
+  CreateExamData,
+  StartExamRoundData,
+  UpdateExamData,
+} from '../schemas/exam-models';
 import { uuidArray } from './exam-reads';
 
 // Why words or directions were refused: a word outside the course, which
@@ -23,7 +27,8 @@ export type UpdateExamResult =
 export type StartRoundResult =
   | { readonly kind: 'started'; readonly roundId: string }
   | { readonly kind: 'exam-missing' }
-  | { readonly kind: 'nothing-learned' };
+  | { readonly kind: 'nothing-learned' }
+  | { readonly kind: 'round-open' };
 
 const databaseError =
   (operation: string, message: string) => (cause: unknown) =>
@@ -172,9 +177,33 @@ const learnedCards = (sql: Database, examId: string) => sql`
   where x.id = ${examId} and c.introduced_at is not null
 `;
 
-// A round asks every learned card of the test. The lock keeps an edit of the
-// test from landing between choosing the cards and writing them down.
-export const startExamRound = (sql: Database, examId: string) =>
+// The open round as `openRound` in exam-results.ts defines it.
+const openRoundId = (sql: Database, examId: string) =>
+  sql<{ readonly id: string }>`
+    select r.id
+    from (
+      select id from exam_rounds where exam_id = ${examId}
+      order by started_at desc, id desc
+      limit 1
+    ) r
+    where exists (
+      select 1 from exam_round_cards rc
+      where rc.round_id = r.id
+        and not exists (
+          select 1 from reviews rv
+          where rv.exam_round_id = rc.round_id and rv.card_id = rc.card_id
+        )
+    )
+  `.pipe(Effect.map(([round]) => round?.id ?? null));
+
+// A round asks every learned card of the test, and gives up the open round
+// only when that is the one the learner agreed to give up. The lock keeps an
+// edit of the test or another start from landing between the checks and
+// writing the round down.
+export const startExamRound = (
+  sql: Database,
+  { examId, replacing }: StartExamRoundData,
+) =>
   sql
     .withTransaction(
       Effect.gen(function* () {
@@ -185,6 +214,10 @@ export const startExamRound = (sql: Database, examId: string) =>
         `;
         if (exam === undefined) {
           return { kind: 'exam-missing' } as const;
+        }
+        const open = yield* openRoundId(sql, examId);
+        if (open !== null && open !== replacing) {
+          return { kind: 'round-open' } as const;
         }
         if (!exam.learned) {
           return { kind: 'nothing-learned' } as const;

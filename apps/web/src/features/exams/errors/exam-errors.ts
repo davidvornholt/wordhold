@@ -17,7 +17,9 @@ export class ExamInputError extends Schema.TaggedError<ExamInputError>()(
   { message: Schema.String },
 ) {}
 
-// The test cannot do this right now: none of its cards has been learned yet.
+// The test cannot do this right now, such as start a round while none of its
+// cards has been learned yet or while a round the learner didn't agree to
+// give up is open.
 export class ExamStateError extends Schema.TaggedError<ExamStateError>()(
   'ExamStateError',
   { message: Schema.String },

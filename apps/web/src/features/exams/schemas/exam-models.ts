@@ -45,11 +45,21 @@ export const UpdateExam = Schema.Struct({
 });
 export type UpdateExamData = typeof UpdateExam.Type;
 
+// `replacing` is the open round the learner agreed to give up, or null when
+// their page showed none. Another open round makes the start fail, so a page
+// loaded before a round began can't give it up unasked.
+export const StartExamRound = Schema.Struct({
+  examId: Uuid,
+  replacing: Schema.NullOr(Uuid),
+});
+export type StartExamRoundData = typeof StartExamRound.Type;
+
 const ExamRequest = Schema.Struct({ examId: Uuid });
 const CourseExamsRequest = Schema.Struct({ courseId: Uuid });
 
 export const decodeCreateExam = Schema.decodeUnknownSync(CreateExam);
 export const decodeUpdateExam = Schema.decodeUnknownSync(UpdateExam);
+export const decodeStartExamRound = Schema.decodeUnknownSync(StartExamRound);
 export const decodeExamRequest = Schema.decodeUnknownSync(ExamRequest);
 export const decodeCourseExamsRequest =
   Schema.decodeUnknownSync(CourseExamsRequest);

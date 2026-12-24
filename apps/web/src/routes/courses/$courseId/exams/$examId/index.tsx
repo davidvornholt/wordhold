@@ -1,4 +1,8 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import {
+  createFileRoute,
+  useNavigate,
+  useRouter,
+} from '@tanstack/react-router';
 import { PencilIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { ExamDetail } from '../../../../../features/exams/schemas/exam-models';
@@ -27,9 +31,19 @@ const roundPage = (exam: ExamDetail, roundId: string) =>
   }) as const;
 
 // An open round is continued. Starting over gives it up, which the round
-// history then shows as given up.
-const RoundControls = ({ exam }: { readonly exam: ExamDetail }) => {
+// history then shows as given up. A start the server refuses, such as from a
+// page loaded before a round began elsewhere, reloads the test so that the
+// open round shows. A round started before the test lost its learned cards
+// can still be continued, but no new one can start.
+const RoundControls = ({
+  exam,
+  canStart,
+}: {
+  readonly exam: ExamDetail;
+  readonly canStart: boolean;
+}) => {
   const navigate = useNavigate();
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -37,14 +51,17 @@ const RoundControls = ({ exam }: { readonly exam: ExamDetail }) => {
     setBusy(true);
     setStatus(null);
     try {
-      const { roundId } = await startExamRound({ data: { examId: exam.id } });
+      const { roundId } = await startExamRound({
+        data: { examId: exam.id, replacing: exam.openRound?.id ?? null },
+      });
       await navigate(roundPage(exam, roundId));
     } catch (cause) {
+      setConfirming(false);
+      await router.invalidate();
       setStatus(
         failureText(cause, 'Die Testrunde konnte nicht gestartet werden.'),
       );
       setBusy(false);
-      setConfirming(false);
     }
   };
   const { openRound } = exam;
@@ -68,9 +85,11 @@ const RoundControls = ({ exam }: { readonly exam: ExamDetail }) => {
           <BesideKey>
             {`${openRound.answered} von ${openRound.total} beantwortet`}
           </BesideKey>
-          <Button onClick={() => setConfirming(true)} variant="quiet">
-            Neu beginnen
-          </Button>
+          {canStart ? (
+            <Button onClick={() => setConfirming(true)} variant="quiet">
+              Neu beginnen
+            </Button>
+          ) : null}
         </>
       )}
       {status === null ? null : (
@@ -96,8 +115,8 @@ const ExamScreen = () => {
   const { course, exam } = Route.useLoaderData();
   const { missed } = exam.readiness;
   const { learned, unlearned, unlearnedEntryIds, switchedOff } = exam.cards;
-  // While no card is learned there is no round to start, so learning the
-  // cards is the page's key. Otherwise it is a link beside the notice.
+  // While no card is learned and no round is open, learning the cards is the
+  // page's key. Otherwise it is a link beside the notice.
   const learnLink = (key: boolean) => (
     <ActionLink
       className="w-fit"
@@ -116,6 +135,7 @@ const ExamScreen = () => {
   );
   const learnable = unlearned > switchedOff;
   const learnKey = learnable ? learnLink(true) : null;
+  const roundsAsked = learned > 0 || exam.openRound !== null;
   return (
     <PageLayout
       backControl={
@@ -138,8 +158,14 @@ const ExamScreen = () => {
     >
       <ExamOverview
         exam={exam}
-        keyAction={learned === 0 ? learnKey : <RoundControls exam={exam} />}
-        learnAction={learnable && learned > 0 ? learnLink(false) : null}
+        keyAction={
+          roundsAsked ? (
+            <RoundControls canStart={learned > 0} exam={exam} />
+          ) : (
+            learnKey
+          )
+        }
+        learnAction={learnable && roundsAsked ? learnLink(false) : null}
         practiceMissedAction={
           missed.length === 0 ? null : (
             <ActionLink
