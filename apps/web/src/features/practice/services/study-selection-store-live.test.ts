@@ -12,6 +12,7 @@ import {
   fixtureCourseId,
   fixtureOwnerId,
   seedIntroducedCardFixture,
+  unintroducedEntryId,
 } from '../../../shared/testing/introduced-card-fixture';
 import { StudySelectionStore } from './study-selection-store';
 
@@ -71,6 +72,7 @@ describe('StudySelectionStore', () => {
           expect(row?.directions).toEqual(['to_native']);
           expect(yield* store.find(fixtureCourseId, selectionId)).toEqual({
             learnsUnaskedDirections: false,
+            unlearnedCards: 0,
           });
           expect(yield* store.find(otherCourseId, selectionId)).toBeUndefined();
           expect(
@@ -131,6 +133,54 @@ describe('StudySelectionStore', () => {
             where id = ${fixtureCourseId}
           `;
           expect(yield* learnsUnasked(['to_native', 'to_synonym'])).toBeTrue();
+        }).pipe(
+          Effect.provide(storeLayer(database.url)),
+          Effect.provide(testDatabaseLayer(database.url)),
+        ),
+      ),
+    );
+  });
+});
+
+describe('StudySelectionStore counts and retention', () => {
+  it('counts the unlearned cards in the directions the selection asks', async () => {
+    await Effect.runPromise(
+      withMigratedTestDatabase((database) =>
+        Effect.gen(function* () {
+          yield* seedIntroducedCardFixture;
+          const sql = yield* Database;
+          const store = yield* StudySelectionStore;
+          yield* sql`
+            insert into cards (entry_id, direction)
+            values (${dueEntryId}, 'to_synonym')
+          `;
+          const unlearned = (
+            entryIds: ReadonlyArray<string>,
+            directions: ReadonlyArray<AnswerDirection> | undefined,
+          ) =>
+            Effect.gen(function* () {
+              const selectionId = yield* store.save({
+                courseId: fixtureCourseId,
+                entryIds,
+                directions,
+              });
+              const info = yield* store.find(
+                fixtureCourseId,
+                selectionId ?? missingSelection,
+              );
+              return info?.unlearnedCards;
+            });
+          expect(yield* unlearned([unintroducedEntryId], undefined)).toBe(2);
+          expect(yield* unlearned([unintroducedEntryId], ['to_native'])).toBe(
+            1,
+          );
+          // The learned word's synonym card waits, its translations don't.
+          expect(yield* unlearned([dueEntryId], ['to_synonym'])).toBe(1);
+          yield* sql`
+            update cards set introduced_at = now()
+            where entry_id = ${dueEntryId} and direction = 'to_synonym'
+          `;
+          expect(yield* unlearned([dueEntryId], ['to_synonym'])).toBe(0);
         }).pipe(
           Effect.provide(storeLayer(database.url)),
           Effect.provide(testDatabaseLayer(database.url)),

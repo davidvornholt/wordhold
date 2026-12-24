@@ -14,6 +14,7 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 const toNativePattern = /^Englisch → Deutsch/u;
 const toTargetPattern = /^Deutsch → Englisch/u;
+const cardStartPattern = /Karten? starten/u;
 const examPattern = /\/exams\/[^/?]+$/u;
 // More words than the addresses that listed every entry ID could carry: at
 // about 200 the server refused them as too large (#385).
@@ -114,7 +115,7 @@ test('a test or a selection of hundreds of words is learned from its page', asyn
 
 // Synonyms and antonyms are asked once their word is learned, so a test of
 // only those learns its words in a direction it doesn't ask, and says so.
-test('a test of only synonyms learns its words first', async ({
+test('a test of only synonyms and antonyms learns its words first', async ({
   page,
   signUp,
   database,
@@ -125,7 +126,7 @@ test('a test of only synonyms learns its words first', async ({
         {
           [units[0]]: [
             word('happy', 'glücklich', 'unmet', {
-              related: { synonyms: ['glad'], antonyms: [] },
+              related: { synonyms: ['glad'], antonyms: ['sad'] },
             }),
           ],
         },
@@ -133,7 +134,7 @@ test('a test of only synonyms learns its words first', async ({
       ),
     ],
   });
-  await database(addExam(userId, '{to_synonym}'));
+  await database(addExam(userId, '{to_synonym,to_antonym}'));
   await page.getByRole('link', { exact: true, name: courseName }).click();
   await page.getByRole('link', { name: 'Großer Test' }).click();
   await page.getByRole('button', { name: 'Jetzt kennenlernen' }).click();
@@ -148,9 +149,14 @@ test('a test of only synonyms learns its words first', async ({
   const field = page.getByLabel('Schreib die Antwort');
   await field.fill('happy');
   await field.press('Enter');
-  await expect(page.getByRole('link', { name: 'Jetzt üben' })).toBeVisible();
-
-  // The word's synonym card is learned with it, so the test has a round.
+  // The word's synonym and antonym cards are learned with it. The other
+  // translation direction isn't asked, so nothing is left to learn.
+  await page.getByRole('link', { name: 'Jetzt üben' }).click();
+  await expect(
+    page.getByRole('link', { name: cardStartPattern }).first(),
+  ).toBeVisible();
+  await expect(page.getByText('noch nicht kennengelernt')).toHaveCount(0);
+  expect(await scanWcag22AaViolations(page)).toEqual([]);
   await page.getByRole('link', { name: 'Test', exact: true }).click();
   await expect(
     page.getByRole('button', { name: 'Runde starten' }),

@@ -1,4 +1,5 @@
 import { findStudySelection } from '../../../features/practice/services/study-selection-server-fns';
+import type { StudySelectionInfo } from '../../../features/practice/services/study-selection-store';
 import type { VocabularySelectionData } from '../../../shared/session/vocabulary-selection';
 
 // Words picked by hand are saved as a study selection, which the search
@@ -8,10 +9,9 @@ export const savedSelection = async (
   courseId: string,
   selectionId: string | undefined,
 ): Promise<
-  | {
+  | ({
       readonly selection: VocabularySelectionData;
-      readonly learnsUnaskedDirections: boolean;
-    }
+    } & StudySelectionInfo)
   | null
   | undefined
 > => {

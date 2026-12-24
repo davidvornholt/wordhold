@@ -9,6 +9,7 @@ import {
   resolveAnswerDirection,
   resolveSessionDirection,
 } from '../../../features/practice/services/session-options';
+import type { StudySelectionInfo } from '../../../features/practice/services/study-selection-store';
 import type { VocabularySelectionData } from '../../../shared/session/vocabulary-selection';
 import { courseSelection, findCoursePlace } from './-course-place';
 import { savedSelection } from './-saved-selection';
@@ -40,6 +41,7 @@ const loadPracticeMode = async (
   courseId: string,
   selection: VocabularySelectionData,
   deps: StudySearchData,
+  saved: StudySelectionInfo | undefined,
 ) => {
   // The Wackelkandidaten failed in the directions the course still practises.
   // With one of those left, their sitting starts without asking.
@@ -63,12 +65,20 @@ const loadPracticeMode = async (
   }
   // Practice leaves out what has not been learned yet, so the start screen
   // says how much that is and offers learning it.
-  const unlearned =
-    session === null
-      ? (
-          await getLearnSelection({ data: { courseId, selection } })
-        ).directions.reduce((sum, progress) => sum + progress.unintroduced, 0)
-      : 0;
+  // Learning a test of synonyms and antonyms also covers directions it
+  // doesn't ask, which aren't missing from its practice.
+  let unlearned = 0;
+  if (session === null) {
+    unlearned =
+      saved?.learnsUnaskedDirections === true
+        ? saved.unlearnedCards
+        : (
+            await getLearnSelection({ data: { courseId, selection } })
+          ).directions.reduce(
+            (sum, progress) => sum + progress.unintroduced,
+            0,
+          );
+  }
   return {
     availableDirections,
     direction,
@@ -109,7 +119,7 @@ export const loadStudyData = async (
   const mode =
     deps.mode === 'learn'
       ? await loadLearningMode(course.id, selection, deps)
-      : await loadPracticeMode(course.id, selection, deps);
+      : await loadPracticeMode(course.id, selection, deps, saved ?? undefined);
   return {
     ...mode,
     course,

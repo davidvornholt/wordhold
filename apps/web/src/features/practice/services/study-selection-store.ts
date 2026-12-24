@@ -21,6 +21,10 @@ const databaseError = (operation: string) => (cause: unknown) =>
 // translation directions it asks.
 export type StudySelectionInfo = {
   readonly learnsUnaskedDirections: boolean;
+  // The cards it asks that are not learned yet. Learning such a selection
+  // also covers directions it doesn't ask, so the learning pass can't count
+  // them.
+  readonly unlearnedCards: number;
 };
 
 export class StudySelectionStore extends Context.Service<
@@ -74,7 +78,14 @@ export class StudySelectionStore extends Context.Service<
               s.directions && ${relationDirectionArray}::answer_direction[]
                 and not (s.directions && co.directions),
               false
-            ) as "learnsUnaskedDirections"
+            ) as "learnsUnaskedDirections",
+            (
+              select count(*)::int from cards c
+              join entries e on e.id = c.entry_id
+              where e.id = any(s.entry_ids) and e.course_id = s.course_id
+                and c.introduced_at is null
+                and (s.directions is null or c.direction = any(s.directions))
+            ) as "unlearnedCards"
           from study_selections s
           join courses co on co.id = s.course_id
           where s.id = ${selectionId} and s.course_id = ${courseId}
