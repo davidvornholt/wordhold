@@ -9,16 +9,15 @@ import {
   courseName,
   englishCourse,
   entryIds,
-  holdServerCalls,
   introducedCards,
   unitName,
 } from './new-vocabulary';
+import { openSkipDialog, skipWhileTheDialogCloses } from './skip-dialog';
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 const skipAction = /^Kennenlernen überspringen/u;
 const reopenAction = /^Wieder kennenlernen/u;
-const undoAction = /^Rückgängig/u;
 const studyActionPattern = /^Auswahl /u;
 const ready = 'Bereit für die erste Übung';
 const unmet = 'Noch nicht kennengelernt';
@@ -30,17 +29,6 @@ const openVocabularyList = async (page: Page) => {
   await expect(
     page.getByRole('heading', { level: 1, name: 'Vokabelliste' }),
   ).toBeVisible();
-};
-
-const openSkipDialog = async (page: Page) => {
-  await page.getByRole('button', { name: 'Weitere Aktionen' }).click();
-  const item = page.getByRole('menuitem', {
-    exact: true,
-    name: 'Kennenlernen überspringen',
-  });
-  await expect(item).toHaveAttribute('aria-haspopup', 'dialog');
-  await item.click();
-  return page.getByRole('dialog', { name: 'Kennenlernen überspringen' });
 };
 
 // A word met one way round only: its card into German is still open.
@@ -166,64 +154,6 @@ test('a word skips and reopens its learning pass one direction at a time', async
   await expect(dialog.getByRole('region', { name: 'Synonyme' })).toHaveCount(0);
   expect(await scanWcag22AaViolations(page)).toEqual([]);
 });
-
-// Pressing Escape is no user activation, so the browser closes the dialog on
-// a second Escape while a skip is being saved (see Modal). The skip still
-// finishes, and the next opening must not offer to undo it. The selection
-// holds one word, open both ways round.
-const skipWhileTheDialogCloses = async (
-  page: Page,
-  saved: () => Promise<boolean>,
-) => {
-  const dialog = page.getByRole('dialog', {
-    name: 'Kennenlernen überspringen',
-  });
-  const toTarget = dialog.getByRole('region', { name: 'Deutsch → Englisch' });
-  const toNative = dialog.getByRole('region', { name: 'Englisch → Deutsch' });
-  const saves = await holdServerCalls(page, (body) =>
-    body.includes('"cardIds"'),
-  );
-  await openSkipDialog(page);
-  const skipHoliday = toNative.getByRole('button', {
-    name: '1 Vokabel überspringen · Englisch → Deutsch',
-  });
-  await skipHoliday.click();
-  const saving = toNative.getByRole('button', {
-    name: 'Wird gespeichert … · Englisch → Deutsch',
-  });
-  await expect(saving).toBeDisabled();
-  // Until the browser moves focus off the disabled button, a key pressed
-  // there goes nowhere.
-  await expect(saving).not.toBeFocused();
-  // The browser hides the dialog at once and tells the page a frame later.
-  // The skip has to finish after the page has heard of the close.
-  const listener = await dialog.evaluateHandle((element) => ({
-    closed: new Promise<void>((resolve) => {
-      element.addEventListener('close', () => resolve(), { once: true });
-    }),
-  }));
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
-  await listener.evaluate(({ closed }) => closed);
-  expect(saves.held()).toBe(1);
-  await saves.release();
-  await expect.poll(saved).toBe(true);
-  // Until the skip settles with the page's reload, the closed dialog keeps
-  // its content and an opening would go nowhere.
-  await expect(
-    page.locator('dialog', { hasText: 'Kennenlernen überspringen' }),
-  ).toHaveCount(0);
-
-  await openSkipDialog(page);
-  await expect(toNative).toContainText('Schon kennengelernt');
-  await expect(dialog.getByRole('button', { name: undoAction })).toHaveCount(0);
-  await expect(
-    toTarget.getByRole('button', {
-      name: '1 Vokabel überspringen · Deutsch → Englisch',
-    }),
-  ).toBeVisible();
-};
 
 // Practice asks only what has been learned or skipped, so once a selection's
 // open direction is skipped, it offers practice and no longer learning.

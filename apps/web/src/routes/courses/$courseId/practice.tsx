@@ -1,8 +1,4 @@
-import {
-  createFileRoute,
-  useRouter,
-  useRouterState,
-} from '@tanstack/react-router';
+import { createFileRoute, useRouterState } from '@tanstack/react-router';
 import { useState } from 'react';
 import {
   getCourseDirections,
@@ -23,6 +19,7 @@ import {
   resolveSessionDirection,
   sessionOptions,
 } from '../../../features/practice/services/session-options';
+import { NextRoundButton } from '../../../features/practice/ui/next-round-button';
 import { SessionRunner } from '../../../features/practice/ui/session-runner';
 import { SessionStart } from '../../../features/practice/ui/session-start';
 import { countNoun } from '../../../shared/format/count';
@@ -32,7 +29,6 @@ import { focusShell } from '../../../shared/routing/shell';
 import { itemsInNextSection } from '../../../shared/session/section-policy';
 import { ActionLink } from '../../../shared/ui/action-link';
 import { BackLink } from '../../../shared/ui/back-link';
-import { Button } from '../../../shared/ui/button';
 import { FocusLayout } from '../../../shared/ui/focus-layout';
 import {
   findCoursePlace,
@@ -44,7 +40,6 @@ import {
 const PracticeScreen = () => {
   const { availability, course, directions, direction, place, session } =
     Route.useLoaderData();
-  const router = useRouter();
   const navigating = useRouterState({ select: (state) => state.isLoading });
   const [sessionGeneration, setSessionGeneration] = useState(0);
   const pageBackControl =
@@ -112,17 +107,13 @@ const PracticeScreen = () => {
       ) : (
         <SessionRunner
           continueControl={
-            <Button
-              enter={true}
-              onClick={async () => {
-                await router.invalidate();
-                setSessionGeneration((current) => current + 1);
-              }}
+            <NextRoundButton
+              onReloaded={() => setSessionGeneration((current) => current + 1)}
             >
               {remainingReadyCount(session) > 0
                 ? `Weitere ${itemsInNextSection(remainingReadyCount(session))} üben`
                 : 'Weiter üben'}
-            </Button>
+            </NextRoundButton>
           }
           empty={{ title: 'Für jetzt geschafft', text: null, done: true }}
           key={`${direction}-${sessionGeneration}-${session.items

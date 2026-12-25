@@ -14,6 +14,9 @@ export type ActionMenuItem = {
   readonly onSelect: () => void;
   readonly destructive?: boolean;
   readonly opensDialog?: boolean;
+  // Shown but not chosen, so the menu keeps its shape and the keyboard can
+  // still move over it.
+  readonly disabled?: boolean;
 };
 
 type ActionMenuProps = {
@@ -131,10 +134,17 @@ export const ActionMenu = ({ label, items, triggerRef }: ActionMenuProps) => {
         >
           {items.map((item) => (
             <button
+              aria-disabled={item.disabled === true ? true : undefined}
               aria-haspopup={item.opensDialog === true ? 'dialog' : undefined}
-              className={actionClass('quiet')}
+              className={actionClass(
+                'quiet',
+                'aria-disabled:font-normal aria-disabled:text-muted-foreground aria-disabled:no-underline',
+              )}
               key={item.label}
               onClick={() => {
+                if (item.disabled === true) {
+                  return;
+                }
                 setOpen(false);
                 item.onSelect();
               }}
