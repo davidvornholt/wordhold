@@ -48,6 +48,15 @@ const incomplete = (finishReason: FinishReason) =>
     message: `The model stopped with ${finishReason} before a complete answer.`,
   });
 
+// The AI SDK reports `error` when the API could not make the answer match the
+// schema (`schema_enforcement_failed`), which is rare and worth a repeat.
+const stoppedEarly = (finishReason: FinishReason) =>
+  finishReason === 'error'
+    ? new UnusableAnswerError({
+        message: 'The API could not make the answer match the schema.',
+      })
+    : incomplete(finishReason);
+
 type GenerationFailure =
   | UnusableAnswerError
   | IncompleteAnswerError
@@ -116,7 +125,7 @@ const requestAnswer = async (
     });
     report(languageModelUsage(result.totalUsage));
     if (result.finishReason !== 'stop') {
-      throw incomplete(result.finishReason);
+      throw stoppedEarly(result.finishReason);
     }
     return result.output;
   } catch (error) {
@@ -125,7 +134,7 @@ const requestAnswer = async (
         report(languageModelUsage(error.usage));
       }
       if (error.finishReason !== 'stop') {
-        throw incomplete(error.finishReason ?? 'other');
+        throw stoppedEarly(error.finishReason ?? 'other');
       }
     }
     throw error;
@@ -176,6 +185,9 @@ export const generateStructured = <A, E>(input: {
         Effect.catch((error): Effect.Effect<never, E | UnusableAnswerError> => {
           if (NoObjectGeneratedError.isInstance(error)) {
             return Effect.fail(unusable('The answer is not a JSON object.'));
+          }
+          if (error instanceof UnusableAnswerError) {
+            return Effect.fail(error);
           }
           const failure = requestFailure(error);
           return Effect.logWarning(

@@ -33,14 +33,14 @@ export type PriceSnapshot =
 export const aiPrice = (
   call: Pick<AiCall, 'provider' | 'model'>,
 ): PriceSnapshot | undefined => {
-  if (call.provider === 'anthropic' && call.model === 'claude-sonnet-5-5') {
+  if (call.provider === 'anthropic' && call.model === 'claude-sonnet-5-6') {
     return {
       unit: 'tokens',
       input: 2,
-      cachedInput: 0.2,
+      cachedInput: 0.1,
       output: 10,
       source: 'https://platform.claude.com/docs/en/about-claude/pricing',
-      checkedOn: '2026-11-09',
+      checkedOn: '2026-12-25',
       basis: 'Claude API standard pricing; no prompt cache writes',
     };
   }

@@ -10,7 +10,11 @@ export type CapturedAnthropicCall = {
 // A Messages API answer whose text and stop reason a test chooses.
 export const anthropicMessage = (
   text: string,
-  stopReason: 'end_turn' | 'max_tokens' | 'refusal' = 'end_turn',
+  stopReason:
+    | 'end_turn'
+    | 'max_tokens'
+    | 'refusal'
+    | 'schema_enforcement_failed' = 'end_turn',
 ): Response =>
   Response.json({
     id: 'msg_test',

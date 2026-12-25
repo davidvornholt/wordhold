@@ -18,7 +18,7 @@ Every Claude API, Polly, and Transcribe request is recorded in `ai_usage` agains
 
 ## Provider credentials
 
-All production AI tasks use Claude Sonnet 5.5 (`claude-sonnet-5-5`) on the Claude API with adaptive thinking, paid from Claude Console credits. Anthropic processes these requests outside the EU and deletes them within 30 days, unless it must keep them longer to enforce its usage policy or to comply with the law ([retention policy](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)). Every task uses medium effort except spelling pitfalls, which use high effort: at medium effort, about half of the hints were needless in evaluation.
+All production AI tasks use Claude Sonnet 5.6 (`claude-sonnet-5-6`) on the Claude API with adaptive thinking, paid from Claude Console credits. Anthropic processes these requests outside the EU and deletes them within 30 days, unless it must keep them longer to enforce its usage policy or to comply with the law ([retention policy](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)). Every task uses medium effort except spelling pitfalls, which use high effort: at medium effort, about half of the hints were needless in an evaluation with Sonnet 5.5.
 
 `ANTHROPIC_API_KEY` authenticates the Claude API. Without it, the runtimes that include the model fail to build, so all of their requests fail, including import page reads.
 
