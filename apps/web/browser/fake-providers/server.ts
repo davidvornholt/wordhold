@@ -53,7 +53,7 @@ const modelAnswer = (body: MessagesRequest, output: unknown) => {
     id: `msg_${crypto.randomUUID()}`,
     type: 'message',
     role: 'assistant',
-    model: body.model ?? 'claude-sonnet-5-5',
+    model: body.model ?? 'claude-sonnet-5-6',
     content:
       tool === undefined
         ? [{ type: 'text', text: JSON.stringify(output) }]

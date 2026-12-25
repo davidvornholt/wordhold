@@ -16,19 +16,19 @@ const otherProviderMaxOutputTokens = 4096;
 // threshold of its higher tier.
 const claudeCandidates = [
   {
-    family: 'sonnet',
+    id: 'claude-sonnet-5-6',
     efforts: ['low', 'medium'],
     usdPerMillionTokens: { input: 2, output: 10 },
   },
   {
-    family: 'haiku',
+    id: 'claude-haiku-5-5',
     efforts: ['low', 'medium', 'high', 'xhigh', 'max'],
     usdPerMillionTokens: { input: 0.1, output: 0.5 },
   },
 ] as const;
 
-const claudeNames = claudeCandidates.flatMap(({ family, efforts }) =>
-  efforts.map((effort) => `claude-${family}-5-5-${effort}`),
+const claudeNames = claudeCandidates.flatMap(({ id, efforts }) =>
+  efforts.map((effort) => `${id}-${effort}`),
 );
 
 // The same API, request options and schema as production, except effort and
@@ -38,14 +38,14 @@ const claudeModels = Effect.gen(function* () {
   const anthropic = createAnthropic({
     apiKey: Redacted.value(yield* anthropicApiKey),
   });
-  return claudeCandidates.flatMap(({ family, efforts, usdPerMillionTokens }) =>
+  return claudeCandidates.flatMap(({ id, efforts, usdPerMillionTokens }) =>
     efforts.map(
       (effort): BenchmarkModel => ({
-        name: `claude-${family}-5-5-${effort}`,
+        name: `${id}-${effort}`,
         region: 'Claude API',
         reasoning: effort,
         usdPerMillionTokens,
-        model: anthropic(`claude-${family}-5-5`),
+        model: anthropic(id),
         providerOptions: {
           anthropic: { thinking: { type: 'adaptive' }, effort },
         },

@@ -42,7 +42,7 @@ describe('estimateUsd', () => {
         },
         sonnet,
       ),
-    ).toBeCloseTo(3.2);
+    ).toBeCloseTo(3.1);
   });
 
   it('prices speech by characters', () => {

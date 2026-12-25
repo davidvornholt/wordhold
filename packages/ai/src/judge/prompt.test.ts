@@ -131,7 +131,8 @@ describe('judgePrompt for an answer in other wording', () => {
     expectedAnswers: ['enfocarse en algo'],
     givenAnswer: 'concentrarse en algo',
   } as const;
-  const rule = 'set otherWording=true if it is complete';
+  const rule =
+    'set otherWording=true only if it alone is complete, with prepositions';
 
   it('marks a complete translation into the target language', () => {
     expect(judgePrompt({ ...base, direction: 'to_target' })).toContain(rule);

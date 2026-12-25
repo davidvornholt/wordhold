@@ -64,7 +64,7 @@ const generate = (
 
 // An unusable answer is requested once more. Every request is metered,
 // including the repeated one.
-describe('generateStructured', () => {
+describe('an unusable answer', () => {
   it.each([
     {
       name: 'text that is not JSON',
@@ -75,6 +75,14 @@ describe('generateStructured', () => {
       name: 'JSON outside the schema',
       unusable: { correct: 'yes' },
       firstSucceeded: true,
+    },
+    {
+      name: 'an answer the API could not match to the schema',
+      unusable: anthropicMessage(
+        '{"correct": "yes"}',
+        'schema_enforcement_failed',
+      ),
+      firstSucceeded: false,
     },
   ])('asks once more after $name', async ({ unusable, firstSucceeded }) => {
     const { calls, result, settled } = generate([unusable, { correct: true }]);
@@ -98,6 +106,22 @@ describe('generateStructured', () => {
     expect(calls).toHaveLength(2);
   });
 
+  it('fails with the second unusable answer', async () => {
+    const { calls, result } = generate(['{"correct": true,']);
+    expect(await result).toMatchObject({
+      _tag: 'Failure',
+      failure: {
+        cause: {
+          _tag: 'UnusableAnswerError',
+          message: 'The answer is not a JSON object.',
+        },
+      },
+    });
+    expect(calls).toHaveLength(2);
+  });
+});
+
+describe('a failed request', () => {
   // A repeated request would be billed again without a better chance.
   it.each([
     { status: 400, type: 'invalid_request_error' },
@@ -182,20 +206,6 @@ describe('generateStructured', () => {
     expect(reported).toEqual([
       { input: 10, cachedInput: 0, cacheWrite: 0, output: 20 },
     ]);
-  });
-
-  it('fails with the second unusable answer', async () => {
-    const { calls, result } = generate(['{"correct": true,']);
-    expect(await result).toMatchObject({
-      _tag: 'Failure',
-      failure: {
-        cause: {
-          _tag: 'UnusableAnswerError',
-          message: 'The answer is not a JSON object.',
-        },
-      },
-    });
-    expect(calls).toHaveLength(2);
   });
 });
 

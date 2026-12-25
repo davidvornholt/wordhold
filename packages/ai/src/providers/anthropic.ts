@@ -6,7 +6,7 @@ import type { LanguageModel } from 'ai';
 import { Context, Effect, Layer, Redacted } from 'effect';
 import { anthropicApiKey } from '../config';
 
-export const productionModelId = 'claude-sonnet-5-5';
+export const productionModelId = 'claude-sonnet-5-6';
 
 // How much the production model may reason before it answers.
 export type ReasoningEffort = 'medium' | 'high';
