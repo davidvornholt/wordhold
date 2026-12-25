@@ -1,4 +1,4 @@
-import { createFileRoute, redirect, useRouter } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 import { useState } from 'react';
 import {
   parseVocabularySearch,
@@ -14,13 +14,13 @@ import {
   checkSentence,
   getSentenceSession,
 } from '../../../features/practice/services/sentence-server-fns';
+import { NextRoundButton } from '../../../features/practice/ui/next-round-button';
 import { SentenceRunner } from '../../../features/practice/ui/sentence-runner';
 import { isListCourse } from '../../../shared/directions';
 import { notFoundOnMissingRecord } from '../../../shared/routing/missing-record';
 import { focusShell } from '../../../shared/routing/shell';
 import { ActionLink } from '../../../shared/ui/action-link';
 import { BackLink } from '../../../shared/ui/back-link';
-import { Button } from '../../../shared/ui/button';
 import { FocusLayout } from '../../../shared/ui/focus-layout';
 import {
   type CoursePlace,
@@ -97,7 +97,6 @@ const SentenceScreen = () => {
     place,
     list: { filter: search.filter, place: search.place },
   };
-  const router = useRouter();
   const [roundGeneration, setRoundGeneration] = useState(0);
 
   return (
@@ -108,15 +107,11 @@ const SentenceScreen = () => {
       <SentenceRunner
         check={checkSentence}
         continueControl={
-          <Button
-            enter={true}
-            onClick={async () => {
-              await router.invalidate();
-              setRoundGeneration((current) => current + 1);
-            }}
+          <NextRoundButton
+            onReloaded={() => setRoundGeneration((current) => current + 1)}
           >
             Noch eine Runde
-          </Button>
+          </NextRoundButton>
         }
         key={`${roundGeneration}-${session.items
           .map((item) => item.entryId)

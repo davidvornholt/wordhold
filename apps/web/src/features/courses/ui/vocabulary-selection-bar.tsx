@@ -68,6 +68,11 @@ export const VocabularySelectionBar = ({
   // the menu with it.
   const changeFocusRef =
     entries.length === 0 ? fallbackFocusRef : menuTriggerRef;
+  // A dialog the browser closed while it was saving counts as open until its
+  // save and the page's reload settle (see Modal), and choosing it again
+  // meanwhile would go nowhere. While a dialog is shown, the menu can't be
+  // reached anyway.
+  const settling = skipping || change !== null;
   const menuItems: ReadonlyArray<ActionMenuItem> = [
     ...(canSkip
       ? [
@@ -75,6 +80,7 @@ export const VocabularySelectionBar = ({
             label: 'Kennenlernen überspringen',
             onSelect: () => setSkipping(true),
             opensDialog: true,
+            disabled: settling,
           },
         ]
       : []),
@@ -85,6 +91,7 @@ export const VocabularySelectionBar = ({
             label: 'Auswahl verschieben',
             onSelect: () => startChange('move'),
             opensDialog: true,
+            disabled: settling,
           },
         ]),
     {
@@ -92,6 +99,7 @@ export const VocabularySelectionBar = ({
       label: 'Auswahl löschen',
       onSelect: () => startChange('delete'),
       opensDialog: true,
+      disabled: settling,
     },
   ];
   // Each action keeps its own slot, so it stays in place while the selection

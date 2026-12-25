@@ -8,6 +8,7 @@ import {
   expectControlEdgesAtThreeToOne,
   placeholderContrast,
 } from './contrast';
+import { holdServerFunction } from './course-library';
 import { modelAnswers } from './fake-providers/script';
 import { test } from './journey';
 import { barShares, entryOf, sentenceVerdict } from './practice-sittings';
@@ -129,6 +130,25 @@ const playRound = async (
   await expect(feedback(page)).toContainText('Diesmal richtig');
 };
 
+// The next round waits for the page's reload, and a second press meanwhile
+// must not start another one that replaces it.
+const startTheNextRoundOnce = async (page: Page) => {
+  const reload = await holdServerFunction(page, 'getSentenceSession');
+  await page.getByRole('button', { name: 'Noch eine Runde' }).click();
+  const preparing = page.getByRole('button', { name: 'Wird vorbereitet …' });
+  await expect(preparing).toBeFocused();
+  await expect(preparing).toHaveAttribute('aria-disabled', 'true');
+  await expect.poll(reload.held).toBe(1);
+  expect(await scanWcag22AaViolations(page)).toEqual([]);
+  // Playwright waits for an aria-disabled button to be enabled before it
+  // clicks, so the click is forced.
+  await preparing.click({ force: true });
+  await page.keyboard.press('Enter');
+  await reload.release();
+  await expect(page.getByText('0 von 2 Sätzen bearbeitet')).toBeVisible();
+  expect(reload.calls()).toBe(1);
+};
+
 test('rounds of sentences are translated, corrected, given up on, overruled and summed up', async ({
   page,
   signUp,
@@ -232,7 +252,7 @@ test('rounds of sentences are translated, corrected, given up on, overruled and 
   expect(await barShares(page)).toEqual({ done: 1, again: 1, open: 0 });
   expect(await scanWcag22AaViolations(page)).toEqual([]);
 
-  await page.getByRole('button', { name: 'Noch eine Runde' }).click();
+  await startTheNextRoundOnce(page);
   await playRound(page, secondRound);
   await next(page).click();
   await expect(summary).toBeFocused();

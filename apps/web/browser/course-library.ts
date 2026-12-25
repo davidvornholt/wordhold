@@ -206,6 +206,33 @@ export const routeServerFunction = async (
   await page.route(`**${serverFunctionPath(name)}*`, handler);
 };
 
+// Holds the calls to one of the app's server functions until `release`, as a
+// slow connection would, such as a page's reload after a save. Calls after
+// the release go through, and `calls` counts them all.
+export const holdServerFunction = async (page: Page, name: string) => {
+  const held: Array<Route> = [];
+  let holding = true;
+  let calls = 0;
+  await routeServerFunction(page, name, async (route) => {
+    calls += 1;
+    if (holding) {
+      held.push(route);
+      return;
+    }
+    await route.fallback();
+  });
+  return {
+    held: () => held.length,
+    calls: () => calls,
+    release: async () => {
+      holding = false;
+      for (const route of held.splice(0)) {
+        await route.continue();
+      }
+    },
+  };
+};
+
 // The next answer of one of the app's server functions.
 export const serverFunctionAnswer = (page: Page, name: string) => {
   const path = serverFunctionPath(name);
