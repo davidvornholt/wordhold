@@ -9,7 +9,7 @@
   "deployKey": {
     "file": "secrets/pr-preview.yaml",
     "path": "ci.ssh_private_key",
-    "fingerprint": "SHA256:Hr/UHJBfarMnhIP7niepNhq9W33ZrvdU+ENNdc3X7Ds"
+    "fingerprint": "SHA256:IDVS5XPyow9WJyeaGNnOoE/u2kqxcqsHJOBEWcMX6YE"
   },
   "platform": "linux/amd64",
   "label": "io.personal-infra.wordhold-preview",
