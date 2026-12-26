@@ -12,7 +12,6 @@ import { Button } from './button';
 export type ActionMenuItem = {
   readonly label: string;
   readonly onSelect: () => void;
-  readonly destructive?: boolean;
   readonly opensDialog?: boolean;
   // Shown but not chosen, so the menu keeps its shape and the keyboard can
   // still move over it.

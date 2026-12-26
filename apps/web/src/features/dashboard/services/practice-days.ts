@@ -6,9 +6,6 @@ import type { PracticeDay } from '../schemas/dashboard-models';
 const ownerDay = (at: Date, timeZone: string) =>
   DateTime.startOf(DateTime.makeZonedUnsafe(at, { timeZone }), 'day');
 
-export const ownerDayKey = (at: Date, timeZone: string): string =>
-  DateTime.formatIsoDate(ownerDay(at, timeZone));
-
 export const weekLength = 7;
 
 // The last seven owner days ending today, oldest first.

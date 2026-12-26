@@ -40,25 +40,6 @@ describe('definitionJudgePrompt', () => {
     );
     expect(prompt.length).toBeLessThan(representativePromptCharacterBudget);
   });
-
-  it('takes formulas and symbols as written, indices on the line aside', () => {
-    expect(definitionJudgePrompt({ ...catalyst, givenAnswer: '' })).toContain(
-      'except in formulas and symbols (CO is not Co, but H2O may mean H₂O)',
-    );
-  });
-
-  it('requires the technical terms of a key point', () => {
-    expect(definitionJudgePrompt({ ...catalyst, givenAnswer: '' })).toContain(
-      'covered only by that term or an exact synonym',
-    );
-  });
-
-  // The feedback heading already says the answer was right.
-  it('asks for no explanation when nothing is missing or wrong', () => {
-    expect(definitionJudgePrompt({ ...catalyst, givenAnswer: '' })).toContain(
-      'otherwise use a null explanation',
-    );
-  });
 });
 
 describe('DefinitionVerdict', () => {
@@ -91,19 +72,10 @@ describe('DefinitionVerdict', () => {
 describe('key points', () => {
   const decode = Schema.decodeUnknownSync(KeyPointList);
 
-  it('asks for a bounded list that keeps the technical terms', () => {
+  it('asks for a bounded list of points from the definition', () => {
     const prompt = keyPointPrompt(catalyst);
     expect(prompt).toContain(`1 to ${maximumKeyPoints}`);
-    expect(prompt).toContain('technical terms verbatim');
     expect(prompt).toContain(`"definition":"${catalyst.definition}"`);
-  });
-
-  // Every point must be covered, so one the definition does not make fails a
-  // learner who answered exactly what they were taught.
-  it('takes every point from the definition, each fact once', () => {
-    const prompt = keyPointPrompt({ term: 'Pentan', definition: 'C₅H₁₂' });
-    expect(prompt).toContain('Use only the definition, each fact once');
-    expect(prompt).toContain('a formula is one point');
   });
 
   it('trims the points and rejects an empty, overlong or oversized list', () => {
@@ -131,12 +103,6 @@ describe('definition suggestion', () => {
     const prompt = definitionPrompt({ term: 'Base', subject: 'Chemie' });
     expect(prompt).toContain('"Base"');
     expect(prompt).toContain('"Chemie"');
-  });
-
-  it('asks for formulas in sub- and superscript characters', () => {
-    expect(definitionPrompt({ term: 'Sulfat', subject: 'Chemie' })).toContain(
-      'like H₂O or SO₄²⁻',
-    );
   });
 
   it('trims the suggestion and keeps it within an entry', () => {

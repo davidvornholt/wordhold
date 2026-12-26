@@ -6,7 +6,6 @@ import {
 } from '../schemas/batch-review-search';
 import {
   refreshOverviewAfterMutation,
-  retireOverviewCache,
   returnToFreshOverview,
 } from './overview-navigation';
 
@@ -21,8 +20,6 @@ export const useVerificationNavigation = (
     router.clearCache({
       filter: (match) => match.routeId === '/',
     });
-  const retireCachedOverview = () =>
-    retireOverviewCache({ clearOverviewCache });
   const refreshOverview = () =>
     refreshOverviewAfterMutation((options) => router.invalidate(options));
   const goToOverview = () =>
@@ -55,6 +52,6 @@ export const useVerificationNavigation = (
     batchSession,
     goToOverview,
     refreshOverview,
-    retireCachedOverview,
+    retireCachedOverview: clearOverviewCache,
   };
 };

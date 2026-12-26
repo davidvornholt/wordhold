@@ -1,7 +1,6 @@
 import type { Database } from '@wordhold/db/client';
 import { Array as Arr, Effect } from 'effect';
 import { ImportDatabaseError } from '../errors/import-database-error';
-import { listOrSeedCourses } from './course-seeding';
 import type { Course } from './repository';
 
 const seeds = [
@@ -29,13 +28,12 @@ export const courseRepositoryLive = (sql: Database) => ({
       .withTransaction(
         Effect.gen(function* () {
           yield* sql`select pg_advisory_xact_lock(hashtextextended(${`wordhold:seed-courses:${ownerId}`}, 0))`;
-          return yield* listOrSeedCourses({
-            list: listCourses(sql, ownerId),
-            insertSeeds:
-              sql`insert into courses ${sql.insert(Arr.map(seeds, (course) => ({ ...course, ownerId })))}`.pipe(
-                Effect.andThen(listCourses(sql, ownerId)),
-              ),
-          });
+          const existing = yield* listCourses(sql, ownerId);
+          if (existing.length > 0) {
+            return existing;
+          }
+          yield* sql`insert into courses ${sql.insert(Arr.map(seeds, (course) => ({ ...course, ownerId })))}`;
+          return yield* listCourses(sql, ownerId);
         }),
       )
       .pipe(Effect.mapError((cause) => failure('list or seed courses', cause))),

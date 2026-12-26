@@ -14,10 +14,10 @@ const escapedPattern = /[.*+?^${}()|[\]\\]/gu;
 // of it that the misspelling gets wrong are marked.
 const maximumUnitLength = 2;
 
-const wordPattern = (word: string, flags: string) =>
+const wordPattern = (word: string) =>
   new RegExp(
     `(?<!\\p{L})${word.replace(escapedPattern, '\\$&')}(?!\\p{L})`,
-    flags,
+    'iu',
   );
 
 const positionsBetween = (start: number, end: number) =>
@@ -255,7 +255,7 @@ const spellingSegments = (
   targetText: string,
   suggestion: PitfallSuggestion,
 ): ReadonlyArray<SpellingSegment> | undefined => {
-  const found = wordPattern(suggestion.word, 'iu').exec(targetText);
+  const found = wordPattern(suggestion.word).exec(targetText);
   const ranges = markedRanges(suggestion.word, markedPositions(suggestion));
   if (
     found === null ||
@@ -296,7 +296,7 @@ export const readPitfalls = (
       suggestion.misspelling === '' ||
       suggestion.word === suggestion.misspelling ||
       !completeNote.test(suggestion.note) ||
-      wordPattern(suggestion.misspelling, 'iu').test(suggestion.note)
+      wordPattern(suggestion.misspelling).test(suggestion.note)
     ) {
       return [];
     }

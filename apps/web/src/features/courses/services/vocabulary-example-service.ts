@@ -1,11 +1,8 @@
 import { SentenceGen } from '@wordhold/ai/sentence';
 import { Tts } from '@wordhold/ai/tts';
+import { ttsAudioProfile } from '@wordhold/ai/tts/speech-text';
 import type { AiUsage } from '@wordhold/ai/usage';
 import { Context, Effect, Layer } from 'effect';
-import {
-  speechAudioProfile,
-  synthesizeSpeechAudio,
-} from '../../../shared/audio/speech-audio';
 import type { PreparedEntryExample } from '../../../shared/examples/example-model';
 import type { englishNames } from '../../../shared/languages';
 import { persistFileReference } from '../../../shared/storage/consistency';
@@ -72,16 +69,15 @@ export class VocabularyExampleService extends Context.Service<
         readonly cachedProfile: string | null;
         readonly cachedPath: string | null;
       }) => {
-        const audioProfile = speechAudioProfile(targetText, targetLanguage);
+        const audioProfile = ttsAudioProfile(targetText, targetLanguage);
         if (cachedPath !== null && cachedProfile === audioProfile) {
           return Effect.succeed(true);
         }
         return Effect.gen(function* () {
-          const result = yield* synthesizeSpeechAudio(
-            tts,
-            targetText,
-            targetLanguage,
-          );
+          const result = yield* tts.synthesize({
+            text: targetText,
+            language: targetLanguage,
+          });
           const path = exampleAudioRelativePath(entryId, audioProfile);
           yield* persistFileReference({
             write: storage.write(path, result.audio),

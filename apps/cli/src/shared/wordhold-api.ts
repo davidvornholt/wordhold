@@ -41,7 +41,6 @@ export class Wordhold extends Context.Service<
   Wordhold,
   {
     readonly origin: string;
-    readonly token: string;
     readonly client: WordholdClient;
   }
 >()('@wordhold/cli/shared/Wordhold') {}
@@ -60,7 +59,7 @@ export const wordholdLayer = (origin: string) =>
         return yield* notSignedIn(origin);
       }
       const client = yield* makeClient(origin, token.value);
-      return { origin, token: token.value, client };
+      return { origin, client };
     }),
   );
 

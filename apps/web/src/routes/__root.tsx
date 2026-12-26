@@ -10,7 +10,6 @@ import { type ReactNode, useEffect } from 'react';
 import { getSessionUser } from '../shared/auth/session-fn';
 import { OwnerTimeZoneContext } from '../shared/dates/owner-time-zone';
 import { loadOwnerTimeZone } from '../shared/dates/owner-time-zone-fn';
-import { documentLanguage } from '../shared/routing/document-language';
 import {
   RootError,
   RootNotFound,
@@ -29,7 +28,7 @@ type RootDocumentProps = {
 };
 
 const RootDocument = ({ children }: RootDocumentProps) => (
-  <html lang={documentLanguage}>
+  <html lang="de">
     <head>
       <HeadContent />
       {/* The theme's background colors (--background in light and dark, as

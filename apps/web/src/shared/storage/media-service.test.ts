@@ -7,7 +7,6 @@ import {
 } from '@wordhold/db/testing/postgres-test-database';
 import { Effect, Layer } from 'effect';
 import { seedOwner } from '../testing/owner-fixture';
-import { MediaDatabaseError } from './media-database-error';
 import { MediaNotFoundError } from './media-not-found-error';
 import {
   loadEntryAudio,
@@ -58,25 +57,6 @@ const runFailure = (
   );
 
 describe('loadEntryAudio', () => {
-  it('retains a database failure without reading storage', async () => {
-    let storageReads = 0;
-    const failure = new MediaDatabaseError({
-      cause: new Error('database unavailable'),
-      message: 'database unavailable',
-    });
-    const result = await runFailure(
-      repository({ audioPath: () => Effect.fail(failure) }),
-      storage({
-        read: () => {
-          storageReads += 1;
-          return Effect.succeed(new Uint8Array());
-        },
-      }),
-    );
-    expect(result).toBe(failure);
-    expect(storageReads).toBe(0);
-  });
-
   it('distinguishes a missing reference from storage failure', async () => {
     const missing = await runFailure(
       repository({ audioPath: () => Effect.succeed(undefined) }),

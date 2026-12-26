@@ -29,7 +29,6 @@ import {
   retryPageAudio,
   serializableAudioReport,
 } from './services/audio-generation';
-import { audioRecoveryPages } from './services/audio-recovery-query';
 import {
   discardPendingImportPage,
   discardPendingImportSession,
@@ -114,7 +113,12 @@ export const getImportSession = createServerFn()
 
 export const listAudioRecoveryPages = createServerFn().handler(() =>
   importRuntime.runPromise(
-    asMember({}, (member) => audioRecoveryPages(member.userId)),
+    asMember({}, (member) =>
+      Effect.gen(function* () {
+        const repository = yield* ImportRepository;
+        return yield* repository.listAudioRecoveryPages(member.userId);
+      }),
+    ),
   ),
 );
 

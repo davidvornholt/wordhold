@@ -35,7 +35,6 @@ export const PitfallSuggestions = Schema.Struct({
     }),
   ),
 });
-export type PitfallSuggestionsData = typeof PitfallSuggestions.Type;
 
 export type SpellingSegment = {
   readonly text: string;

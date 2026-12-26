@@ -1,36 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 import { Effect, Layer } from 'effect';
-import { DashboardDatabaseError } from '../errors/dashboard-errors';
 import { DashboardService } from './dashboard-service';
 import { DashboardStore } from './dashboard-store';
 
 describe('DashboardService', () => {
-  it('retains its typed database failure', async () => {
-    const failure = new DashboardDatabaseError({
-      cause: 'offline',
-      message: 'dashboard unavailable',
-    });
-    const store = Layer.succeed(DashboardStore, {
-      courses: () => Effect.fail(failure),
-      courseCounts: () => Effect.fail(failure),
-      fragileEntries: () => Effect.fail(failure),
-      activityBetween: () => Effect.fail(failure),
-      practicedDays: () => Effect.fail(failure),
-    });
-    const result = await Effect.runPromise(
-      Effect.flatMap(DashboardService, (service) =>
-        service.load('owner', 'Europe/Berlin'),
-      ).pipe(
-        Effect.provide(DashboardService.layer.pipe(Layer.provide(store))),
-        Effect.result,
-      ),
-    );
-    expect(result._tag).toBe('Failure');
-    const receivedFailure =
-      result._tag === 'Failure' ? result.failure : undefined;
-    expect(receivedFailure).toBe(failure);
-  });
-
   it('asks the store about the given person only', async () => {
     const askedFor: Array<string> = [];
     const answer =

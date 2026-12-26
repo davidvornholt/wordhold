@@ -1,21 +1,9 @@
 import { describe, expect, it } from 'bun:test';
-import {
-  ownerDayKey,
-  ownerWeek,
-  practiceStreak,
-  weekLength,
-} from './practice-days';
+import { ownerWeek, practiceStreak, weekLength } from './practice-days';
 
 const timeZone = 'Europe/Berlin';
 // 22:30 UTC is already the next calendar day in Berlin.
 const lateEvening = new Date('2026-09-20T22:30:00Z');
-
-describe('ownerDayKey', () => {
-  it('buckets by the owner day, not the UTC day', () => {
-    expect(ownerDayKey(lateEvening, timeZone)).toBe('2026-09-21');
-    expect(ownerDayKey(lateEvening, 'UTC')).toBe('2026-09-20');
-  });
-});
 
 describe('ownerWeek', () => {
   it('ends today and marks practiced days', () => {

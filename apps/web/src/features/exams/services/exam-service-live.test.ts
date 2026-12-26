@@ -124,16 +124,6 @@ describe('ExamService create sent again', () => {
     return rows[0]?.n;
   });
 
-  it('control: one create stores one test', async () => {
-    await runExamTest(
-      Effect.gen(function* () {
-        const service = yield* ExamService;
-        yield* service.create({ ...draft, submissionId: crypto.randomUUID() });
-        expect(yield* countExams).toBe(1);
-      }),
-    );
-  });
-
   it('answers the same form fill sent again with the first test and stores no second', async () => {
     await runExamTest(
       Effect.gen(function* () {

@@ -1,10 +1,7 @@
 import type { Tts } from '@wordhold/ai/tts';
+import { ttsAudioProfile } from '@wordhold/ai/tts/speech-text';
 import type { LanguageCode } from '@wordhold/db/schema/courses';
 import { Cause, Effect, Result } from 'effect';
-import {
-  speechAudioProfile,
-  synthesizeSpeechAudio,
-} from '../../../shared/audio/speech-audio';
 import { persistFileReference } from '../../../shared/storage/consistency';
 import {
   audioRelativePath,
@@ -27,8 +24,8 @@ export const prepareEntryAudio = (
   language: LanguageCode,
 ) =>
   Effect.gen(function* () {
-    const audioProfile = speechAudioProfile(targetText, language);
-    const result = yield* synthesizeSpeechAudio(tts, targetText, language);
+    const audioProfile = ttsAudioProfile(targetText, language);
+    const result = yield* tts.synthesize({ text: targetText, language });
     const path = audioRelativePath(entryId, audioProfile);
     yield* persistFileReference({
       write: storage.write(path, result.audio),
@@ -69,7 +66,7 @@ export const syncEntryAudio = (
         const needed = yield* dependencies.store.needsAudio(
           entryId,
           targetText,
-          speechAudioProfile(targetText, language),
+          ttsAudioProfile(targetText, language),
           replace,
         );
         return needed

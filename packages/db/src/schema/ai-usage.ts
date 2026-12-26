@@ -19,11 +19,9 @@ export const aiProviders = [
   'transcribe',
   'anthropic',
 ] as const;
-export type AiProvider = (typeof aiProviders)[number];
 export const aiProviderEnum = pgEnum('ai_provider', aiProviders);
 
 export const aiUsageStatuses = ['pending', 'succeeded', 'failed'] as const;
-export type AiUsageStatus = (typeof aiUsageStatuses)[number];
 export const aiUsageStatusEnum = pgEnum('ai_usage_status', aiUsageStatuses);
 
 // One row per paid AI request, written as pending before the request starts

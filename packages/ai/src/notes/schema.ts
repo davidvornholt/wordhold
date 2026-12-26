@@ -14,7 +14,6 @@ export const NoteTerm = Schema.Struct({
   definition: Schema.String.check(Schema.isMaxLength(maximumEntryTextLength)),
   confidence: Schema.Finite.check(Schema.isBetween({ minimum: 0, maximum: 1 })),
 });
-export type NoteTermData = typeof NoteTerm.Type;
 
 export const NotesPage = Schema.Struct({
   textTop: TextTop,

@@ -12,14 +12,6 @@ type OverviewInvalidator = (options: {
   readonly sync: true;
 }) => Promise<void>;
 
-type OverviewCache = Pick<FreshOverviewNavigation, 'clearOverviewCache'>;
-
-export const retireOverviewCache = ({
-  clearOverviewCache,
-}: OverviewCache): void => {
-  clearOverviewCache();
-};
-
 export const refreshOverviewAfterMutation = (
   invalidate: OverviewInvalidator,
 ): Promise<void> =>
@@ -33,6 +25,6 @@ export const returnToFreshOverview = async ({
   clearOverviewCache,
   navigate,
 }: FreshOverviewNavigation): Promise<void> => {
-  retireOverviewCache({ clearOverviewCache });
+  clearOverviewCache();
   await navigate();
 };

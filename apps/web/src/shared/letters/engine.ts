@@ -82,5 +82,3 @@ export const retire = (body: Body): void => {
   }
   body.awake = false;
 };
-
-export const isEngineIdle = (): boolean => !running;
