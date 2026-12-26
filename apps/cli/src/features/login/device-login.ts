@@ -91,7 +91,7 @@ const onServer = (origin: string) => (code: DeviceCode) => {
     ? Effect.succeed(code)
     : Effect.fail(
         new UnexpectedResponse({
-          message: `${origin} sent a sign-in link that leads somewhere else, so rota did not show or open it.`,
+          message: `${origin} sent a sign-in link that leads somewhere else, so wordhold did not show or open it.`,
         }),
       );
 };
