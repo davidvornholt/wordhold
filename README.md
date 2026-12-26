@@ -31,7 +31,7 @@ A preview's database starts empty. After migrating it, the preview host runs `bu
 
 ## Preview credential rotation
 
-Rotate the preview age identity without creating a decryption gap. First add the new recipient beside the old recipient in `.sops.yaml`, re-encrypt `secrets/pr-preview.yaml` with `sops updatekeys`, and merge that pull request. Then replace the environment's `SOPS_AGE_KEY`. Finally remove the old recipient and re-encrypt in a second pull request.
+Rotate the preview age identity without creating a decryption gap. First add the new recipient beside the old recipient in `.sops.yaml`, re-encrypt `secrets/pr-preview.yaml` with `sops updatekeys`, and merge that pull request. Then replace the environment's `SOPS_AGE_KEY`. Finally remove the old recipient in a second pull request and re-encrypt with `sops updatekeys` and then `sops rotate -i`, because `updatekeys` alone keeps the data key, which the old identity can still decrypt from git history.
 
 Rotate the preview SSH key in three reviewed steps. First add the new public key to the `personal-infra` Wordhold preview controller. Next replace `ci.ssh_private_key` in `secrets/pr-preview.yaml` and its pinned SHA-256 fingerprint, `deployKey.fingerprint` in `.github/pr-preview.json`. Remove the old public key from `personal-infra` only after a labeled preview deploys through the new key.
 
