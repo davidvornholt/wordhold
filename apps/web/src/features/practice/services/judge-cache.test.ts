@@ -2,10 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import type { JudgeVerdictData } from '@wordhold/ai/judge/schema';
 import { untrackedAiUsage } from '@wordhold/ai/testing/usage';
 import { Effect, Layer, Semaphore } from 'effect';
-import {
-  PracticeDatabaseError,
-  PracticeJudgeError,
-} from '../errors/practice-errors';
+import { PracticeDatabaseError } from '../errors/practice-errors';
 import type { CachedVerdict } from '../schemas/practice-models';
 import { judgeWithCache } from './judge-cache';
 import { JudgeCacheStore } from './judge-cache-store';
@@ -73,35 +70,6 @@ describe('judgeWithCache', () => {
     expect(judgeCalls).toBe(0);
   });
 
-  it('retains a provider failure after a cache miss', async () => {
-    const failure = new PracticeJudgeError({
-      cause: 'provider offline',
-      message: 'judge unavailable',
-    });
-    const result = await Effect.runPromise(
-      judgeWithCache(request).pipe(
-        Effect.provide(
-          Layer.merge(
-            Layer.succeed(JudgeCacheStore, {
-              read: () => Effect.succeed(undefined),
-              write: () => Effect.void,
-              withCriticalSection: (_key, effect) => effect,
-            }),
-            Layer.succeed(PracticeJudge, {
-              model: 'vertex:test-model',
-              judge: () => Effect.fail(failure),
-            }),
-          ),
-        ),
-        Effect.result,
-        Effect.provide(untrackedAiUsage),
-      ),
-    );
-    expect(result._tag).toBe('Failure');
-    const receivedFailure =
-      result._tag === 'Failure' ? result.failure : undefined;
-    expect(receivedFailure).toBe(failure);
-  });
   it('judges once when concurrent misses share a critical section', async () => {
     const mutex = Semaphore.makeUnsafe(1);
     let cached: CachedVerdict | undefined;

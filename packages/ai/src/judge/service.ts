@@ -98,6 +98,7 @@ export const judgePrompt = (input: JudgeInput): string =>
     answersInTarget(input) ? targetSpellingRule : capitalizationRule,
     'Set correct=true for an acceptable answer; acceptAsAlternative=true only when every dimension passes. Use null notes for passing dimensions.',
     'Write the explanation in German, quoting words with single quotes. Explain a rejection or qualification in at most two short sentences.',
+    // The feedback heading already says that an answer was right.
     'When an acceptable answer differs from the expected answers in a way a learner should know, such as usage, register or region, explain the difference in one short sentence. Otherwise use a null explanation, never a bare confirmation.',
     JSON.stringify(taskData(input)),
   ].join('\n');

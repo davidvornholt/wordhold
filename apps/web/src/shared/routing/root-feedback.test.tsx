@@ -1,4 +1,4 @@
-import { describe, expect, it, mock } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 import {
   createRootRoute,
   createRouter,
@@ -7,7 +7,6 @@ import {
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { RootError, RootNotFound, RootPending } from './root-feedback';
-import { retryRoute } from './root-feedback-state';
 
 // The error page reaches the router to load the page again.
 const router = createRouter({ routeTree: createRootRoute() });
@@ -28,12 +27,6 @@ describe('root route feedback', () => {
 
     expect(markup).toContain('Erneut versuchen');
     expect(markup).toContain('Zur Startseite und Anmeldung');
-  });
-
-  it('retries by loading the page again', () => {
-    const invalidate = mock(() => Promise.resolve());
-    retryRoute(invalidate);
-    expect(invalidate).toHaveBeenCalledTimes(1);
   });
 
   it('uses not-found recovery for a missing record', () => {

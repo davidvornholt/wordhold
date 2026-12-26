@@ -29,7 +29,7 @@ type Sent = {
 
 type FakeServer = {
   sent: Array<Sent>;
-  answer: (path: string) => Response;
+  answer: () => Response;
   fileSystem: (real: FileSystem.FileSystem) => FileSystem.FileSystem;
   // The temporary home the commands keep their session and cache in.
   home: string;
@@ -52,7 +52,7 @@ const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     authorization: request.headers.get('authorization'),
     body: text === '' ? undefined : JSON.parse(text),
   });
-  return server.answer(`${url.pathname}${url.search}`);
+  return server.answer();
 }) as typeof globalThis.fetch;
 
 const wordhold = root.pipe(
@@ -75,7 +75,7 @@ let realWrite: typeof process.stdout.write | undefined;
  * what the commands print. Call it before each test and `stopFakeServer`
  * after.
  */
-export const startFakeServer = async (answer: (path: string) => Response) => {
+export const startFakeServer = async (answer: () => Response) => {
   server.sent = [];
   server.answer = answer;
   server.fileSystem = (real) => real;

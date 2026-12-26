@@ -124,7 +124,6 @@ export const CreateExamPayloadSchema = Schema.Struct({
   entryIds: Schema.optional(ids),
   unitIds: Schema.optional(ids),
 });
-export type CreateExamPayload = typeof CreateExamPayloadSchema.Type;
 
 /**
  * Changes only the fields given; directions replace the stored ones. Words

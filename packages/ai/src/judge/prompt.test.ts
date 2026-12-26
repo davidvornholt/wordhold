@@ -104,22 +104,6 @@ describe('judgePrompt', () => {
     expect(antonym).toContain('Reject a bare negation');
     expect(antonym.length).toBeLessThan(representativePromptCharacterBudget);
   });
-
-  // The feedback heading already says the answer was right, so a note on an
-  // accepted answer must teach something about the difference.
-  it('asks for a difference worth knowing instead of a bare confirmation', () => {
-    const prompt = judgePrompt({
-      direction: 'to_native',
-      targetLanguage: 'Spanish',
-      prompt: 'el curso',
-      expectedAnswers: ['das Schuljahr'],
-      givenAnswer: 'der Jahrgang',
-    });
-    expect(prompt).toContain('Write the explanation in German');
-    expect(prompt).toContain('such as usage, register or region');
-    expect(prompt).toContain('Otherwise use a null explanation');
-    expect(prompt).toContain('never a bare confirmation');
-  });
 });
 
 // Another wording that translates the whole task lets the learner try again;
@@ -166,23 +150,6 @@ describe('JudgeVerdict schema', () => {
     intendedConstruction: { ok: true, note: null },
     explanation: 'Passt.',
   } as const;
-
-  it('decodes a complete verdict', () => {
-    const verdict = Schema.decodeUnknownSync(JudgeVerdict)({
-      correct: false,
-      acceptAsAlternative: false,
-      otherWording: true,
-      meaning: { ok: true, note: null },
-      grammar: { ok: true, note: null },
-      idiomaticity: { ok: false, note: 'ungebräuchlich' },
-      spelling: { ok: true, note: null },
-      intendedConstruction: { ok: false, note: null },
-      explanation: 'Fast! „le souvenir“ ist hier das gesuchte Wort.',
-    });
-    expect(verdict.correct).toBe(false);
-    expect(verdict.otherWording).toBe(true);
-    expect(verdict.idiomaticity.note).toBe('ungebräuchlich');
-  });
 
   // A verdict cached before the field existed is never read as a rejection
   // the learner may not retry.

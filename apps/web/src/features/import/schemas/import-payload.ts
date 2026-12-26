@@ -67,7 +67,6 @@ export const VerifiedEntry = Schema.Struct({
   // it claims the page.
   skipDuplicate: Schema.optional(Schema.Literal(true)),
 });
-export type VerifiedEntryData = typeof VerifiedEntry.Type;
 
 export const ImportPayload = Schema.Struct({
   pageId: Uuid,

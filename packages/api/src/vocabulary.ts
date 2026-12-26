@@ -37,7 +37,6 @@ export const exampleSources = ['textbook', 'generated'] as const;
 /** The app's own vocabulary filters. */
 export const entryFilters = ['due', 'first-reviews', 'difficult'] as const;
 export const EntryFilterSchema = Schema.Literals(entryFilters);
-export type EntryFilter = typeof EntryFilterSchema.Type;
 
 const Instant = Schema.String;
 const Count = Schema.Number;

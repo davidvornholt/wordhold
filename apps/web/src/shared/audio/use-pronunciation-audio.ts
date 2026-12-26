@@ -62,10 +62,5 @@ export const useAudioPlayback = () => {
     [playAudio, playingUrl, stopAudio],
   );
 
-  return { playAudio, playingUrl, sound, stopAudio } as const;
-};
-
-export const usePronunciationAudio = (audioUrl: string | null) => {
-  const { playAudio } = useAudioPlayback();
-  return useCallback(() => playAudio(audioUrl), [audioUrl, playAudio]);
+  return { playAudio, sound } as const;
 };

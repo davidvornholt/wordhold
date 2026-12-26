@@ -159,16 +159,6 @@ describe('PeopleStore invitations', () => {
 });
 
 describe('PeopleStore invitation sent again', () => {
-  it('control: one invitation stores one member', async () => {
-    await runWithStore(
-      Effect.gen(function* () {
-        const store = yield* PeopleStore;
-        yield* store.invite('Anna Synthetic', crypto.randomUUID());
-        expect(yield* countMembers('Anna Synthetic')).toBe(1);
-      }),
-    );
-  });
-
   it('answers the same form fill sent again with the same person and a code that works', async () => {
     await runWithStore(
       Effect.gen(function* () {

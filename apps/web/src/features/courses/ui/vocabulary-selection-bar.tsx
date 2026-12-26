@@ -95,7 +95,6 @@ export const VocabularySelectionBar = ({
           },
         ]),
     {
-      destructive: true,
       label: 'Auswahl löschen',
       onSelect: () => startChange('delete'),
       opensDialog: true,

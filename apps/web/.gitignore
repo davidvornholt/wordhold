@@ -1,2 +1,4 @@
 # Runtime-owned page images and generated audio.
 data/
+# Temporary files of the route generator.
+.tanstack/

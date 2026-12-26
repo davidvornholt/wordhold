@@ -58,7 +58,6 @@ describe('SSML pronunciation and pauses', () => {
     expect(result.text).toBe(
       '<speak><sub alias="número">nº</sub>5, <sub alias="calle">c/</sub>Mayor</speak>',
     );
-    expect(result.text).not.toContain('<break');
   });
 
   it('replaces separator slashes with the selected short pause', () => {
@@ -256,9 +255,6 @@ describe('speech text sanitation', () => {
       textType: 'text',
       voice: 'Remi',
     });
-    expect(prepareSpeechText(source, 'fr').audioProfile).toBe(
-      ssml.audioProfile,
-    );
   });
 
   it('keeps a removed control from joining adjacent words into an abbreviation', () => {

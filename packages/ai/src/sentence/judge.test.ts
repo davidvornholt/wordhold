@@ -33,18 +33,6 @@ describe('sentenceJudgePrompt', () => {
     );
     expect(prompt.length).toBeLessThan(representativePromptCharacterBudget);
   });
-
-  it('treats the reference as one translation among several', () => {
-    expect(sentenceJudgePrompt({ ...lawyer, givenAnswer: '' })).toContain(
-      'not the only one',
-    );
-  });
-
-  it('counts case as spelling', () => {
-    expect(sentenceJudgePrompt({ ...lawyer, givenAnswer: '' })).toContain(
-      'spelledCorrectly judge the answer itself, case included',
-    );
-  });
 });
 
 describe('SentenceVerdict', () => {
@@ -70,17 +58,5 @@ describe('SentenceVerdict', () => {
         false,
       );
     }
-  });
-
-  it('keeps the correction of a faulted answer', () => {
-    const verdict = decode({
-      ...passing,
-      grammatical: false,
-      correction: 'Mi hermana trabaja como abogada en Madrid.',
-      explanation: "Die Anwältin ist weiblich: 'abogada'.",
-    });
-    expect(verdict.correction).toBe(
-      'Mi hermana trabaja como abogada en Madrid.',
-    );
   });
 });

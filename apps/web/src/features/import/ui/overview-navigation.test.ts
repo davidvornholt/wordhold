@@ -1,7 +1,6 @@
 import { expect, it } from 'bun:test';
 import {
   refreshOverviewAfterMutation,
-  retireOverviewCache,
   returnToFreshOverview,
 } from './overview-navigation';
 
@@ -22,18 +21,6 @@ it('invalidates the active and cached overview after an import mutation', async 
   expect(options?.filter({ routeId: '/' })).toBe(true);
   expect(options?.filter({ routeId: '/imports/$sessionId' })).toBe(true);
   expect(options?.filter({ routeId: '/pages/$pageId/verify' })).toBe(false);
-});
-
-it('retires the cached overview while an imported page waits for audio', () => {
-  let cleared = false;
-
-  retireOverviewCache({
-    clearOverviewCache: () => {
-      cleared = true;
-    },
-  });
-
-  expect(cleared).toBe(true);
 });
 
 it('retires the cached overview before navigating after an import', async () => {

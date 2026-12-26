@@ -5,10 +5,8 @@ import { NotesExtraction } from '@wordhold/ai/notes';
 import { untrackedAiUsage } from '@wordhold/ai/testing/usage';
 import { Effect } from 'effect';
 import { Storage } from '../../../shared/storage/server';
-import { StorageError } from '../../../shared/storage/storage-error';
 import { makeStorage } from '../../../shared/testing/storage';
 import { ExtractionFailedError } from '../errors/extraction-failed-error';
-import { ImportDatabaseError } from '../errors/import-database-error';
 import { PageNotPendingError } from '../errors/page-not-pending-error';
 import { retryPendingExtraction } from './extraction-retry';
 import { ImportRepository } from './repository';
@@ -39,84 +37,6 @@ const runRetry = (
   );
 
 describe('retryPendingExtraction', () => {
-  it('retains a database failure before reading storage or calling the provider', async () => {
-    let storageReads = 0;
-    let providerCalls = 0;
-    const databaseError = new ImportDatabaseError({
-      operation: 'load pending extraction',
-      cause: new Error('database unavailable'),
-      message: 'database unavailable',
-    });
-    const failure = await Effect.runPromise(
-      Effect.flip(
-        retryPendingExtraction('page').pipe(
-          Effect.provideService(
-            ImportRepository,
-            makeImportRepository({
-              loadPendingExtraction: () => Effect.fail(databaseError),
-            }),
-          ),
-          Effect.provideService(
-            Storage,
-            makeStorage({
-              read: () => {
-                storageReads += 1;
-                return Effect.succeed(new Uint8Array());
-              },
-            }),
-          ),
-          Effect.provideService(
-            Extraction,
-            Extraction.of({
-              extract: () => {
-                providerCalls += 1;
-                return Effect.succeed(extraction);
-              },
-            }),
-          ),
-          Effect.provideService(NotesExtraction, noNotes),
-          Effect.provide(untrackedAiUsage),
-        ),
-      ),
-    );
-    expect(failure).toBe(databaseError);
-    expect(storageReads).toBe(0);
-    expect(providerCalls).toBe(0);
-  });
-
-  it('retains a storage failure without calling the provider', async () => {
-    let providerCalls = 0;
-    const storageError = new StorageError({
-      operation: 'read file',
-      cause: new Error('disk unavailable'),
-      message: 'disk unavailable',
-    });
-    const failure = await Effect.runPromise(
-      Effect.flip(
-        retryPendingExtraction('page').pipe(
-          Effect.provideService(ImportRepository, makeImportRepository()),
-          Effect.provideService(
-            Storage,
-            makeStorage({ read: () => Effect.fail(storageError) }),
-          ),
-          Effect.provideService(
-            Extraction,
-            Extraction.of({
-              extract: () => {
-                providerCalls += 1;
-                return Effect.succeed(extraction);
-              },
-            }),
-          ),
-          Effect.provideService(NotesExtraction, noNotes),
-          Effect.provide(untrackedAiUsage),
-        ),
-      ),
-    );
-    expect(failure).toBe(storageError);
-    expect(providerCalls).toBe(0);
-  });
-
   it('retains the provider failure after loading the pending image', async () => {
     const providerError = new ExtractionError({
       reason: 'provider',

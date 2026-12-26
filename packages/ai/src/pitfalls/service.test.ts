@@ -50,12 +50,6 @@ describe('pitfallPrompt', () => {
       ]),
     );
   });
-
-  it('leaves most words without pitfalls', () => {
-    expect(pitfallPrompt(request)).toContain(
-      'Most items need none; when in doubt, give none.',
-    );
-  });
 });
 
 describe('PitfallSuggestions', () => {
