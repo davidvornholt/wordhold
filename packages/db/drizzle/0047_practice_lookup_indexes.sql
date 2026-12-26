@@ -1,0 +1,2 @@
+CREATE INDEX "entry_examples_entry_id" ON "entry_examples" USING btree ("entry_id","position","id");--> statement-breakpoint
+CREATE INDEX "reviews_card_id" ON "reviews" USING btree ("card_id","reviewed_at");
