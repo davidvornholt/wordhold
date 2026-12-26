@@ -112,6 +112,7 @@ export const reviews = pgTable(
     }),
   },
   (table) => [
+    index('reviews_card_id').on(table.cardId, table.reviewedAt),
     index('reviews_exam_round_id')
       .on(table.examRoundId, table.cardId, table.reviewedAt)
       .where(sql`${table.examRoundId} is not null`),

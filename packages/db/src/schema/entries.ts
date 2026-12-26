@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import {
   check,
   foreignKey,
+  index,
   integer,
   jsonb,
   pgEnum,
@@ -93,6 +94,11 @@ export const entryExamples = pgTable(
     audioPath: text('audio_path'),
   },
   (table) => [
+    index('entry_examples_entry_id').on(
+      table.entryId,
+      table.position,
+      table.id,
+    ),
     check(
       'entry_examples_audio_complete',
       sql`(${table.audioProfile} is null) = (${table.audioPath} is null)`,

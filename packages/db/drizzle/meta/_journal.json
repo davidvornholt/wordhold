@@ -330,6 +330,13 @@
       "when": 1798137504364,
       "tag": "0046_study_selection_cards",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798275366244,
+      "tag": "0047_practice_lookup_indexes",
+      "breakpoints": true
     }
   ]
 }
