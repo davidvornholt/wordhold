@@ -404,3 +404,5 @@ export const Route = createFileRoute('/courses/$courseId/')({
   },
   component: CourseScreen,
 });
+
+// Trial.
