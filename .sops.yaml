@@ -12,6 +12,7 @@ keys:
   # Dedicated PR preview environment identity. It can decrypt only the
   # restricted host key and is not available to ordinary repository jobs.
   - &pr-preview age1j7ax2t268ac39cpra70t8j4c2zwxullkqqfrss5zdvkwteceyvxsu039dm
+  - &github_actions_test_results age1zvt4xyxm47mu2az0j45hf22qpapjsadqz7hvnml86gkdpww3wyfq7llqme
 creation_rules:
   - path_regex: secrets/dev\.yaml$
     key_groups:
@@ -31,3 +32,9 @@ creation_rules:
       - age:
           - *david
           - *pr-preview
+  # The key of the bucket in which pull requests share their test results.
+  - path_regex: secrets/test-results-ci\.yaml$
+    key_groups:
+      - age:
+          - *david
+          - *github_actions_test_results
