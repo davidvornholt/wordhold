@@ -171,6 +171,7 @@ export const studySelections = pgTable(
   },
   (table) => [
     index('study_selections_created_at').on(table.createdAt),
+    index('study_selections_course_id').on(table.courseId),
     check(
       'study_selections_entry_ids_non_empty',
       sql`cardinality(${table.entryIds}) > 0`,
