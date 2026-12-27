@@ -36,3 +36,5 @@ Rotate the preview age identity without creating a decryption gap. First add the
 Rotate the preview SSH key in three reviewed steps. First add the new public key to the `personal-infra` Wordhold preview controller. Next replace `ci.ssh_private_key` in `secrets/pr-preview.yaml` and its pinned SHA-256 fingerprint, `deployKey.fingerprint` in `.github/pr-preview.json`. Remove the old public key from `personal-infra` only after a labeled preview deploys through the new key.
 
 When the server SSH host key changes, verify the new fingerprint through the provider console before changing the pinned `host.publicKey` in `.github/pr-preview.json`. Never learn a replacement key from the same network connection it is meant to authenticate.
+
+<!-- Trial. -->
