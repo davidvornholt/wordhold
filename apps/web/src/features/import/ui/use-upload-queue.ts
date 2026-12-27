@@ -31,7 +31,7 @@ const storePagePhoto = (
   page: Pick<ProcessableQueuedPage, 'file' | 'id' | 'position'>,
 ) =>
   Effect.tryPromise({
-    try: async () => {
+    try: async (signal) => {
       const formData = new FormData();
       formData.set('courseId', courseId);
       formData.set('importSessionId', importSessionId);
@@ -42,6 +42,7 @@ const storePagePhoto = (
       const response = await fetch('/api/pages', {
         method: 'POST',
         body: formData,
+        signal,
       });
       const body = decodeUploadResponse(await response.json());
       if (!response.ok || body.pageId === undefined) {

@@ -111,6 +111,7 @@ const requestAnswer = async (
     readonly schema: Schema.Top;
     readonly prompt: string | Array<ModelMessage>;
     readonly effort: ReasoningEffort;
+    readonly abortSignal: AbortSignal;
   },
   report: (usage: AiCallUsage) => void,
 ): Promise<unknown> => {
@@ -122,6 +123,7 @@ const requestAnswer = async (
       providerOptions: sonnetProviderOptions(input.effort),
       maxRetries: providerRetries,
       timeout: requestTimeoutMs,
+      abortSignal: input.abortSignal,
     });
     report(languageModelUsage(result.totalUsage));
     if (result.finishReason !== 'stop') {
@@ -170,13 +172,14 @@ export const generateStructured = <A, E>(input: {
     },
     (report) =>
       Effect.tryPromise({
-        try: () =>
+        try: (abortSignal) =>
           requestAnswer(
             {
               model: input.model,
               schema: input.schema,
               prompt: input.prompt,
               effort: input.effort ?? 'medium',
+              abortSignal,
             },
             report,
           ),
