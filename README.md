@@ -38,3 +38,5 @@ Rotate the preview SSH key in three reviewed steps. First add the new public key
 When the server SSH host key changes, verify the new fingerprint through the provider console before changing the pinned `host.publicKey` in `.github/pr-preview.json`. Never learn a replacement key from the same network connection it is meant to authenticate.
 
 <!-- Trial. -->
+
+<!-- Trial 2. -->
