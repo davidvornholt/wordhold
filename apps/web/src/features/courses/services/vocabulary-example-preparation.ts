@@ -1,5 +1,5 @@
 import type { SentenceGen } from '@wordhold/ai/sentence';
-import { Effect } from 'effect';
+import { Cause, Effect } from 'effect';
 import type { PreparedEntryExample } from '../../../shared/examples/example-model';
 import { englishNames } from '../../../shared/languages';
 import {
@@ -28,7 +28,12 @@ export const prepareExampleBatch = <E, R>(
     [...new Set(entryIds)],
     (entryId) =>
       prepareOne(entryId).pipe(
-        Effect.catch(() => Effect.succeed({ entryId, example: null } as const)),
+        Effect.catch((error) =>
+          Effect.logWarning(
+            'example preparation failed',
+            Cause.pretty(Cause.fail(error)),
+          ).pipe(Effect.as({ entryId, example: null } as const)),
+        ),
       ),
     { concurrency: preparationConcurrency },
   );
@@ -96,5 +101,12 @@ export const completeExampleTranslation = ({
       translated.native,
     );
     return stored ? { ...example, nativeText: translated.native } : example;
-  }).pipe(Effect.catch(() => Effect.succeed(example)));
+  }).pipe(
+    Effect.catch((error) =>
+      Effect.logWarning(
+        'example translation failed',
+        Cause.pretty(Cause.fail(error)),
+      ).pipe(Effect.as(example)),
+    ),
+  );
 };

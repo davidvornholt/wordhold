@@ -2,7 +2,8 @@ import { describe, expect, it } from 'bun:test';
 import { SentenceGen } from '@wordhold/ai/sentence';
 import { untrackedAiUsage } from '@wordhold/ai/testing/usage';
 import { Tts } from '@wordhold/ai/tts';
-import { Effect, Layer } from 'effect';
+import { TtsError } from '@wordhold/ai/tts/error';
+import { Effect, Layer, Logger } from 'effect';
 import { Storage, type StorageShape } from '../../../shared/storage/server';
 import type { VocabularyExample } from '../schemas/course-units';
 import { VocabularyExampleService } from './vocabulary-example-service';
@@ -30,10 +31,16 @@ const context = (
   exampleAudioPath: null,
 });
 
-const runService = (
+const recorded = Effect.succeed({ audio: new Uint8Array([1]) });
+
+const provideService = (
   initial: VocabularyExampleContext,
   onGenerate: () => void,
   onTranslate: () => void = () => undefined,
+  recording: Effect.Effect<
+    { readonly audio: Uint8Array<ArrayBuffer> },
+    TtsError
+  > = recorded,
 ) => {
   let current = initial;
   const storage: StorageShape = {
@@ -96,17 +103,24 @@ const runService = (
     Layer.succeed(
       Tts,
       Tts.of({
-        synthesize: () => Effect.succeed({ audio: new Uint8Array([1]) }),
+        synthesize: () => recording,
       }),
     ),
   );
   const live = VocabularyExampleService.layer.pipe(Layer.provide(dependencies));
-  return Effect.runPromise(
+  return Effect.provide(Layer.merge(live, untrackedAiUsage));
+};
+
+const runService = (
+  initial: VocabularyExampleContext,
+  onGenerate: () => void,
+  onTranslate?: () => void,
+) =>
+  Effect.runPromise(
     Effect.flatMap(VocabularyExampleService, (service) =>
       service.generate(entryId),
-    ).pipe(Effect.provide(live), Effect.provide(untrackedAiUsage)),
+    ).pipe(provideService(initial, onGenerate, onTranslate)),
   );
-};
 
 describe('VocabularyExampleService', () => {
   it('returns an existing example without paying for another generation', async () => {
@@ -142,5 +156,31 @@ describe('VocabularyExampleService', () => {
     expect(result).toEqual({ ...generated, source: 'textbook' });
     expect(generations).toBe(0);
     expect(translations).toBe(1);
+  });
+
+  it('keeps the sentence and logs the cause when its recording fails', async () => {
+    const logged: Array<string> = [];
+    const [prepared] = await Effect.runPromise(
+      Effect.flatMap(VocabularyExampleService, (service) =>
+        service.prepare([entryId]),
+      ).pipe(
+        provideService(
+          context(generated),
+          () => undefined,
+          () => undefined,
+          Effect.fail(new TtsError({ cause: new Error('Polly is down') })),
+        ),
+        Effect.provide(
+          Logger.layer([
+            Logger.make(({ message }) => {
+              logged.push(String(message));
+            }),
+          ]),
+        ),
+      ),
+    );
+    expect(prepared?.example).toEqual({ ...generated, hasAudio: false });
+    expect(logged).toHaveLength(1);
+    expect(logged[0]).toContain('Polly is down');
   });
 });
