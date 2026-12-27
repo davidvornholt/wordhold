@@ -2,7 +2,7 @@ import { SentenceGen } from '@wordhold/ai/sentence';
 import { Tts } from '@wordhold/ai/tts';
 import { ttsAudioProfile } from '@wordhold/ai/tts/speech-text';
 import type { AiUsage } from '@wordhold/ai/usage';
-import { Context, Effect, Layer } from 'effect';
+import { Cause, Context, Effect, Layer } from 'effect';
 import type { PreparedEntryExample } from '../../../shared/examples/example-model';
 import type { englishNames } from '../../../shared/languages';
 import { persistFileReference } from '../../../shared/storage/consistency';
@@ -97,7 +97,14 @@ export class VocabularyExampleService extends Context.Service<
             remove: storage.remove(path),
           });
           return true;
-        }).pipe(Effect.catch(() => Effect.succeed(false)));
+        }).pipe(
+          Effect.catch((error) =>
+            Effect.logWarning(
+              'example audio generation failed',
+              Cause.pretty(Cause.fail(error)),
+            ).pipe(Effect.as(false)),
+          ),
+        );
       };
 
       const prepareOne = (entryId: string) =>

@@ -1,7 +1,7 @@
 import { SpellingPitfalls } from '@wordhold/ai/pitfalls';
 import { maximumPitfallBatch } from '@wordhold/ai/pitfalls/schema';
 import type { AiUsage } from '@wordhold/ai/usage';
-import { Context, Effect, Layer } from 'effect';
+import { Cause, Context, Effect, Layer } from 'effect';
 import { englishNames } from '../../../shared/languages';
 import type { PreparedEntryPitfalls } from '../../../shared/pitfalls/pitfall-model';
 import type { CourseDatabaseError } from '../errors/courses-errors';
@@ -82,7 +82,12 @@ export class SpellingPitfallService extends Context.Service<
           });
           return stored.flat();
         }).pipe(
-          Effect.catchTag('SpellingPitfallError', () => Effect.succeed([])),
+          Effect.catchTag('SpellingPitfallError', (error) =>
+            Effect.logWarning(
+              'spelling pitfall search failed',
+              Cause.pretty(Cause.fail(error)),
+            ).pipe(Effect.as([])),
+          ),
         );
 
       const prepare = (entryIds: ReadonlyArray<string>) =>
