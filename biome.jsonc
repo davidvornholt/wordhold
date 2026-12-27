@@ -39,9 +39,10 @@
       "linter": { "rules": { "style": { "useNamingConvention": "off" } } }
     },
     {
-      // Isolated OAuth fixture runs in Bun and uses Node filesystem/assertion
-      // APIs; it never enters the browser bundle.
+      // Isolated OAuth and API session checks run in Bun and use Node APIs;
+      // they never enter the browser bundle.
       "includes": [
+        "apps/web/scripts/api-session-check.ts",
         "apps/web/scripts/oauth-check.ts",
         "apps/web/src/shared/auth/auth-handler.integration.test.ts"
       ],

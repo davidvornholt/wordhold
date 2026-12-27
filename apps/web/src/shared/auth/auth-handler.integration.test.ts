@@ -27,6 +27,16 @@ const runCheck = async (script: string, env: Record<string, string>) => {
   return { exit, diagnostics: exit === 0 ? '' : stdout + stderr };
 };
 
+const serverEnvironment = (databaseUrl: string) => ({
+  DATABASE_URL: databaseUrl,
+  WORDHOLD_PUBLIC_URL: 'http://localhost:3199',
+  WORDHOLD_OWNER_TIME_ZONE: testTimeZone,
+  AUTH_SECRET: 'public-auth-fixture-secret-32-characters',
+  GITHUB_CLIENT_ID: 'fixture-client',
+  GITHUB_CLIENT_SECRET: 'fixture-client-secret',
+  GITHUB_ALLOWED_USER_ID: '123',
+});
+
 it(
   'serves real GitHub callbacks and sessions',
   async () => {
@@ -34,15 +44,7 @@ it(
       withTestDatabase((database) =>
         Effect.tryPromise(async () => {
           expect(
-            await runCheck('oauth-check.ts', {
-              DATABASE_URL: database.url,
-              WORDHOLD_PUBLIC_URL: 'http://localhost:3199',
-              WORDHOLD_OWNER_TIME_ZONE: testTimeZone,
-              AUTH_SECRET: 'public-auth-fixture-secret-32-characters',
-              GITHUB_CLIENT_ID: 'fixture-client',
-              GITHUB_CLIENT_SECRET: 'fixture-client-secret',
-              GITHUB_ALLOWED_USER_ID: '123',
-            }),
+            await runCheck('oauth-check.ts', serverEnvironment(database.url)),
           ).toEqual({ exit: 0, diagnostics: '' });
         }),
       ),
@@ -60,6 +62,30 @@ it(
           expect(
             await runCheck('access-transaction-check.ts', {
               DATABASE_URL: database.url,
+            }),
+          ).toEqual({ exit: 0, diagnostics: '' });
+        }),
+      ),
+    );
+  },
+  integrationTimeoutMs,
+);
+
+it(
+  'answers every API request without a session with 401',
+  async () => {
+    await Effect.runPromise(
+      withTestDatabase((database) =>
+        Effect.tryPromise(async () => {
+          expect(
+            await runCheck('api-session-check.ts', {
+              ...serverEnvironment(database.url),
+              // The routes read these before they check the session, but
+              // call no provider.
+              AWS_REGION: 'eu-central-1',
+              AWS_ACCESS_KEY_ID: 'fixture-id',
+              AWS_SECRET_ACCESS_KEY: 'fixture-secret',
+              ANTHROPIC_API_KEY: 'fixture-key',
             }),
           ).toEqual({ exit: 0, diagnostics: '' });
         }),
