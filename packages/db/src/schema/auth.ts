@@ -129,6 +129,7 @@ export const deviceCode = pgTable(
   (table) => [
     uniqueIndex('device_code_deviceCode_idx').on(table.deviceCode),
     uniqueIndex('device_code_userCode_idx').on(table.userCode),
+    index('device_code_userId_idx').on(table.userId),
   ],
 );
 
