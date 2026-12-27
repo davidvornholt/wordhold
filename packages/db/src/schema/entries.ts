@@ -72,6 +72,9 @@ export const entries = pgTable(
       columns: [table.unitId, table.bookId],
       foreignColumns: [units.id, units.bookId],
     }).onDelete('restrict'),
+    index('entries_course_id').on(table.courseId),
+    index('entries_book_id').on(table.bookId, table.unitId),
+    index('entries_page_id').on(table.pageId),
   ],
 );
 
