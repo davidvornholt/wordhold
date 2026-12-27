@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   check,
+  index,
   integer,
   jsonb,
   pgEnum,
@@ -71,5 +72,6 @@ export const pages = pgTable(
       table.importSessionId,
       table.reviewPosition,
     ),
+    index('pages_course_id').on(table.courseId),
   ],
 );
