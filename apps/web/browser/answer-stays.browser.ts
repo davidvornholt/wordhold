@@ -317,3 +317,37 @@ test('a judged answer keeps to its line until it sinks behind the rule', async (
   await expect(asText).toBeHidden();
   await expect(page.locator('main [data-answer-word] .word')).toBeVisible();
 });
+
+// A phrase to copy stands on one line on a wide screen and wraps on a
+// phone, so another field takes the place of the first as a phone is turned.
+test('a copy goes on where it was when the phone is turned', async ({
+  page,
+  signUp,
+  database,
+}) => {
+  const member = await signUp({
+    courses: [dueCourse([[PHRASE, 'etwas berücksichtigen']])],
+  });
+  const landscape = { width: PHONE.height, height: PHONE.width };
+  await page.setViewportSize(landscape);
+  await openPractice(page, await firstCourseId(database, member));
+  await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
+  const copy = page.getByLabel('Schreib die Antwort ab');
+  await expect(copy).toBeFocused();
+  await copy.pressSequentially('to take consideration');
+  await copy.evaluate((input: HTMLInputElement, place) => {
+    input.setSelectionRange(place, place);
+  }, 'to take '.length);
+
+  await page.setViewportSize(PHONE);
+  await expect(page.locator('textarea')).toBeFocused();
+  await page.keyboard.type('something ');
+  await expect(copy).toHaveValue('to take something consideration');
+
+  await page.setViewportSize(landscape);
+  await expect(page.locator('main input')).toBeFocused();
+  await page.keyboard.type('into ');
+  await expect(copy).toHaveValue(PHRASE);
+  await page.keyboard.press('Enter');
+  await expect(copy).toBeHidden();
+});

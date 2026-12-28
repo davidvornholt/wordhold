@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from 'react';
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import { TypedLine } from '../letters/typed-line';
 import {
   answerFieldStates,
@@ -8,6 +8,7 @@ import {
   pageMeasure,
 } from './field-styles';
 import { submitOnEnter, submitOnEveryEnter } from './submit-on-enter';
+import { type Cursor, useCursorHandover } from './use-cursor-handover';
 import { WordLine } from './word-line';
 
 export type AnswerFieldElement = HTMLInputElement | HTMLTextAreaElement;
@@ -74,18 +75,23 @@ const FieldShadow = ({
   </div>
 );
 
-type PageFieldProps = Omit<AnswerFieldProps, 'wraps' | 'stands' | 'fits'>;
+type HandoverProps = { readonly cursorRef: RefObject<Cursor | null> };
+
+type PageFieldProps = Omit<AnswerFieldProps, 'wraps' | 'stands' | 'fits'> &
+  HandoverProps;
 
 // A field that wraps and grows with its text, on a thin rule.
 const PageField = ({
   multiline,
   fieldRef,
+  cursorRef,
   missed = false,
   pending = false,
   judged = false,
   onChange,
   ...field
 }: PageFieldProps) => {
+  useCursorHandover(fieldRef, cursorRef);
   const type = `${multiline ? answerPageType : answerLineType} col-start-1 row-start-1`;
   // The answer has to come from memory: neither the browser nor the keyboard
   // may correct it, suggest words, or mark a misspelling before it is sent.
@@ -129,7 +135,8 @@ const PageField = ({
   );
 };
 
-type LineFieldProps = Omit<AnswerFieldProps, 'multiline' | 'wraps'>;
+type LineFieldProps = Omit<AnswerFieldProps, 'multiline' | 'wraps'> &
+  HandoverProps;
 
 // A word or phrase is typed in the letters it will stand in, on the rule it
 // will stand on. Nothing on the line moves while it is typed. An empty line
@@ -137,6 +144,7 @@ type LineFieldProps = Omit<AnswerFieldProps, 'multiline' | 'wraps'>;
 // field's own placeholder stays for assistive technology and is not drawn.
 const LineField = ({
   fieldRef,
+  cursorRef,
   pending = false,
   stands,
   fits,
@@ -145,6 +153,7 @@ const LineField = ({
   judged: _judged,
   ...field
 }: LineFieldProps) => {
+  useCursorHandover(fieldRef, cursorRef);
   // The same function on every render. Given a new one, React takes the
   // field out of the reference before it draws the typed letter and puts it
   // back afterwards, and the line would place its cursor in between, without
@@ -194,9 +203,11 @@ export const AnswerField = ({
   multiline,
   wraps = false,
   ...rest
-}: AnswerFieldProps) =>
-  multiline || wraps ? (
-    <PageField multiline={multiline} {...rest} />
+}: AnswerFieldProps) => {
+  const cursorRef = useRef<Cursor | null>(null);
+  return multiline || wraps ? (
+    <PageField cursorRef={cursorRef} multiline={multiline} {...rest} />
   ) : (
-    <LineField {...rest} />
+    <LineField cursorRef={cursorRef} {...rest} />
   );
+};
