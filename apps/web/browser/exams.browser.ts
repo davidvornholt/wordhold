@@ -1,4 +1,5 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
+import { failOnPageErrors } from '@davidvornholt/browser-testing/page-errors';
 // biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page through playwright/test, a chain Biome does not follow.
 import { expect, type Page } from '@playwright/test';
 import { Database } from '@wordhold/db/client';
@@ -298,8 +299,6 @@ test('a test is put together, shows its standing and folds away behind newer one
   signUp,
   database,
 }) => {
-  const pageErrors: Array<string> = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
   const { userId } = await signUp({
     courses: [
       {
@@ -336,5 +335,5 @@ test('a test is put together, shows its standing and folds away behind newer one
   await olderTestsFoldAway(page);
   await database(unlearnTheTest(ids?.exam ?? ''));
   await anOpenRoundOutlivesItsLearnedCards(page, examPath);
-  expect(pageErrors).toEqual([]);
+  await expect(failOnPageErrors(page)).resolves.toBeUndefined();
 });

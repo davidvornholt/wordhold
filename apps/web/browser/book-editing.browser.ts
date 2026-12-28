@@ -1,4 +1,5 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
+import { failOnPageErrors } from '@davidvornholt/browser-testing/page-errors';
 // biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page through playwright/test, a chain Biome does not follow.
 import { expect, type Page } from '@playwright/test';
 import { expectControlEdgesAtThreeToOne } from './contrast';
@@ -243,8 +244,6 @@ test('books and units are created, renamed and put in order', async ({
   signUp,
   database,
 }) => {
-  const pageErrors: Array<string> = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
   const { userId } = await signUp({
     courses: [
       {
@@ -281,5 +280,5 @@ test('books and units are created, renamed and put in order', async ({
   await theBookIsRenamed(page);
   await aNovelTakesUnitsWhileEditing(page);
   await aLanguageStartsWithABook(page);
-  expect(pageErrors).toEqual([]);
+  await expect(failOnPageErrors(page)).resolves.toBeUndefined();
 });

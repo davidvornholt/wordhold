@@ -1,4 +1,5 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
+import { failOnPageErrors } from '@davidvornholt/browser-testing/page-errors';
 import { expect } from '@playwright/test';
 import { word } from '../src/features/sample-data/content/sample-models';
 import { expectControlEdgesAtThreeToOne } from './contrast';
@@ -12,8 +13,6 @@ test('suggested synonyms and antonyms fill open lists and are saved after review
   page,
   signUp,
 }) => {
-  const pageErrors: Array<string> = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
   await signUp({
     courses: [
       {
@@ -120,5 +119,5 @@ test('suggested synonyms and antonyms fill open lists and are saved after review
     page.getByText('noch nicht geprüft', { exact: false }),
   ).toHaveCount(0);
   expect(await scanWcag22AaViolations(page)).toEqual([]);
-  expect(pageErrors).toEqual([]);
+  await expect(failOnPageErrors(page)).resolves.toBeUndefined();
 });

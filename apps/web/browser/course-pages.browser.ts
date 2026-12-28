@@ -1,4 +1,5 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
+import { failOnPageErrors } from '@davidvornholt/browser-testing/page-errors';
 // biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page through playwright/test, a chain Biome does not follow.
 import { expect, type Page } from '@playwright/test';
 import { word } from '../src/features/sample-data/content/sample-models';
@@ -228,8 +229,6 @@ test('a learner finds their way from the course through its books to each unit',
   signUp,
   database,
 }) => {
-  const pageErrors: Array<string> = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
   const { userId } = await signUp({
     courses: [
       {
@@ -274,5 +273,5 @@ test('a learner finds their way from the course through its books to each unit',
   await aDueUnitLeadsWithPractice(page);
   await aNovelKeepsItsWords(page);
   await aWordGoesWhereTheLastWent(page);
-  expect(pageErrors).toEqual([]);
+  await expect(failOnPageErrors(page)).resolves.toBeUndefined();
 });

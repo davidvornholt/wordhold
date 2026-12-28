@@ -1,4 +1,5 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
+import { failOnPageErrors } from '@davidvornholt/browser-testing/page-errors';
 // biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page through playwright/test, a chain Biome does not follow.
 import { expect, type Page } from '@playwright/test';
 import { expectControlEdgesAtThreeToOne } from './contrast';
@@ -152,13 +153,11 @@ test('a word is corrected, given a new example and deleted from its details', as
   page,
   signUp,
 }) => {
-  const pageErrors: Array<string> = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
   await signUp({ courses: [wordListCourse] });
   await openVocabulary(page);
   await aWordIsCorrected(page);
   await anExampleIsRewritten(page);
   await aWordIsDeleted(page);
   await aUnitsLastWordIsDeleted(page);
-  expect(pageErrors).toEqual([]);
+  await expect(failOnPageErrors(page)).resolves.toBeUndefined();
 });

@@ -1,4 +1,5 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
+import { failOnPageErrors } from '@davidvornholt/browser-testing/page-errors';
 // biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page through playwright/test, a chain Biome does not follow.
 import { expect, type Page } from '@playwright/test';
 import { word } from '../src/features/sample-data/content/sample-models';
@@ -130,8 +131,6 @@ test('the practice picker remembers its direction and the settings save directio
   page,
   signUp,
 }) => {
-  const pageErrors: Array<string> = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
   await signUp({
     courses: [
       {
@@ -163,5 +162,5 @@ test('the practice picker remembers its direction and the settings save directio
   await directionsAreSaved(page);
   await aPendingSaveBlocksTheNext(page);
   await aRejectedSaveIsUndone(page);
-  expect(pageErrors).toEqual([]);
+  await expect(failOnPageErrors(page)).resolves.toBeUndefined();
 });
