@@ -16,7 +16,7 @@
       "dependencies": {
         "@effect/platform-bun": "4.2.1",
         "@wordhold/api": "workspace:*",
-        "effect": "^4.2.1",
+        "effect": "^4.2.2",
       },
       "devDependencies": {
         "@davidvornholt/typescript-config": "workspace:*",
@@ -41,7 +41,7 @@
         "@wordhold/ui": "workspace:*",
         "better-auth": "^1.7.30",
         "drizzle-orm": "^0.45.4",
-        "effect": "^4.2.1",
+        "effect": "^4.2.2",
         "image-dimensions": "^2.6.0",
         "lucide-react": "^1.94.0",
         "react": "^19.3.1",
@@ -73,7 +73,7 @@
         "@aws-sdk/client-polly": "^3.1193.0",
         "@aws-sdk/client-transcribe-streaming": "^3.1193.0",
         "ai": "^7.1.20",
-        "effect": "^4.2.1",
+        "effect": "^4.2.2",
       },
       "devDependencies": {
         "@davidvornholt/typescript-config": "workspace:*",
@@ -85,7 +85,7 @@
       "name": "@wordhold/api",
       "version": "0.0.0",
       "dependencies": {
-        "effect": "^4.2.1",
+        "effect": "^4.2.2",
       },
       "devDependencies": {
         "@davidvornholt/typescript-config": "workspace:*",
@@ -116,7 +116,7 @@
       "dependencies": {
         "@effect/sql-pg": "^4.2.1",
         "drizzle-orm": "^0.45.4",
-        "effect": "^4.2.1",
+        "effect": "^4.2.2",
         "postgres": "^4.3.0",
         "ts-fsrs": "^6.0.1",
       },
@@ -683,7 +683,7 @@
 
     "ecdsa-sig-formatter": ["ecdsa-sig-formatter@1.0.11", "", { "dependencies": { "safe-buffer": "^5.0.1" } }, "sha512-nagl3RYrbNv6kQkeJIpt6NJZy8twLB/2vtz6yN9Z4vRKHN4/QZJIEbqohALSgwKdnksuY3k5Addp5lg8sVoVcQ=="],
 
-    "effect": ["effect@4.2.1", "", {}, "sha512-8iAVVp7ERkoZ/UnvdLryTMv84qJZTdcBHDJgKuPWsfZNrIvcE+otuWtFeEXvobvCmJqoJ++V18Va7ZjNbF2+xw=="],
+    "effect": ["effect@4.2.2", "", {}, "sha512-iYBilUlMJY+NaRfUTB9XmljxG4Dm/q7NDTo6CP5qocYvB91+3XzcFtJnVxKHqU09HZ509TxPtQegXad6Uqnrpg=="],
 
     "electron-to-chromium": ["electron-to-chromium@1.5.439", "", {}, "sha512-qu6QIPXhsb+CRcAiTMNjR4A1y/7tCYKkKjr5CZXRVih6qkDf79peZ2BpEU3qoDBNCRrcy3Mra3X9nG5oruuA7Q=="],
 
