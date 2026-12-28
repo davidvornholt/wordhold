@@ -1,4 +1,5 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
+import { failOnPageErrors } from '@davidvornholt/browser-testing/page-errors';
 // biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports APIRequestContext through playwright/test, a chain Biome does not follow.
 import { type APIRequestContext, expect, type Page } from '@playwright/test';
 import {
@@ -36,9 +37,6 @@ test('a member adds a passkey, signs out and signs in again', async ({
   page,
   signUp,
 }) => {
-  const pageErrors: Array<string> = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
-
   await signUp({ name: 'Lena' });
   expect(await scanWcag22AaViolations(page)).toEqual([]);
 
@@ -136,7 +134,7 @@ test('a member adds a passkey, signs out and signs in again', async ({
   ).toBeVisible();
   await page.goBack();
   await expect(page.getByText('Angemeldet als Lena')).toBeVisible();
-  expect(pageErrors).toEqual([]);
+  await expect(failOnPageErrors(page)).resolves.toBeUndefined();
 });
 
 type CommandLogin = {

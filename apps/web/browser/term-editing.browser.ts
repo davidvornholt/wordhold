@@ -1,4 +1,5 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
+import { failOnPageErrors } from '@davidvornholt/browser-testing/page-errors';
 // biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page through playwright/test, a chain Biome does not follow.
 import { expect, type Page } from '@playwright/test';
 import { expectControlEdgesAtThreeToOne } from './contrast';
@@ -127,8 +128,6 @@ test('terms are corrected, keep their lines and are deleted', async ({
   page,
   signUp,
 }) => {
-  const pageErrors: Array<string> = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
   await signUp({
     courses: [
       {
@@ -170,5 +169,5 @@ test('terms are corrected, keep their lines and are deleted', async ({
   await aDefinitionKeepsItsLines(page);
   await aDeletedTermHandsOnFocus(page);
   await aSelectionCanOnlyBeDeleted(page);
-  expect(pageErrors).toEqual([]);
+  await expect(failOnPageErrors(page)).resolves.toBeUndefined();
 });
