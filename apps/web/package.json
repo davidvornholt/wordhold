@@ -28,7 +28,7 @@
     "@wordhold/ui": "workspace:*",
     "better-auth": "^1.7.30",
     "drizzle-orm": "^0.45.4",
-    "effect": "^4.2.1",
+    "effect": "^4.2.2",
     "image-dimensions": "^2.6.0",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",

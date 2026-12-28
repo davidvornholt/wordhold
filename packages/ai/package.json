@@ -50,7 +50,7 @@
     "@aws-sdk/client-polly": "^3.1193.0",
     "@aws-sdk/client-transcribe-streaming": "^3.1193.0",
     "ai": "^7.1.20",
-    "effect": "^4.2.1"
+    "effect": "^4.2.2"
   },
   "devDependencies": {
     "@davidvornholt/typescript-config": "workspace:*",
