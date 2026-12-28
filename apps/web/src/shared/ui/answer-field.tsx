@@ -75,7 +75,6 @@ const FieldShadow = ({
   </div>
 );
 
-// The cursor on its way from one shape of the field to the other.
 type HandoverProps = { readonly cursorRef: RefObject<Cursor | null> };
 
 type PageFieldProps = Omit<AnswerFieldProps, 'wraps' | 'stands' | 'fits'> &

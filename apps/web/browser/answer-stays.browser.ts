@@ -335,7 +335,6 @@ test('a copy goes on where it was when the phone is turned', async ({
   const copy = page.getByLabel('Schreib die Antwort ab');
   await expect(copy).toBeFocused();
   await copy.pressSequentially('to take consideration');
-  // The cursor goes back to where a word is missing.
   await copy.evaluate((input: HTMLInputElement, place) => {
     input.setSelectionRange(place, place);
   }, 'to take '.length);
