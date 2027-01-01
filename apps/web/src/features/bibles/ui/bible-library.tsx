@@ -54,10 +54,10 @@ export const BibleLibrary = ({ bibles, upload, remove }: BibleLibraryProps) => {
         text: `${bible.abbreviation} hochgeladen: ${verseCount(bible.verseCount)}.`,
         failed: false,
       });
-    } catch (cause) {
+    } catch (error) {
       setStatus({
         text: failure(
-          cause,
+          error,
           'Die Bibel wurde nicht hochgeladen. Versuche es noch einmal.',
         ),
         failed: true,
@@ -76,10 +76,10 @@ export const BibleLibrary = ({ bibles, upload, remove }: BibleLibraryProps) => {
       await remove(removing.id);
       setRemoved(true);
       setStatus({ text: `${removing.abbreviation} entfernt.`, failed: false });
-    } catch (cause) {
+    } catch (error) {
       setStatus({
         text: failure(
-          cause,
+          error,
           `${removing.abbreviation} wurde nicht entfernt. Versuche es noch einmal.`,
         ),
         failed: true,
@@ -102,7 +102,7 @@ export const BibleLibrary = ({ bibles, upload, remove }: BibleLibraryProps) => {
       >
         Bibeln
       </h2>
-      <p className="mt-2 max-w-[44em] text-muted-foreground">
+      <p className="text-muted-foreground mt-2 max-w-[44em]">
         Mit einer Bibel schlägst du Bibelstellen nach, statt sie abzuschreiben:
         Schreib beim Eintragen die Stelle als Titel, zum Beispiel „Joh 3,16“,
         und Wordhold setzt den Text ein. Lade dafür eine Bibel im MySword-Format
@@ -117,7 +117,7 @@ export const BibleLibrary = ({ bibles, upload, remove }: BibleLibraryProps) => {
               key={bible.id}
             >
               <span className="flex flex-col">
-                <span className="font-[650] text-lg">{bible.abbreviation}</span>
+                <span className="text-lg font-[650]">{bible.abbreviation}</span>
                 <span className="text-muted-foreground">
                   {bible.name === bible.abbreviation
                     ? verseCount(bible.verseCount)
@@ -149,7 +149,7 @@ export const BibleLibrary = ({ bibles, upload, remove }: BibleLibraryProps) => {
           {/* The browser's own button for choosing a file is set as a link,
               like every action that is not the screen's key. */}
           <input
-            className={`file:underline-flush max-w-full text-base file:me-4 file:min-h-11 file:cursor-pointer file:border-0 file:bg-transparent file:p-0 file:font-[650] file:text-foreground file:underline file:decoration-2 disabled:file:cursor-default ${focusRing}`}
+            className={`file:underline-flush file:text-foreground max-w-full text-base file:me-4 file:min-h-11 file:cursor-pointer file:border-0 file:bg-transparent file:p-0 file:font-[650] file:underline file:decoration-2 disabled:file:cursor-default ${focusRing}`}
             disabled={busy}
             onChange={(event) => setFile(event.target.files?.[0] ?? null)}
             type="file"

@@ -7,7 +7,7 @@ const FNV_PRIME = 16_777_619;
 const MULBERRY_STEP = 0x6d_2b_79_f5;
 const UINT32_RANGE = 4_294_967_296;
 
-/* biome-ignore-start lint/suspicious/noBitwiseOperators: FNV-1a and mulberry32 are defined in 32-bit integer operations. */
+/* eslint-disable no-bitwise -- FNV-1a and mulberry32 are defined in 32-bit integer operations. */
 export const hashSeed = (text: string): number => {
   let hash = FNV_OFFSET;
   for (let index = 0; index < text.length; index += 1) {
@@ -28,7 +28,7 @@ export const seededRandom = (seed: number): Random => {
     return ((mixed ^ (mixed >>> 14)) >>> 0) / UINT32_RANGE;
   };
 };
-/* biome-ignore-end lint/suspicious/noBitwiseOperators: FNV-1a and mulberry32 are defined in 32-bit integer operations. */
+/* eslint-enable no-bitwise */
 
 export const clamp = (value: number, low: number, high: number): number =>
   Math.max(low, Math.min(high, value));

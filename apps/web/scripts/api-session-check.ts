@@ -40,7 +40,7 @@ const answer = async (method: string, handler: Handler): Promise<string> => {
       ? ''
       : `answered ${response.status}`;
   } catch (error) {
-    return `failed with ${error}`;
+    return `failed with ${String(error)}`;
   }
 };
 

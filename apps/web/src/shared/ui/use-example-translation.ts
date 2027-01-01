@@ -53,12 +53,12 @@ export const useExampleTranslation = ({
     }
   };
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Runs once per row on purpose; later requests come from leaving the sentence field.
   useEffect(() => {
     translateSentence().catch(() => undefined);
     return () => {
       activeRequestRef.current = null;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Runs once per row on purpose; later requests come from leaving the sentence field.
   }, []);
 
   return { translating, translationError, translateSentence };

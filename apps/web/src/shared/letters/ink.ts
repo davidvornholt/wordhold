@@ -1,9 +1,9 @@
 import {
   glyphOf,
   PROBE_SIZE,
+  widthClass,
   WORD_FONT_FAMILY,
   WORD_FONT_WEIGHT,
-  widthClass,
 } from './metrics';
 
 // Where the ink of a letter lies: its outline, which a loose letter rests

@@ -10,8 +10,8 @@ import { BibleService } from './bible-service';
 import { BibleStore } from './bible-store';
 import {
   luther1912Psalm23,
-  type ModuleRow,
   moduleFolder,
+  type ModuleRow,
 } from './mysword-module-fixture';
 
 const ownerId = 'owner';
@@ -53,15 +53,12 @@ const lutherVerses: ReadonlyArray<ModuleRow> = [
     'Also hat Gott die Welt geliebt, daß er seinen eingebornen Sohn gab.',
   ],
   // Psalm 119 is long enough that it does not fit one text as a whole.
-  ...Array.from(
-    { length: 60 },
-    (_, index): ModuleRow => [
-      19,
-      119,
-      index + 1,
-      'Wohl denen, die ohne Wandel leben, die im Gesetze des HERRN wandeln!',
-    ],
-  ),
+  ...Array.from({ length: 60 }, (_, index): ModuleRow => [
+    19,
+    119,
+    index + 1,
+    'Wohl denen, die ohne Wandel leben, die im Gesetze des HERRN wandeln!',
+  ]),
 ];
 
 const luther = (abbreviation = 'LUT1912', verses = lutherVerses) =>
@@ -104,15 +101,12 @@ describe('BibleService imports', () => {
     await runServiceTest(
       Effect.gen(function* () {
         const service = yield* BibleService;
-        const genesis = Array.from(
-          { length: 2500 },
-          (_, index): ModuleRow => [
-            1,
-            Math.floor(index / 50) + 1,
-            (index % 50) + 1,
-            'Am Anfang schuf Gott Himmel und Erde.',
-          ],
-        );
+        const genesis = Array.from({ length: 2500 }, (_, index): ModuleRow => [
+          1,
+          Math.floor(index / 50) + 1,
+          (index % 50) + 1,
+          'Am Anfang schuf Gott Himmel und Erde.',
+        ]);
         const bible = yield* service.importModule(
           ownerId,
           luther('LUT-GEN', genesis),

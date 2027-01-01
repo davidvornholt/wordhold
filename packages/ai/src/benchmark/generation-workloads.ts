@@ -3,12 +3,12 @@ import { definitionPrompt, keyPointPrompt } from '../definition/writer';
 import {
   maximumGeneratedExampleWords,
   SentenceBatch,
-  SentenceTranslation,
   sentencePrompt,
+  SentenceTranslation,
   sentenceTranslationPrompt,
   WordTranslation,
-  type WordTranslationRequest,
   wordTranslationPrompt,
+  type WordTranslationRequest,
 } from '../sentence/service';
 import { catalyst, osmosis } from './grading-workloads';
 import { readModelOutput } from './structured-output';

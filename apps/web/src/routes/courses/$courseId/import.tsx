@@ -53,7 +53,7 @@ const CaptureScreen = () => {
           </BackLink>
         ) : (
           <p
-            className="flex min-h-11 items-center text-muted-foreground sm:text-[1.0625rem]"
+            className="text-muted-foreground flex min-h-11 items-center sm:text-[1.0625rem]"
             role="status"
           >
             {captureStatus}

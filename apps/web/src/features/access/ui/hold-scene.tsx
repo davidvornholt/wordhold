@@ -72,7 +72,6 @@ export const HoldScene = ({ holding, failures }: HoldSceneProps) => {
         <div
           className="h-14 min-w-0 sm:h-[min(11rem,20svh)] sm:flex-1"
           ref={placeRef}
-          // biome-ignore lint/nursery/noInlineStyles: On a phone the room is as high as these letters lie, which the stylesheet cannot know.
           style={narrow && planned ? { blockSize: planned.room } : undefined}
         >
           <ToppledWord

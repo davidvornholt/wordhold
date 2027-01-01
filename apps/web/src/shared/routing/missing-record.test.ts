@@ -7,8 +7,8 @@ const thrownBy = (error: unknown): unknown => {
   try {
     notFoundOnMissingRecord(error);
     return null;
-  } catch (cause) {
-    return cause;
+  } catch (error) {
+    return error;
   }
 };
 

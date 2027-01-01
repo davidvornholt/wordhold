@@ -39,7 +39,7 @@ const MissedPrompt = ({
     <li className="flex min-w-0 flex-col items-start">
       {[...prompt].length > STANDS_UP_TO ? (
         <span
-          className="wrap-break-word line-clamp-3 max-w-[30ch] font-word text-[1.375rem] leading-[1.15]"
+          className="font-word line-clamp-3 max-w-[30ch] text-[1.375rem] leading-[1.15] wrap-break-word"
           lang={lang}
         >
           {prompt}
@@ -54,7 +54,7 @@ const MissedPrompt = ({
           />
         </span>
       )}
-      <span className="mt-2 text-muted-foreground text-sm sm:text-[0.9375rem]">
+      <span className="text-muted-foreground mt-2 text-sm sm:text-[0.9375rem]">
         {directionLabel(card.direction, subject)}
       </span>
     </li>

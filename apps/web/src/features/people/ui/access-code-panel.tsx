@@ -37,7 +37,7 @@ export const AccessCodePanel = ({
 
   return (
     <section aria-labelledby={`${fieldId}-heading`}>
-      <Callout className="max-w-[56rem] animate-appear gap-4" tone="positive">
+      <Callout className="animate-appear max-w-[56rem] gap-4" tone="positive">
         <h2
           className="font-display text-[1.375rem] outline-none sm:text-2xl"
           id={`${fieldId}-heading`}

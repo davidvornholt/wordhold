@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noMisplacedAssertion: This standalone integration executable uses assertions without a test runner.
 import assert from 'node:assert/strict';
 import { makeDrizzle } from '@wordhold/db/drizzle';
 import { migrateDatabase } from '@wordhold/db/migrate';
@@ -8,12 +7,10 @@ import { serverEnv } from '../src/shared/env/server';
 
 // This fixture never touches a normal development or production database.
 const databaseUrl = new URL(serverEnv.databaseUrl());
-if (
-  !(
-    databaseUrl.pathname.startsWith('/wordhold_test_') &&
-    ['localhost', '127.0.0.1'].includes(databaseUrl.hostname)
-  )
-) {
+if (!(
+  databaseUrl.pathname.startsWith('/wordhold_test_') &&
+  ['localhost', '127.0.0.1'].includes(databaseUrl.hostname)
+)) {
   throw new Error(
     'Use an empty local wordhold_test_* database for test:oauth.',
   );
@@ -67,9 +64,7 @@ try {
     providerRequests += 1;
     if (url === 'https://github.com/login/oauth/access_token') {
       return Response.json({
-        // biome-ignore lint/style/useNamingConvention: GitHub OAuth wire field.
         access_token: token,
-        // biome-ignore lint/style/useNamingConvention: GitHub OAuth wire field.
         token_type: 'bearer',
         scope: 'read:user,user:email',
       });
@@ -80,7 +75,6 @@ try {
         login: 'fixture-owner',
         name: 'Owner fixture',
         email,
-        // biome-ignore lint/style/useNamingConvention: GitHub OAuth wire field.
         avatar_url: null,
       });
     }

@@ -15,8 +15,7 @@ type ToppledWordProps = {
   // Seconds before the letters are poured in, and how high they may start
   // above the floor. Without it the word lies there at once.
   readonly pour?:
-    | { readonly delay: number; readonly ceiling: number }
-    | undefined;
+    { readonly delay: number; readonly ceiling: number } | undefined;
   readonly className?: string;
 };
 

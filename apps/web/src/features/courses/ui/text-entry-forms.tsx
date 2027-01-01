@@ -79,7 +79,7 @@ const TextFields = ({
           Titel
         </label>
         <input
-          // biome-ignore lint/a11y/noAutofocus: The form appears on request; the learner asked to type, so the title takes focus.
+          // eslint-disable-next-line jsx-a11y/no-autofocus -- The form appears on request; the learner asked to type, so the title takes focus.
           autoFocus={true}
           className={entryWordLineClass}
           disabled={busy}
@@ -94,7 +94,7 @@ const TextFields = ({
           ref={titleRef}
           value={draft.title}
         />
-        {hint === null ? null : <p className="font-[650] text-sm">{hint}</p>}
+        {hint === null ? null : <p className="text-sm font-[650]">{hint}</p>}
       </div>
       {titleAction}
       <div className="flex flex-col gap-1">

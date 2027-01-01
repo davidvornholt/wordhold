@@ -80,7 +80,7 @@ const requiresWordBoundary = (character: string): boolean =>
   wordCharacter.test(character) && !abbreviationMarkers.has(character);
 
 const escapeRegularExpression = (value: string): string =>
-  value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+  value.replaceAll(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 
 const abbreviationPattern = (writtenForm: string): string => {
   const leftBoundary = requiresWordBoundary(writtenForm.at(0) ?? '')

@@ -24,7 +24,7 @@ export const VocabularyListIntro = ({
   ).length;
   return (
     <p
-      className="max-w-[44em] text-base text-muted-foreground focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-offset-3 sm:text-[1.0625rem]"
+      className="text-muted-foreground focus-visible:outline-ring max-w-[44em] text-base focus-visible:outline-3 focus-visible:outline-offset-3 sm:text-[1.0625rem]"
       ref={ref}
       tabIndex={-1}
     >

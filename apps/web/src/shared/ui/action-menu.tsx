@@ -124,7 +124,7 @@ export const ActionMenu = ({ label, items, triggerRef }: ActionMenuProps) => {
       {open ? (
         <div
           aria-label={label}
-          className="ground-across before:floor absolute inset-x-0 bottom-full flex animate-appear flex-wrap justify-end gap-x-7 pt-2 before:absolute before:inset-x-0 before:bottom-full"
+          className="ground-across before:floor animate-appear absolute inset-x-0 bottom-full flex flex-wrap justify-end gap-x-7 pt-2 before:absolute before:inset-x-0 before:bottom-full"
           id={menuId}
           onKeyDown={onMenuKeyDown}
           ref={menuRef}

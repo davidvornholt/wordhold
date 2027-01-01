@@ -1,7 +1,7 @@
 import { type ReactNode, useRef, useState } from 'react';
 import {
-  type CourseSubject,
   courseNouns,
+  type CourseSubject,
   isListCourse,
 } from '../../../shared/directions';
 import {

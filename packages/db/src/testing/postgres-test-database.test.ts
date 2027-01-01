@@ -69,7 +69,6 @@ it('closes the allocation connection when PostgreSQL rejects database creation',
         Effect.provide(
           ConfigProvider.layer(
             ConfigProvider.fromUnknown({
-              // biome-ignore lint/style/useNamingConvention: Environment variable name.
               DATABASE_URL: readOnlyUrl.toString(),
             }),
           ),
@@ -118,7 +117,6 @@ it('scopes template working names to the connected root database', async () => {
                   Effect.provide(
                     ConfigProvider.layer(
                       ConfigProvider.fromUnknown({
-                        // biome-ignore lint/style/useNamingConvention: Environment variable name.
                         DATABASE_URL: readOnlyUrl.toString(),
                       }),
                     ),

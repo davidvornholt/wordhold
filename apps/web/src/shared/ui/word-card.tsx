@@ -47,14 +47,14 @@ export const WordCard = ({
   <div className="flex flex-col">
     <p className="eyebrow">{instruction}</p>
     <h2
-      className="wrap-break-word mt-2 max-w-[26em] hyphens-auto text-balance font-display text-[1.625rem] sm:text-[2.25rem]"
+      className="font-display mt-2 max-w-[26em] text-[1.625rem] text-balance wrap-break-word hyphens-auto sm:text-[2.25rem]"
       id={wordId}
       lang={wordLang}
     >
       {word}
     </h2>
     {hint === undefined ? null : (
-      <div className="mt-2 max-w-[44em] text-muted-foreground">{hint}</div>
+      <div className="text-muted-foreground mt-2 max-w-[44em]">{hint}</div>
     )}
     <div
       className={`flex flex-col ${body === 'page' ? 'mt-5 sm:mt-8' : 'mt-2 sm:mt-4'}`}

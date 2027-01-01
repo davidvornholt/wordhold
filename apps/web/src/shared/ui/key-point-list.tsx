@@ -27,7 +27,7 @@ const KeyPointMark = ({
 }) => {
   if (covered === null) {
     return (
-      <span aria-hidden="true" className="w-5 shrink-0 text-muted-foreground">
+      <span aria-hidden="true" className="text-muted-foreground w-5 shrink-0">
         –
       </span>
     );

@@ -31,7 +31,7 @@ export const WordLine = ({
           className="word-line-rule pointer-events-none overflow-hidden"
         >
           {pending ? (
-            <span className="block h-full w-1/4 animate-scan bg-background motion-reduce:hidden" />
+            <span className="animate-scan bg-background block h-full w-1/4 motion-reduce:hidden" />
           ) : null}
         </span>
         {children}

@@ -60,7 +60,7 @@ export const Checkbox = ({
       />
       <svg
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 m-auto hidden size-3.5 text-primary-foreground peer-checked:block peer-disabled:opacity-50"
+        className="text-primary-foreground pointer-events-none absolute inset-0 m-auto hidden size-3.5 peer-checked:block peer-disabled:opacity-50"
         fill="none"
         viewBox="0 0 14 14"
       >
@@ -68,7 +68,7 @@ export const Checkbox = ({
       </svg>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 m-auto hidden h-0.5 w-3 bg-primary-foreground peer-indeterminate:block peer-disabled:opacity-50"
+        className="bg-primary-foreground pointer-events-none absolute inset-0 m-auto hidden h-0.5 w-3 peer-indeterminate:block peer-disabled:opacity-50"
       />
     </span>
   );
@@ -83,7 +83,7 @@ export const RadioButton = ({ className, ...props }: ControlProps) => (
     />
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 m-auto hidden size-2.5 bg-primary peer-checked:block peer-disabled:opacity-50"
+      className="bg-primary pointer-events-none absolute inset-0 m-auto hidden size-2.5 peer-checked:block peer-disabled:opacity-50"
     />
   </span>
 );

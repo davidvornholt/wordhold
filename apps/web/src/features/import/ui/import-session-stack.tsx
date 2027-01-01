@@ -57,7 +57,7 @@ export const ImportSessionStack = ({
 
   return (
     <>
-      <p className="max-w-[44em] text-muted-foreground sm:text-[1.0625rem]">
+      <p className="text-muted-foreground max-w-[44em] sm:text-[1.0625rem]">
         Import vom {capturedOn}. {pendingPageLabel(pendingCount)}
       </p>
       <div className="flex">{reviewAction}</div>
@@ -86,7 +86,7 @@ export const ImportSessionStack = ({
               />
               <Shelf />
               <div className={sheetCaptionClass}>
-                <p className="font-[650] text-lg">
+                <p className="text-lg font-[650]">
                   {reviewOrder === 'page_number' && page.pageNumber !== null
                     ? `Buchseite ${page.pageNumber}`
                     : `Scan ${page.position + 1}`}

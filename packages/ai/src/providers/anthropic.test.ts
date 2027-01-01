@@ -88,7 +88,6 @@ const liveModel = (config: Record<string, string>) =>
 describe('AnthropicProvider.live', () => {
   it('serves the production model on the Claude API', async () => {
     expect(
-      // biome-ignore lint/style/useNamingConvention: Environment variable name.
       await liveModel({ ANTHROPIC_API_KEY: 'test-anthropic-key' }),
     ).toMatchObject({
       _tag: 'Success',

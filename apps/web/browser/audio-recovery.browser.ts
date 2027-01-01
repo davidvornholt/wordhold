@@ -1,5 +1,4 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
-// biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page, Request and Route through playwright/test, a chain Biome does not follow.
 import { expect, type Page, type Request, type Route } from '@playwright/test';
 import { word } from '../src/features/sample-data/content/sample-models';
 import { speechFails, speechTakes } from './fake-providers/script';

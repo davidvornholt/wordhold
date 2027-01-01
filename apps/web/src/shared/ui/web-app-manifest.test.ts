@@ -26,7 +26,6 @@ describe('web app manifest', () => {
   it('has what browsers require to install Wordhold as an app', () => {
     expect(manifest).toMatchObject({
       name: 'Wordhold',
-      // biome-ignore lint/style/useNamingConvention: Web app manifest members are snake_case.
       start_url: '/',
       display: 'standalone',
     });

@@ -5,6 +5,11 @@ import {
   useRouter,
 } from '@tanstack/react-router';
 import { useState } from 'react';
+import {
+  PlaceDirectionPlan,
+  PlaceExtraLinks,
+  PlaceWords,
+} from '../../-place-screen';
 import type {
   CourseOutline,
   CourseUnit,
@@ -30,11 +35,6 @@ import { faultClass } from '../../../../../shared/ui/fault-styles';
 import { PageFloor } from '../../../../../shared/ui/page-floor';
 import { PageLayout } from '../../../../../shared/ui/page-layout';
 import { rowLinkClass } from '../../../../../shared/ui/page-styles';
-import {
-  PlaceDirectionPlan,
-  PlaceExtraLinks,
-  PlaceWords,
-} from '../../-place-screen';
 
 type BookUnitsProps = {
   readonly courseId: string;

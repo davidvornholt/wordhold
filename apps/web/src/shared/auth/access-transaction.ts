@@ -1,4 +1,3 @@
-// biome-ignore lint/correctness/noNodejsModules: Auth transactions run only on the server.
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { sql, TransactionRollbackError } from 'drizzle-orm';
 import { db } from '../db/server';

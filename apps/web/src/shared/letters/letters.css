@@ -128,42 +128,29 @@
   --tail-wider: var(--tail-grown, 0px);
   --tail-box: calc(var(--tail-width) + 1.4 * var(--tail-wider));
   --tail-from: calc(
-    var(--tail-left) -
-    var(--tail-air) +
-    0.2 *
-    var(--tail-wider)
+    var(--tail-left) - var(--tail-air) + 0.2 * var(--tail-wider)
   );
   --tail-to: calc(
-    var(--tail-right) +
-    var(--tail-air) +
-    1.2 *
-    var(--tail-wider)
+    var(--tail-right) + var(--tail-air) + 1.2 * var(--tail-wider)
   );
   /* From where this gap begins back into the gap of the letter before. */
   --tail-reach: calc(
-    var(--tail-back, 100em) +
-    var(--tail-from) +
-    var(--tail-air)
+    var(--tail-back, 100em) + var(--tail-from) + var(--tail-air)
   );
   --stub-before: max(
     0px,
-    var(--tail-ends, 0) *
-    var(--tail-opens, 0) *
-    (var(--tail-from) + 0.06em),
-    var(--tail-joins, 0) *
-    var(--tail-reach),
+    var(--tail-ends, 0) * var(--tail-opens, 0) * (var(--tail-from) + 0.06em),
+    var(--tail-joins, 0) * var(--tail-reach),
     min(
       var(--tail-reach),
-      (var(--tail-least) + 2 * var(--tail-air) - var(--tail-reach)) *
-      9999
+      (var(--tail-least) + 2 * var(--tail-air) - var(--tail-reach)) * 9999
     )
   );
   --stub-after: calc(var(--tail-ends, 0) * var(--tail-closes, 0));
   /* How far an end of the gap may go with a lean: nowhere if it takes a stub. */
   --tail-free: max(0px, 100px - var(--stub-before) * 9999);
   --shift-before: clamp(
-    -1 *
-    var(--tail-free),
+    -1 * var(--tail-free),
     var(--tail-shift, 0px),
     var(--tail-free)
   );
@@ -175,30 +162,21 @@
   inline-size: 0;
   block-size: 0;
 
-  /* biome-ignore lint/nursery/useLayeredStyles: Tailwind puts a utility, and with it the rules nested in it, in its utilities layer. */
   &::before {
     position: absolute;
     inset-block-start: calc(-1 * var(--tail-edge));
     inset-inline-start: calc(
-      var(--tail-from) -
-      var(--stub-before) +
-      var(--shift-before) -
-      var(--tail-box)
+      var(--tail-from) - var(--stub-before) + var(--shift-before) -
+        var(--tail-box)
     );
     inset-inline-end: calc(
-      var(--tail-box) -
-      var(--tail-to) -
-      var(--shift-after) -
-      var(--stub-after) *
-      (var(--tail-box) - var(--tail-to) + 0.14em)
+      var(--tail-box) - var(--tail-to) - var(--shift-after) -
+        var(--stub-after) * (var(--tail-box) - var(--tail-to) + 0.14em)
     );
     block-size: clamp(
       0px,
-      (var(--tail-depth) - var(--tail-raised, 0px)) *
-      9999,
-      var(--rule-shelf) +
-      2 *
-      var(--tail-edge)
+      (var(--tail-depth) - var(--tail-raised, 0px)) * 9999,
+      var(--rule-shelf) + 2 * var(--tail-edge)
     );
     background-color: var(--tail-ground, transparent);
     content: "";
@@ -218,7 +196,6 @@
  * then cut off at the ends of the line, with room for the cursor at its end.
  */
 @utility typed-line {
-  /* biome-ignore lint/nursery/useLayeredStyles: Tailwind puts a utility, and with it the rules nested in it, in its utilities layer. */
   &[data-scrolls] {
     inset-inline-end: 0;
     clip-path: inset(-1em -0.08em -1em 0);
@@ -262,10 +239,7 @@
    * tracking leaves.
    */
   inset-inline-start: calc(
-    var(--caret-at, 0em) +
-    0.007em -
-    var(--caret-width) /
-    2
+    var(--caret-at, 0em) + 0.007em - var(--caret-width) / 2
   );
   inline-size: var(--caret-width);
   block-size: 0.92em;
@@ -276,30 +250,25 @@
    * of the letter: a cursor that touches a stem reads as part of the letter.
    * At the start it stands where the rule begins.
    */
-  /* biome-ignore lint/nursery/useLayeredStyles: Tailwind puts a utility, and with it the rules nested in it, in its utilities layer. */
   &[data-place="leads"] {
     inset-inline-start: calc(-1 * var(--line-indent));
   }
 
-  /* biome-ignore lint/nursery/useLayeredStyles: Tailwind puts a utility, and with it the rules nested in it, in its utilities layer. */
   &[data-place="trails"] {
     inset-inline-start: calc(var(--caret-at, 0em) + 0.04em);
   }
 
   /* It stands still for whoever asks for less motion. */
   @media (prefers-reduced-motion: no-preference) {
-    /* biome-ignore lint/nursery/useLayeredStyles: Tailwind puts a utility, and with it the rules nested in it, in its utilities layer. */
     &[data-caret="blinks"] {
       animation: caret-blink 1.1s step-end infinite;
     }
   }
 
-  /* biome-ignore lint/nursery/useLayeredStyles: Tailwind puts a utility, and with it the rules nested in it, in its utilities layer. */
   &[data-caret="waits"] {
     background-color: var(--muted-foreground);
   }
 
-  /* biome-ignore lint/nursery/useLayeredStyles: Tailwind puts a utility, and with it the rules nested in it, in its utilities layer. */
   &[data-caret="gone"],
   &:not([data-caret]) {
     display: none;
@@ -430,7 +399,6 @@
   caret-color: transparent;
   -webkit-text-fill-color: transparent;
 
-  /* biome-ignore lint/nursery/useLayeredStyles: Tailwind puts a utility, and with it the rules nested in it, in its utilities layer. */
   &::selection {
     -webkit-text-fill-color: var(--background);
   }

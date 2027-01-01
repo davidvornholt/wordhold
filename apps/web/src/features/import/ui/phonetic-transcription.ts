@@ -19,7 +19,7 @@ export const withoutPhoneticTranscription = (text: string): string => {
       isBracketedTranscription(group) ? ' ' : group,
     )
     .replace(slashed, (group) => (phoneticSymbol.test(group) ? ' ' : group))
-    .replace(/\s+/gu, ' ')
+    .replaceAll(/\s+/gu, ' ')
     .trim();
   return stripped === '' ? text : stripped;
 };

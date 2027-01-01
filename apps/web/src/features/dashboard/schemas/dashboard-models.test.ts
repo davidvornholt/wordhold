@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 import {
   busiestCourse,
-  type FragileEntry,
   fragileActionLabel,
   fragileCandidates,
+  type FragileEntry,
   fragileGroups,
   hasAvailablePractice,
   todayActionLabel,

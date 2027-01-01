@@ -81,12 +81,10 @@ const gradeTranslation = ({
       data.answer,
     ),
   }).pipe(
-    Effect.map(
-      ({ assessmentId, verdict }): AssessedAnswer => ({
-        outcome: { method: 'judge', verdict },
-        assessmentId,
-      }),
-    ),
+    Effect.map(({ assessmentId, verdict }): AssessedAnswer => ({
+      outcome: { method: 'judge', verdict },
+      assessmentId,
+    })),
   );
 
 // A term saved before its key points could be derived gets them on its first

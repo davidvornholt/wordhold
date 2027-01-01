@@ -15,13 +15,11 @@ export const KnownBar = ({
     data-known-bar=""
   >
     <span
-      className="min-w-0 basis-0 bg-foreground"
-      // biome-ignore lint/nursery/noInlineStyles: The share of the entries is data, not a design token.
+      className="bg-foreground min-w-0 basis-0"
       style={{ flexGrow: known }}
     />
     <span
-      className="min-w-0 basis-0 bg-border"
-      // biome-ignore lint/nursery/noInlineStyles: The share of the entries is data, not a design token.
+      className="bg-border min-w-0 basis-0"
       style={{ flexGrow: Math.max(0, entries - known) }}
     />
   </span>

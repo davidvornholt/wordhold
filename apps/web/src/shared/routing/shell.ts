@@ -1,7 +1,7 @@
 import type { StaticDataRouteOption } from '@tanstack/react-router';
 
 declare module '@tanstack/react-router' {
-  // biome-ignore lint/style/useConsistentTypeDefinitions: Module augmentation needs an interface to merge into the router's declaration.
+  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- Module augmentation needs an interface to merge into the router's declaration.
   interface StaticDataRouteOption {
     readonly shell?: 'focus';
   }

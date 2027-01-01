@@ -85,13 +85,14 @@ export const startFakeServer = async (answer: () => Response) => {
     JSON.stringify({ [origin]: { token } }),
   );
   printedLines = [];
+  // eslint-disable-next-line @typescript-eslint/unbound-method -- It is only put back where it came from.
   realWrite = process.stdout.write;
   // The stream's overloads allow no narrower function, and every caller here
   // passes text.
-  process.stdout.write = ((chunk: unknown) => {
+  process.stdout.write = (chunk: unknown) => {
     printedLines.push(String(chunk));
     return true;
-  }) as typeof process.stdout.write;
+  };
 };
 
 export const stopFakeServer = async () => {
@@ -129,7 +130,9 @@ const run = (...args: ReadonlyArray<string>) =>
 export const runOk = async (...args: ReadonlyArray<string>) => {
   const result = await run(...args);
   if (result._tag === 'Failure') {
-    throw new Error(`wordhold ${args.join(' ')} failed: ${result.failure}`);
+    throw new Error(
+      `wordhold ${args.join(' ')} failed: ${String(result.failure)}`,
+    );
   }
 };
 

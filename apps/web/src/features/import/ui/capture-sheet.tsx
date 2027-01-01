@@ -65,8 +65,8 @@ export const CaptureSheet = ({
       />
       <Shelf reading={reading} />
       <div className={sheetCaptionClass}>
-        <p className="font-[650] text-lg">Seite {index + 1}</p>
-        <p className="truncate text-muted-foreground text-sm">
+        <p className="text-lg font-[650]">Seite {index + 1}</p>
+        <p className="text-muted-foreground truncate text-sm">
           {page.file.name}
         </p>
         <div className="mt-1.5 flex flex-col gap-1">
@@ -115,8 +115,8 @@ export const BlankSheet = ({ dragging, onPick, alone }: BlankSheetProps) => (
     <div className={sheetStandClass}>
       <button
         aria-hidden="true"
-        className={`border-(length:--rule-thin) aspect-3/4 origin-bottom-left border-input ${sheetSizeClass} transition-[rotate,background-color] ease-settle hover:rotate-0 hover:bg-paper ${
-          dragging ? 'rotate-0 bg-paper' : '-rotate-3'
+        className={`border-input aspect-3/4 origin-bottom-left border-(length:--rule-thin) ${sheetSizeClass} ease-settle hover:bg-paper transition-[rotate,background-color] hover:rotate-0 ${
+          dragging ? 'bg-paper rotate-0' : '-rotate-3'
         }`}
         onClick={onPick}
         tabIndex={-1}
@@ -125,7 +125,7 @@ export const BlankSheet = ({ dragging, onPick, alone }: BlankSheetProps) => (
     </div>
     <Shelf />
     <p
-      className={`pe-4 pt-3 font-[650] text-lg empty:hidden ${
+      className={`pe-4 pt-3 text-lg font-[650] empty:hidden ${
         alone ? 'sm:whitespace-nowrap' : ''
       }`}
     >

@@ -30,7 +30,7 @@ type WeekStripProps = {
 export const WeekStrip = ({ week, streak, detail = null }: WeekStripProps) => (
   <div className="flex flex-col gap-1 text-[0.9375rem] sm:items-end sm:text-right">
     <p className="text-muted-foreground">
-      <b className="font-[650] text-foreground">{streakLabel(streak)}</b>
+      <b className="text-foreground font-[650]">{streakLabel(streak)}</b>
       {detail === null ? null : (
         <>
           <span className="max-sm:hidden"> · </span>
@@ -40,7 +40,7 @@ export const WeekStrip = ({ week, streak, detail = null }: WeekStripProps) => (
     </p>
     <ol
       aria-label="Die letzten sieben Tage"
-      className="flex gap-2 font-semibold text-[0.8125rem]"
+      className="flex gap-2 text-[0.8125rem] font-semibold"
     >
       {week.map((day, index) => {
         const today = index === week.length - 1;
@@ -50,7 +50,7 @@ export const WeekStrip = ({ week, streak, detail = null }: WeekStripProps) => (
         }`;
         return (
           <li
-            className={`border-b-(length:--rule-thin) min-w-5 pb-0.5 text-center ${dayClass(day, today)}`}
+            className={`min-w-5 border-b-(length:--rule-thin) pb-0.5 text-center ${dayClass(day, today)}`}
             key={day.day}
           >
             <span aria-hidden="true">{label}</span>

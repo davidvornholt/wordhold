@@ -9,7 +9,7 @@ type VerificationImageProps = {
 export const VerificationImage = ({ src, alt }: VerificationImageProps) => (
   <img
     alt={alt}
-    className="h-auto w-full self-start bg-paper xl:max-h-[calc(100dvh-3rem)] xl:w-auto xl:max-w-full"
+    className="bg-paper h-auto w-full self-start xl:max-h-[calc(100dvh-3rem)] xl:w-auto xl:max-w-full"
     src={src}
   />
 );

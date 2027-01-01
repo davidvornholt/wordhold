@@ -51,7 +51,7 @@ export const VerifyActionBar = ({
         </p>
         <Button
           aria-keyshortcuts="Control+Enter Meta+Enter"
-          className="order-first max-sm:whitespace-normal max-sm:text-start max-sm:leading-tight"
+          className="order-first max-sm:text-start max-sm:leading-tight max-sm:whitespace-normal"
           disabled={!submittable}
           enter={true}
           type="submit"
@@ -61,7 +61,7 @@ export const VerifyActionBar = ({
       </div>
       <p
         aria-hidden={true}
-        className="pointer-fine:block hidden text-muted-foreground text-sm"
+        className="text-muted-foreground hidden text-sm pointer-fine:block"
       >
         Aus einem Feld heraus: {apple ? '⌘' : 'Strg'} + Enter
       </p>

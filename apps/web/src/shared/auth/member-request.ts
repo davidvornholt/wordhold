@@ -1,7 +1,7 @@
 import { getRequest } from '@tanstack/react-start/server';
 import { Effect } from 'effect';
 import type { Member } from './member-repository';
-import { type OwnedReferences, ownedEntryIds } from './ownership';
+import { ownedEntryIds, type OwnedReferences } from './ownership';
 import {
   requireAdministrator,
   requireMember,

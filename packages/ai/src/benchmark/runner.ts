@@ -83,7 +83,7 @@ const unknownTokens = {
 const completionSample = (
   generated: Pick<
     Awaited<ReturnType<typeof generateText>>,
-    'usage' | 'output' | 'finishReason' | 'response' | 'text'
+    'usage' | 'output' | 'finishReason' | 'finalStep' | 'text'
   >,
   workload: Workload,
 ) =>
@@ -108,7 +108,7 @@ const completionSample = (
           : error,
       output: parsed._tag === 'Success' ? parsed.success : generated.text,
       finishReason: generated.finishReason,
-      responseModelId: generated.response.modelId,
+      responseModelId: generated.finalStep.response.modelId,
     };
   });
 

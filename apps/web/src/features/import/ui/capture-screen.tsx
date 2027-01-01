@@ -87,7 +87,7 @@ export const CaptureScreen = ({
           {acceptsPhotos ? (
             <p className="text-muted-foreground text-sm">
               Mehrere JPEG-, PNG- oder WebP-Dateien
-              <span className="pointer-fine:inline hidden">
+              <span className="hidden pointer-fine:inline">
                 , auch hierher gezogen oder mit Strg + V eingefügt
               </span>
             </p>

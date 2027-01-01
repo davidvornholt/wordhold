@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 import {
   changedRelations,
-  type RelationWord,
   relationDraft,
+  type RelationWord,
   settledDrafts,
   tooManyRelatedWords,
   withSuggestions,

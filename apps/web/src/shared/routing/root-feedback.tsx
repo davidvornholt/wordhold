@@ -132,7 +132,7 @@ export const RootPending = () => (
   <Bare>
     <main aria-busy="true" className="page-column flex flex-col pt-[7svh]">
       <div aria-hidden="true" className={sceneSize}>
-        <div className="shelf h-[0.66em] w-[2.4em] animate-appear" />
+        <div className="shelf animate-appear h-[0.66em] w-[2.4em]" />
       </div>
       <p
         aria-live="polite"

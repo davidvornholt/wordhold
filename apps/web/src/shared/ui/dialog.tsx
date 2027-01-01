@@ -85,7 +85,7 @@ export const Modal = ({
     <dialog
       aria-describedby={describedBy}
       aria-labelledby={labelledBy}
-      className={`max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto text-foreground ${className}`}
+      className={`text-foreground max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto ${className}`}
       onCancel={(event) => {
         // A cancel the page may not hold back closes the dialog, which the
         // close event follows.
@@ -146,7 +146,7 @@ export const Dialog = ({
       labelledBy={titleId}
       onCancel={modal.onClose}
     >
-      <div className="flex animate-appear flex-col gap-5">
+      <div className="animate-appear flex flex-col gap-5">
         <div className="flex flex-col gap-2">
           <div className="flex items-start justify-between gap-6">
             <h2 className={`min-w-0 ${sheetTitleClass}`} id={titleId}>
@@ -165,7 +165,7 @@ export const Dialog = ({
           </div>
           {description === undefined ? null : (
             <div
-              className="max-w-[44em] text-base text-muted-foreground sm:text-[1.0625rem]"
+              className="text-muted-foreground max-w-[44em] text-base sm:text-[1.0625rem]"
               id={descriptionId}
             >
               {description}

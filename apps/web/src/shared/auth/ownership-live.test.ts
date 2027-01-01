@@ -47,7 +47,7 @@ const outcome = <A, E extends { readonly _tag: string }, R>(
 ) =>
   effect.pipe(
     Effect.as('owned'),
-    Effect.catch((failure) => Effect.succeed(failure._tag)),
+    Effect.catch((error) => Effect.succeed(error._tag)),
   );
 
 describe('assertOwned', () => {

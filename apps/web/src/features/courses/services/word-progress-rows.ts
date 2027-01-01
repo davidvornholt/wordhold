@@ -30,7 +30,9 @@ type DirectionCounts = Omit<DirectionProgress, 'direction'>;
 type DirectionColumns = {
   readonly [Prefix in ColumnPrefix as `${Prefix}Enabled`]: boolean;
 } & {
-  readonly [Count in keyof DirectionCounts as `${ColumnPrefix}${Capitalize<Count>}`]: DirectionCounts[Count];
+  readonly [
+    Count in keyof DirectionCounts as `${ColumnPrefix}${Capitalize<Count>}`
+  ]: DirectionCounts[Count];
 };
 
 export type WordProgressRow<Place> = Place &

@@ -1,6 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-// biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page and Route through playwright/test, a chain Biome does not follow.
 import { expect, type Page, type Route } from '@playwright/test';
 import { Database } from '@wordhold/db/client';
 import { Effect } from 'effect';

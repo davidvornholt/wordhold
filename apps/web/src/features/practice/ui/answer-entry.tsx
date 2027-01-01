@@ -121,7 +121,7 @@ export const RetypeLine = ({
         <div className="mb-1 flex flex-col gap-1">
           <p className="eyebrow">{sourceLabels[kind]}</p>
           <p
-            className="wrap-break-word hyphens-auto whitespace-pre-line text-lg leading-8"
+            className="text-lg leading-8 wrap-break-word hyphens-auto whitespace-pre-line"
             id={hintId}
             lang={retype.templateLanguage}
           >

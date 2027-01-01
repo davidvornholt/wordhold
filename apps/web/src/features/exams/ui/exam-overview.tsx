@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import {
-  type CourseSubject,
   courseNouns,
+  type CourseSubject,
   directionLabel,
   isRelationDirection,
 } from '../../../shared/directions';

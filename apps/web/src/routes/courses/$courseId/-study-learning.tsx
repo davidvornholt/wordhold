@@ -9,8 +9,8 @@ import { LearnPass } from '../../../features/learning/ui/learn-pass';
 import { directionOptions } from '../../../features/practice/services/session-options';
 import { SessionStart } from '../../../features/practice/ui/session-start';
 import {
-  type CourseSubject,
   courseNouns,
+  type CourseSubject,
   directionLabel,
 } from '../../../shared/directions';
 import { countNoun } from '../../../shared/format/count';
@@ -70,7 +70,6 @@ const StudyLearnLink = ({
       to="/courses/$courseId/study"
       variant={variant}
     >
-      {/* biome-ignore lint/suspicious/noLeakedRender: children is the link's own label, shown whenever it is not loading; nothing is rendered by accident. */}
       {preparing ? 'Wird vorbereitet …' : children}
     </ActionLink>
   );

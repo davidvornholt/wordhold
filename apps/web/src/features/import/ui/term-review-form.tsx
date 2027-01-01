@@ -57,7 +57,7 @@ export const TermReviewForm = ({
   const submittable = !busy && review.incomplete.length === 0;
 
   return (
-    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: Keydown bubbles up from the ledger's fields; the form delegates Enter and Ctrl+Enter for them and is never a keyboard target itself.
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Keydown bubbles up from the ledger's fields; the form delegates Enter and Ctrl+Enter for them and is never a keyboard target itself.
     <form
       aria-busy={busy}
       className="flex flex-col gap-7"

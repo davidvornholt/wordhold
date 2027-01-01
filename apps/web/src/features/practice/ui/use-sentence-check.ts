@@ -76,8 +76,8 @@ export const useSentenceCheck = ({
       if (isOnScreen()) {
         finish({ kind: 'checked', answer, result });
       }
-    } catch (cause) {
-      setError(failureMessage(cause, checkError));
+    } catch (error) {
+      setError(failureMessage(error, checkError));
     } finally {
       setBusy(false);
     }

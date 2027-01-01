@@ -17,7 +17,7 @@ export const FocusLayout = ({ exit, title, children }: FocusLayoutProps) => (
     <header className="page-column pt-3 sm:pt-5">
       <div className="flex min-h-11 items-center gap-x-6 pe-32 sm:pe-64">
         {exit}
-        <h1 className="sr-only min-w-0 sm:not-sr-only sm:truncate sm:text-muted-foreground">
+        <h1 className="sm:text-muted-foreground sr-only min-w-0 sm:not-sr-only sm:truncate">
           {title}
         </h1>
       </div>

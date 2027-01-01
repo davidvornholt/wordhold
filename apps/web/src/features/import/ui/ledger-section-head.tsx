@@ -56,7 +56,7 @@ export const LedgerSectionHead = ({
     <div
       className={`${ledgerRightColumn} ${ledgerHeadSpan} flex flex-wrap items-end gap-x-5`}
     >
-      <p className="hidden min-h-11 items-center text-muted-foreground sm:flex">
+      <p className="text-muted-foreground hidden min-h-11 items-center sm:flex">
         {entryRange(start, end)}
       </p>
       <Button

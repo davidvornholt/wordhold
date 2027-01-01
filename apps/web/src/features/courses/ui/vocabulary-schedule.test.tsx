@@ -137,8 +137,8 @@ describe('how a word stands in a list', () => {
     ): VocabularyEntry => ({
       ...entry,
       cards: [
-        { ...first, dueAt: new Date(firstDue) } as VocabularyCard,
-        { ...second, dueAt: new Date(secondDue) } as VocabularyCard,
+        { ...first, dueAt: new Date(firstDue) },
+        { ...second, dueAt: new Date(secondDue) },
       ],
     });
     const both: ReadonlyArray<VocabularyCard['direction']> = [
@@ -185,8 +185,8 @@ describe('how a word stands in a list', () => {
         {
           ...entry,
           cards: [
-            { ...first, ...unlearned } as VocabularyCard,
-            { ...second, ...unlearned } as VocabularyCard,
+            { ...first, ...unlearned },
+            { ...second, ...unlearned },
           ],
         },
         both,
@@ -199,8 +199,8 @@ describe('how a word stands in a list', () => {
         {
           ...entry,
           cards: [
-            { ...first, ...unlearned } as VocabularyCard,
-            { ...second, state: 'new', dueAt: null } as VocabularyCard,
+            { ...first, ...unlearned },
+            { ...second, state: 'new', dueAt: null },
           ],
         },
         both,

@@ -6,7 +6,7 @@ import {
 } from '@wordhold/db/testing/postgres-test-database';
 import { Effect, Layer } from 'effect';
 import { seedOwner } from '../testing/owner-fixture';
-import { MemberRepository, makeMemberRepository } from './member-repository';
+import { makeMemberRepository, MemberRepository } from './member-repository';
 
 const allowedGithubId = '123';
 const administratorId = 'administrator';

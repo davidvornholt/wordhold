@@ -3,8 +3,8 @@ import { focusAfterRemoval, useLedgerFocus } from './ledger-focus';
 import {
   type TermDraft,
   type TermRemoval,
-  type TermRow,
   termReview,
+  type TermRow,
   termRows,
   withAddedTermRow,
   withoutTermRow,

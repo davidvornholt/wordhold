@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 import {
   comparableEntryText,
-  type ExistingEntry,
   entryIdentityKey,
+  type ExistingEntry,
   findDuplicate,
 } from './entry-identity';
 

@@ -10,8 +10,8 @@ export const useActionRunner = () => {
     setError(null);
     try {
       await action();
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
+    } catch (error) {
+      setError(error instanceof Error ? error.message : String(error));
     } finally {
       setBusy(false);
     }

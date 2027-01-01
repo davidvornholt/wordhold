@@ -42,13 +42,13 @@ export const ExampleSentence = ({
   const lines = (
     <>
       <p
-        className="wrap-break-word font-[550] text-lg leading-snug"
+        className="text-lg leading-snug font-[550] wrap-break-word"
         lang={targetLanguage}
       >
         {example.targetText}
       </p>
       {example.nativeText === null ? null : (
-        <p className="wrap-break-word text-muted-foreground text-sm">
+        <p className="text-muted-foreground text-sm wrap-break-word">
           {example.nativeText}
         </p>
       )}

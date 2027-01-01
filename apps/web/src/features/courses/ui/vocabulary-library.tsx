@@ -2,8 +2,8 @@ import type { AnswerDirection } from '@wordhold/db/schema/directions';
 import { type ReactNode, type RefObject, useMemo, useState } from 'react';
 import {
   type CourseNouns,
-  type CourseSubject,
   courseNouns,
+  type CourseSubject,
   isListCourse,
 } from '../../../shared/directions';
 import type { PreparePitfalls } from '../../../shared/pitfalls/pitfall-model';
@@ -73,19 +73,17 @@ const placeOptions = (
   entries: ReadonlyArray<VocabularyEntry>,
 ): ReadonlyArray<PlaceOption> => [
   ...new Map(
-    entries.flatMap(
-      (entry): ReadonlyArray<PlaceOption> => [
-        [entry.bookId, entry.bookName],
-        ...(entry.unitId === null || entry.unitName === null
-          ? []
-          : [
-              [
-                entry.unitId,
-                wordLocation(entry.bookName, entry.unitName),
-              ] as const,
-            ]),
-      ],
-    ),
+    entries.flatMap((entry): ReadonlyArray<PlaceOption> => [
+      [entry.bookId, entry.bookName],
+      ...(entry.unitId === null || entry.unitName === null
+        ? []
+        : [
+            [
+              entry.unitId,
+              wordLocation(entry.bookName, entry.unitName),
+            ] as const,
+          ]),
+    ]),
   ).entries(),
 ];
 

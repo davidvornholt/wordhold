@@ -16,14 +16,10 @@ import {
 } from './dictation-recorder';
 
 export type DictationStatus =
-  | 'idle'
-  | 'starting'
-  | 'recording'
-  | 'transcribing';
+  'idle' | 'starting' | 'recording' | 'transcribing';
 
 type Transcription =
-  | { readonly transcript: string }
-  | { readonly error: string };
+  { readonly transcript: string } | { readonly error: string };
 
 const secondMs = 1000;
 const uploadFailed =

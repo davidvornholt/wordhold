@@ -6,8 +6,8 @@ import {
 } from '@wordhold/db/testing/postgres-test-database';
 import { Effect, Layer } from 'effect';
 import {
-  fixtureCourseId as courseId,
   firstReviewEntryId as entryId,
+  fixtureCourseId as courseId,
   seedIntroducedCardFixture,
 } from '../../../shared/testing/introduced-card-fixture';
 import { VocabularyEntryStore } from './vocabulary-entry-store';

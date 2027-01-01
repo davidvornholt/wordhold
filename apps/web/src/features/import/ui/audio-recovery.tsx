@@ -29,11 +29,11 @@ export const AudioRecovery = ({
   }, []);
 
   return (
-    <div aria-busy={busy} className="flex animate-appear flex-col gap-3">
+    <div aria-busy={busy} className="animate-appear flex flex-col gap-3">
       <h2 className="font-display text-[1.375rem] sm:text-2xl">
         Import abgeschlossen
       </h2>
-      <p className="max-w-[44em] text-muted-foreground">
+      <p className="text-muted-foreground max-w-[44em]">
         {imported === null
           ? 'Die Einträge wurden bereits importiert.'
           : `${countNoun(imported, 'Eintrag wurde', 'Einträge wurden')} importiert.`}{' '}

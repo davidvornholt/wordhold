@@ -1,8 +1,8 @@
 import type { AnswerDirection } from '@wordhold/db/schema/directions';
 import { useId } from 'react';
 import {
-  type CourseSubject,
   courseNouns,
+  type CourseSubject,
   isListCourse,
 } from '../../../shared/directions';
 import { countNoun } from '../../../shared/format/count';
@@ -86,7 +86,7 @@ export const VocabularyUnitSection = ({
           {label}
         </label>
         {labelStyle === 'heading' ? (
-          <p className="hidden text-muted-foreground sm:block">
+          <p className="text-muted-foreground hidden sm:block">
             {countNoun(entries.length, nouns.singular, nouns.plural)}
           </p>
         ) : null}

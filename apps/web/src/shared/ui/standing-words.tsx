@@ -112,7 +112,7 @@ export const StandingWords = ({
             />
           </span>
           {word.caption === null ? null : (
-            <p className="mt-2 text-[0.9375rem] text-muted-foreground max-sm:text-sm">
+            <p className="text-muted-foreground mt-2 text-[0.9375rem] max-sm:text-sm">
               {word.caption}
             </p>
           )}

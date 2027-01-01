@@ -176,7 +176,7 @@ export const EntryLedger = ({
       <LedgerColumnHeads grid={ledgerGrid} left={targetLabel} right="Deutsch" />
       {rows.length === 0 && removedRow !== null ? <ul>{removedRow}</ul> : null}
       {rows.length === 0 ? (
-        <p className={`${ledgerInset} pb-3 text-muted-foreground`}>
+        <p className={`${ledgerInset} text-muted-foreground pb-3`}>
           Diese Seite hat noch keine Einträge. Füge die Vokabeln von dem Foto
           selbst hinzu.
         </p>

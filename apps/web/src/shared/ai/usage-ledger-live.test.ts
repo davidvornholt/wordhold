@@ -35,7 +35,6 @@ const runOnProductionLayers = <A, E>(
         Effect.provide(
           ConfigProvider.layer(
             ConfigProvider.fromUnknown({
-              // biome-ignore lint/style/useNamingConvention: Environment variable name.
               DATABASE_URL: database.url,
             }),
           ),

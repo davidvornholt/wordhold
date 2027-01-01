@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
+import { getExamOfCourse } from '../-exam-of-course';
 import {
   getCourseDirections,
   listCourseVocabulary,
@@ -19,7 +20,6 @@ import { ConfirmDialog } from '../../../../../shared/ui/confirm-dialog';
 import { faultClass } from '../../../../../shared/ui/fault-styles';
 import { PageLayout } from '../../../../../shared/ui/page-layout';
 import { sectionTextClass } from '../../../../../shared/ui/page-styles';
-import { getExamOfCourse } from '../-exam-of-course';
 
 // Deleting a test removes its rounds. The answers stay in the review log as
 // ordinary practice.
@@ -61,9 +61,9 @@ const DeleteExam = ({
               params: { courseId },
               to: '/courses/$courseId',
             });
-          } catch (cause) {
+          } catch (error) {
             setStatus(
-              failureText(cause, 'Der Test konnte nicht gelöscht werden.'),
+              failureText(error, 'Der Test konnte nicht gelöscht werden.'),
             );
             setBusy(false);
             setOpen(false);
@@ -113,7 +113,7 @@ const EditExamScreen = () => {
         subject={course}
         submitLabel="Speichern"
       />
-      <div className="mt-4 border-border border-t pt-4">
+      <div className="border-border mt-4 border-t pt-4">
         <DeleteExam courseId={course.id} examId={exam.id} name={exam.name} />
       </div>
     </PageLayout>

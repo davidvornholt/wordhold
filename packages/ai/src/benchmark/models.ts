@@ -39,20 +39,18 @@ const claudeModels = Effect.gen(function* () {
     apiKey: Redacted.value(yield* anthropicApiKey),
   });
   return claudeCandidates.flatMap(({ id, efforts, usdPerMillionTokens }) =>
-    efforts.map(
-      (effort): BenchmarkModel => ({
-        name: `${id}-${effort}`,
-        region: 'Claude API',
-        reasoning: effort,
-        usdPerMillionTokens,
-        model: anthropic(id),
-        providerOptions: {
-          anthropic: { thinking: { type: 'adaptive' }, effort },
-        },
-        jsonSchema: providerJsonSchema,
-        maxOutputTokens: claudeMaxOutputTokens,
-      }),
-    ),
+    efforts.map((effort): BenchmarkModel => ({
+      name: `${id}-${effort}`,
+      region: 'Claude API',
+      reasoning: effort,
+      usdPerMillionTokens,
+      model: anthropic(id),
+      providerOptions: {
+        anthropic: { thinking: { type: 'adaptive' }, effort },
+      },
+      jsonSchema: providerJsonSchema,
+      maxOutputTokens: claudeMaxOutputTokens,
+    })),
   );
 });
 

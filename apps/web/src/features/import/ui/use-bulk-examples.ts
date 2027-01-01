@@ -54,7 +54,7 @@ export const useBulkExamples = ({
       for (let row = queue.shift(); row !== undefined; row = queue.shift()) {
         const source = exampleGenerationSource(row);
         try {
-          // biome-ignore lint/performance/noAwaitInLoops: Sequential within a lane on purpose; lanes run in parallel.
+          // eslint-disable-next-line no-await-in-loop -- Sequential within a lane on purpose; lanes run in parallel.
           const example = await generate(source.targetText, source.nativeText);
           onGenerated(row.rowId, source, example);
         } catch {

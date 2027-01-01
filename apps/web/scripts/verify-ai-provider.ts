@@ -211,7 +211,6 @@ if (Exit.isFailure(result)) {
     globalThis.Bun.stderr,
     'Sonnet medium provider verification failed; the last reported workload identifies progress.\n',
   );
-  // biome-ignore lint/correctness/noProcessGlobal: This CLI boundary must report failure to the shell.
   globalThis.process.exitCode = 1;
 } else {
   await globalThis.Bun.write(

@@ -215,7 +215,7 @@ const baseLetters = (text: string) =>
   text
     .split('')
     .map((letter) =>
-      letter.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(),
+      letter.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase(),
     )
     .join('');
 

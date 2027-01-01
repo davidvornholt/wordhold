@@ -31,7 +31,7 @@ export const RoundNotice = ({
         <ManagedHeading className={roundHeadingClass}>{title}</ManagedHeading>
       )}
       {children === undefined ? null : (
-        <div className="flex max-w-[44em] flex-col gap-2 text-lg text-muted-foreground">
+        <div className="text-muted-foreground flex max-w-[44em] flex-col gap-2 text-lg">
           {children}
         </div>
       )}

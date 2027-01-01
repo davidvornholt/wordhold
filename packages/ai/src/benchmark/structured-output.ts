@@ -25,11 +25,7 @@ export const providerCompatibleJsonSchema = (value: unknown): unknown => {
 // The production JSON Schema without array length bounds, for the Gemini
 // candidate. Claude candidates receive the production schema as is.
 export const compatibleJsonSchema = (schema: Schema.Top) =>
-  jsonSchema<unknown>(
-    providerCompatibleJsonSchema(jsonSchemaOf(schema)) as ReturnType<
-      typeof jsonSchemaOf
-    >,
-  );
+  jsonSchema(providerCompatibleJsonSchema(jsonSchemaOf(schema)));
 
 // Answers follow the canonical JSON form the provider was shown, where an
 // absent optional field may arrive as null. Quality scoring reads them through

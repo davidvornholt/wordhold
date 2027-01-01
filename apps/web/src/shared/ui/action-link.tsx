@@ -1,6 +1,6 @@
 import { createLink } from '@tanstack/react-router';
 import type { ComponentPropsWithRef } from 'react';
-import { type ActionVariant, actionClass } from './action-styles';
+import { actionClass, type ActionVariant } from './action-styles';
 import { EnterGlyph } from './enter-glyph';
 
 type ActionAnchorProps = ComponentPropsWithRef<'a'> & {

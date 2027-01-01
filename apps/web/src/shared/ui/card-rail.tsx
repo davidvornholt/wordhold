@@ -42,19 +42,16 @@ export const Rail = ({ solid, broken, faint, className }: RailProps) => (
     <span
       className={`${stretch} ${stretchTexture.solid}`}
       data-stretch="done"
-      // biome-ignore lint/nursery/noInlineStyles: The share of the cards is data, not a design token.
       style={share(Math.max(0, solid))}
     />
     <span
       className={`${stretch} ${stretchTexture.broken}`}
       data-stretch="again"
-      // biome-ignore lint/nursery/noInlineStyles: The share of the cards is data, not a design token.
       style={share(Math.max(0, broken))}
     />
     <span
       className={`${stretch} ${stretchTexture.faint}`}
       data-stretch="open"
-      // biome-ignore lint/nursery/noInlineStyles: The share of the cards is data, not a design token.
       style={share(Math.max(0, faint))}
     />
   </span>
@@ -84,7 +81,7 @@ export const CardRail = ({
     {label === null ? null : (
       <p
         aria-hidden="true"
-        className="whitespace-nowrap font-[650] max-sm:text-sm max-sm:leading-none forced-colors:hidden"
+        className="font-[650] whitespace-nowrap max-sm:text-sm max-sm:leading-none forced-colors:hidden"
       >
         {label}
       </p>

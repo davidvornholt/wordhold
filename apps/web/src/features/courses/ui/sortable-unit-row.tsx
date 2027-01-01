@@ -52,7 +52,6 @@ export const SortableUnitRow = ({
         isDragging ? 'bg-muted' : 'bg-background'
       }`}
       ref={setNodeRef}
-      // biome-ignore lint/nursery/noInlineStyles: dnd-kit computes this transform and transition for every drag frame.
       style={{
         transform: CSS.Transform.toString(transform),
         transition,
@@ -78,7 +77,7 @@ export const SortableUnitRow = ({
       </span>
       <Button
         aria-label={`${unit.name} nach oben verschieben`}
-        className="font-[650] text-lg"
+        className="text-lg font-[650]"
         disabled={busy || index === 0}
         onClick={() => onMove(index, index - 1)}
         variant="icon"
@@ -87,7 +86,7 @@ export const SortableUnitRow = ({
       </Button>
       <Button
         aria-label={`${unit.name} nach unten verschieben`}
-        className="font-[650] text-lg"
+        className="text-lg font-[650]"
         disabled={busy || index === total - 1}
         onClick={() => onMove(index, index + 1)}
         variant="icon"

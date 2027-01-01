@@ -2,7 +2,6 @@ import { sql } from 'drizzle-orm';
 import {
   check,
   pgTable,
-  // biome-ignore lint/suspicious/noDeprecatedImports: Only the positional overload is deprecated; this file calls the object form Drizzle recommends.
   primaryKey,
   smallint,
   text,

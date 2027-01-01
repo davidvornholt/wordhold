@@ -4,9 +4,9 @@ import { StandingWord } from '../../../shared/letters/standing-word';
 import { useIdleRock } from '../../../shared/letters/use-idle-rock';
 import { WordFit } from '../../../shared/letters/word-fit';
 import {
+  fragileActionLabel,
   type FragileCandidate,
   type FragileGroup,
-  fragileActionLabel,
   fragileGroups,
 } from '../schemas/dashboard-models';
 
@@ -24,8 +24,7 @@ type FragileStageProps = {
   // Null where the words are only read, such as in the administrator's view
   // of another person.
   readonly renderPracticeAction:
-    | ((group: FragileGroup, label: string) => ReactNode)
-    | null;
+    ((group: FragileGroup, label: string) => ReactNode) | null;
 };
 
 // The words that went wrong several times lately stand here in letters
@@ -73,9 +72,9 @@ export const FragileStage = ({
                   text={candidate.text}
                 />
               </span>
-              <p className="mt-2 font-[650] text-[0.9375rem] max-sm:text-sm">
+              <p className="mt-2 text-[0.9375rem] font-[650] max-sm:text-sm">
                 {candidate.entry.failures}× daneben{' '}
-                <span className="font-[450] text-muted-foreground">
+                <span className="text-muted-foreground font-[450]">
                   · {candidate.entry.courseName}
                 </span>
               </p>

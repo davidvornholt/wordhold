@@ -117,7 +117,7 @@ export const TodayPanel = ({
       <div className="flex flex-wrap items-center gap-x-6.5 gap-y-3">
         {stands ? null : (
           <h1
-            className={`w-full font-display text-[1.625rem] sm:w-auto sm:text-3xl ${headingFocusClass}`}
+            className={`font-display w-full text-[1.625rem] sm:w-auto sm:text-3xl ${headingFocusClass}`}
             ref={headingRef}
             tabIndex={-1}
           >

@@ -1,10 +1,10 @@
 import { Context, Effect, Layer } from 'effect';
-import type { CourseDatabaseError } from '../errors/courses-errors';
 import {
+  type CourseDatabaseError,
   CourseKindMismatchError,
   CourseSettingsNotFoundError,
-  type StaleEntryEditError,
   staleEntryEdit,
+  type StaleEntryEditError,
   VocabularyEntryConflictError,
   VocabularyEntryNotFoundError,
 } from '../errors/courses-errors';

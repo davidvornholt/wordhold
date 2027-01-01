@@ -14,8 +14,7 @@ type CacheRow = {
 };
 
 export type JudgeCacheSelector =
-  | { readonly model: string }
-  | { readonly assessmentId: string };
+  { readonly model: string } | { readonly assessmentId: string };
 
 const databaseError = (operation: string, cause: unknown) =>
   new PracticeDatabaseError({

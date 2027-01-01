@@ -33,7 +33,7 @@ export const OtherWordingNotice = ({
   return (
     <div
       aria-live="polite"
-      className="flex max-w-[44em] animate-appear flex-col gap-1"
+      className="animate-appear flex max-w-[44em] flex-col gap-1"
       role="status"
     >
       <p className="font-[650]">
@@ -47,7 +47,7 @@ export const OtherWordingNotice = ({
           {endSentence(courseEntry.place)}
         </p>
       )}
-      <p className="wrap-break-word text-muted-foreground">
+      <p className="text-muted-foreground wrap-break-word">
         Deine Antwort: <span lang={answerLanguage}>{answer}</span>
       </p>
     </div>

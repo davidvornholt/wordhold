@@ -5,6 +5,7 @@ import {
 } from '@tanstack/react-router';
 import { PencilIcon } from 'lucide-react';
 import { useState } from 'react';
+import { getExamOfCourse } from '../-exam-of-course';
 import type { ExamDetail } from '../../../../../features/exams/schemas/exam-models';
 import { startExamRound } from '../../../../../features/exams/services/server-fns';
 import {
@@ -23,7 +24,6 @@ import { faultClass } from '../../../../../shared/ui/fault-styles';
 import { BesideKey, KeyLabel } from '../../../../../shared/ui/key-label';
 import { PageLayout } from '../../../../../shared/ui/page-layout';
 import { actionRowClass } from '../../../../../shared/ui/page-styles';
-import { getExamOfCourse } from '../-exam-of-course';
 
 const roundPage = (exam: ExamDetail, roundId: string) =>
   ({
@@ -56,11 +56,11 @@ const RoundControls = ({
         data: { examId: exam.id, replacing: exam.openRound?.id ?? null },
       });
       await navigate(roundPage(exam, roundId));
-    } catch (cause) {
+    } catch (error) {
       setConfirming(false);
       await router.invalidate();
       setStatus(
-        failureText(cause, 'Die Testrunde konnte nicht gestartet werden.'),
+        failureText(error, 'Die Testrunde konnte nicht gestartet werden.'),
       );
       setBusy(false);
     }

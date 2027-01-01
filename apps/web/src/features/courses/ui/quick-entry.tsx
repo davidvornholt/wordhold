@@ -36,7 +36,7 @@ export const QuickEntry = ({ outline, renderForm }: QuickEntryProps) => {
             Eintragen in
           </label>
           <select
-            className={`${entryChoiceLineClass} min-w-0 max-w-full sm:max-w-sm`}
+            className={`${entryChoiceLineClass} max-w-full min-w-0 sm:max-w-sm`}
             id={placeId}
             onChange={(event) => setValue(event.target.value)}
             value={value}

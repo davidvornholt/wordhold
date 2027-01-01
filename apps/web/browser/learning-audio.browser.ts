@@ -1,7 +1,6 @@
 import { copyFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
-// biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page through playwright/test, a chain Biome does not follow.
 import { expect, type Page } from '@playwright/test';
 import { ttsAudioProfile } from '@wordhold/ai/tts/speech-text';
 import { Database } from '@wordhold/db/client';

@@ -91,7 +91,7 @@ export const selectFiles = async (
   for (const file of images) {
     // Sequential on purpose: a duplicate within the selection is only known
     // once the earlier file has been hashed.
-    // biome-ignore lint/performance/noAwaitInLoops: See above.
+    // eslint-disable-next-line no-await-in-loop -- See above.
     const digest = await fileDigest(file);
     if (!seen.has(digest)) {
       seen.add(digest);

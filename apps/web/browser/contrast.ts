@@ -1,4 +1,3 @@
-// biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Locator through playwright/test, a chain Biome does not follow.
 import { expect, type Locator, type Page } from '@playwright/test';
 
 // The WCAG contrast of a field's placeholder against the surface behind it.

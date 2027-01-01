@@ -16,7 +16,7 @@ export const CopySource = ({
 }) => (
   <div className="flex flex-col gap-6">
     <p
-      className="max-w-[44em] whitespace-pre-line text-lg leading-8"
+      className="max-w-[44em] text-lg leading-8 whitespace-pre-line"
       id={definitionId}
     >
       {cardAnswer(item)}

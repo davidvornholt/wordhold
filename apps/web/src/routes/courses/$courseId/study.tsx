@@ -16,8 +16,8 @@ import {
   UnlearnedNotice,
 } from '../../../features/practice/ui/unlearned-notice';
 import {
-  type CourseSubject,
   courseNouns,
+  type CourseSubject,
   isListCourse,
 } from '../../../shared/directions';
 import { countNoun } from '../../../shared/format/count';

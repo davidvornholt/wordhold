@@ -17,7 +17,7 @@ const runMiddleware = (url: string, fetchDestination: string) => {
   if (typeof configureServer !== 'function') {
     throw new Error('Expected the Nitro API routing plugin to configure Vite.');
   }
-  configureServer.call(
+  void configureServer.call(
     {} as ThisParameterType<typeof configureServer>,
     server as Parameters<typeof configureServer>[0],
   );

@@ -1,6 +1,5 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
 import { failOnPageErrors } from '@davidvornholt/browser-testing/page-errors';
-// biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports APIRequestContext through playwright/test, a chain Biome does not follow.
 import { type APIRequestContext, expect, type Page } from '@playwright/test';
 import {
   deviceClientId,
@@ -151,7 +150,6 @@ const startCommandLogin = async (
 ): Promise<CommandLogin> => {
   const response = await request.post(deviceCodePath, {
     data: {
-      // biome-ignore lint/style/useNamingConvention: RFC 8628 names the device flow's fields in snake case.
       client_id: deviceClientId,
     },
   });
@@ -170,11 +168,8 @@ const pollCommandLogin = async (
   (await (
     await request.post(deviceTokenPath, {
       data: {
-        // biome-ignore lint/style/useNamingConvention: RFC 8628 names the device flow's fields in snake case.
         grant_type: deviceGrantType,
-        // biome-ignore lint/style/useNamingConvention: RFC 8628 names the device flow's fields in snake case.
         device_code: login.deviceCode,
-        // biome-ignore lint/style/useNamingConvention: RFC 8628 names the device flow's fields in snake case.
         client_id: deviceClientId,
       },
     })

@@ -26,10 +26,9 @@ const decodeSearch = Schema.decodeUnknownOption(VocabularySearch);
 const decodeSubjectSearch = Schema.decodeUnknownOption(SubjectSearch);
 
 export const parseVocabularySearch = (input: unknown): VocabularySearchData =>
-  Option.getOrElse(
-    decodeSearch(input),
-    (): VocabularySearchData => ({ filter: 'all' }),
-  );
+  Option.getOrElse(decodeSearch(input), (): VocabularySearchData => ({
+    filter: 'all',
+  }));
 
 export const parseSubjectSearch = (input: unknown): SubjectSearchData =>
   Option.getOrElse(decodeSubjectSearch(input), (): SubjectSearchData => ({}));

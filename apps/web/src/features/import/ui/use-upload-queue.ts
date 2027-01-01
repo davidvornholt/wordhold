@@ -3,8 +3,8 @@ import { type SubmitEvent, useRef, useState } from 'react';
 import { retryExtraction } from '../server-fns';
 import {
   hasStoredUpload,
-  type ProcessableQueuedPage,
   photoLockNote,
+  type ProcessableQueuedPage,
   processQueuedPage,
   processQueuedPages,
   type QueuedPage,

@@ -52,7 +52,7 @@ export const ScheduleItems = ({
   <>
     {entry.cards.map((card) => (
       <div
-        className="flex flex-col border-border border-t py-3"
+        className="border-border flex flex-col border-t py-3"
         key={card.cardId}
       >
         <dt className="eyebrow">{directionLabel(card.direction, subject)}</dt>

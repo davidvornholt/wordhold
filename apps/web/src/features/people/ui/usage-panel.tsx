@@ -11,8 +11,8 @@ import {
 } from '../schemas/people-labels';
 import {
   type UsagePeriod,
-  type UsageRow,
   usagePeriods,
+  type UsageRow,
 } from '../schemas/people-models';
 
 type UsagePanelProps = {
@@ -47,8 +47,8 @@ type PersonUsageProps = {
 const PersonUsage = ({ person, rows }: PersonUsageProps) => (
   <li className="flex flex-col gap-1 py-4">
     <div className="flex items-baseline justify-between gap-x-6">
-      <h3 className="font-[650] text-lg">{person.name}</h3>
-      <p className="font-[650] text-lg tabular-nums">
+      <h3 className="text-lg font-[650]">{person.name}</h3>
+      <p className="text-lg font-[650] tabular-nums">
         {formatUsd(person.estimatedUsd)}
       </p>
     </div>
@@ -60,7 +60,7 @@ const PersonUsage = ({ person, rows }: PersonUsageProps) => (
         >
           <span>{operationLabel(row.operation)}</span>
           <span className="tabular-nums">{formatUsd(row.estimatedUsd)}</span>
-          <span className="col-span-full text-muted-foreground text-sm">
+          <span className="text-muted-foreground col-span-full text-sm">
             {requestNote(row)}
           </span>
         </li>
@@ -131,7 +131,7 @@ export const UsagePanel = ({
           />
         )}
       </dl>
-      <p className={`max-w-prose text-muted-foreground ${textClass}`}>
+      <p className={`text-muted-foreground max-w-prose ${textClass}`}>
         Die Schätzung rechnet die gemeldete Nutzung mit den Preisen zum
         Zeitpunkt der Anfrage. Maßgeblich sind die Rechnungen von Anthropic und
         AWS. Ohne gemeldete Nutzung bleiben die Kosten unbekannt statt null.

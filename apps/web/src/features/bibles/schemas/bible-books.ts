@@ -92,8 +92,8 @@ const umlauts = new Map([
 export const bookKey = (name: string): string =>
   name
     .toLowerCase()
-    .replace(/[äöüß]/gu, (letter) => umlauts.get(letter) ?? letter)
-    .replace(/[\s.]/gu, '');
+    .replaceAll(/[äöüß]/gu, (letter) => umlauts.get(letter) ?? letter)
+    .replaceAll(/[\s.]/gu, '');
 
 const keyedBooks = bibleBooks.map((book, index) => ({
   number: index + 1,

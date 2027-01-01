@@ -1,6 +1,5 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
 import { mobileDeviceTag } from '@davidvornholt/browser-testing/playwright-config';
-// biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page through playwright/test, a chain Biome does not follow.
 import { expect, type Page } from '@playwright/test';
 import { Database } from '@wordhold/db/client';
 import { Effect } from 'effect';
@@ -193,73 +192,80 @@ const rightAnswers: ReadonlyMap<string, string> = new Map([
 // phone's line holds in standing letters, which is copied in a field that
 // wraps and whose attempt shows in full; and a verdict whose own words need
 // a second line, such as the note on an extra exercise on a narrow phone.
-test('the key of a word card keeps its place whatever the verdict says', {
-  tag: mobileDeviceTag,
-}, async ({ page, signUp, database }) => {
-  await judgeRejects('holidei', { explanation: 'Das bedeutet etwas anderes.' });
-  await judgeRejects(LONG_ATTEMPT);
-  await modelAnswers(
-    judgedAnswer('voyage'),
-    judgeVerdict(true, {
-      acceptAsAlternative: true,
-      explanation: "'voyage' meint meist eine lange Reise übers Meer.",
-    }),
-  );
-  await modelFails(judgedAnswer('luggidge'));
-  const member = await signUp({
-    courses: [
-      dueCourse(
-        [...rightAnswers].map(([prompt, target]) => {
-          if (target === 'memory') {
-            return word(target, prompt, 'due', {
-              example: {
-                target: 'This memory still makes me smile.',
-                native: 'Diese Erinnerung bringt mich noch immer zum Lächeln.',
-              },
-            });
-          }
-          if (target === 'adolescent') {
-            return word(target, prompt, 'due', {
-              pitfall: {
-                tricky: 'sc',
-                note: 'Wie in „science“ mit sc geschrieben.',
-              },
-            });
-          }
-          return [target, prompt] as const;
-        }),
-      ),
-    ],
-  });
-  await openPractice(page, await firstCourseId(database, member));
-  const open = await keyPlace(page, 'Prüfen');
-  const seen = new Set<string>();
-  const nextCard = page
-    .getByRole('button', { exact: true, name: 'Prüfen' })
-    .or(page.getByRole('link', { name: 'Zurück zur Übersicht' }));
+test(
+  'the key of a word card keeps its place whatever the verdict says',
+  {
+    tag: mobileDeviceTag,
+  },
+  async ({ page, signUp, database }) => {
+    await judgeRejects('holidei', {
+      explanation: 'Das bedeutet etwas anderes.',
+    });
+    await judgeRejects(LONG_ATTEMPT);
+    await modelAnswers(
+      judgedAnswer('voyage'),
+      judgeVerdict(true, {
+        acceptAsAlternative: true,
+        explanation: "'voyage' meint meist eine lange Reise übers Meer.",
+      }),
+    );
+    await modelFails(judgedAnswer('luggidge'));
+    const member = await signUp({
+      courses: [
+        dueCourse(
+          [...rightAnswers].map(([prompt, target]) => {
+            if (target === 'memory') {
+              return word(target, prompt, 'due', {
+                example: {
+                  target: 'This memory still makes me smile.',
+                  native:
+                    'Diese Erinnerung bringt mich noch immer zum Lächeln.',
+                },
+              });
+            }
+            if (target === 'adolescent') {
+              return word(target, prompt, 'due', {
+                pitfall: {
+                  tricky: 'sc',
+                  note: 'Wie in „science“ mit sc geschrieben.',
+                },
+              });
+            }
+            return [target, prompt] as const;
+          }),
+        ),
+      ],
+    });
+    await openPractice(page, await firstCourseId(database, member));
+    const open = await keyPlace(page, 'Prüfen');
+    const seen = new Set<string>();
+    const nextCard = page
+      .getByRole('button', { exact: true, name: 'Prüfen' })
+      .or(page.getByRole('link', { name: 'Zurück zur Übersicht' }));
 
-  // The sitting asks every card, then the missed ones once more.
-  for (let card = 0; card < rightAnswers.size + 2; card += 1) {
-    const prompt = await promptOf(page);
-    expect(await keyPlace(page, 'Prüfen')).toEqual(open);
-    const visit = firstVisits.get(prompt);
-    if (seen.has(prompt) || visit === undefined) {
-      await answerWith(page, rightAnswers.get(prompt) ?? '');
-      await moveOn(page);
-    } else {
-      seen.add(prompt);
-      await visit(page, open);
+    // The sitting asks every card, then the missed ones once more.
+    for (let card = 0; card < rightAnswers.size + 2; card += 1) {
+      const prompt = await promptOf(page);
+      expect(await keyPlace(page, 'Prüfen')).toEqual(open);
+      const visit = firstVisits.get(prompt);
+      if (seen.has(prompt) || visit === undefined) {
+        await answerWith(page, rightAnswers.get(prompt) ?? '');
+        await moveOn(page);
+      } else {
+        seen.add(prompt);
+        await visit(page, open);
+      }
+      await expect(nextCard).toBeVisible();
+      if (await page.getByLabel('Deine Antwort').isHidden()) {
+        break;
+      }
     }
-    await expect(nextCard).toBeVisible();
-    if (await page.getByLabel('Deine Antwort').isHidden()) {
-      break;
-    }
-  }
-  expect(seen.size).toBe(rightAnswers.size);
-  await expect(
-    page.getByRole('link', { name: 'Zurück zur Übersicht' }),
-  ).toBeVisible();
-});
+    expect(seen.size).toBe(rightAnswers.size);
+    await expect(
+      page.getByRole('link', { name: 'Zurück zur Übersicht' }),
+    ).toBeVisible();
+  },
+);
 
 // A test of the course that asks one word.
 const writeExam = (courseId: string, target: string) =>
@@ -287,58 +293,64 @@ const answerElsewhere = (courseId: string) =>
 // card open for another try, and so does an answer the server refuses. The
 // notice that says so comes while the learner is still answering, so it
 // stands under the key.
-test('the key keeps its place while an answer leaves a test card open', {
-  tag: mobileDeviceTag,
-}, async ({ page, signUp, database }) => {
-  const otherWording = {
-    ...judgeVerdict(false, {
-      explanation: "Gesucht ist 'acostumbrarse a algo'.",
-    }),
-    otherWording: true,
-    meaning: { ok: true, note: null },
-  };
-  await modelAnswers(judgedAnswer('adaptarse a algo'), otherWording);
-  await modelAnswers(judgedAnswer('habituarse a algo'), otherWording);
-  const member = await signUp({
-    courses: [
-      dueCourse(
-        [
-          ['acostumbrarse a algo', 'sich an etw. gewöhnen'],
-          ['habituarse (a algo)', 'sich (an etw.) gewöhnen'],
-        ],
-        { name: 'Spanisch', targetLanguage: 'es' },
-      ),
-    ],
-  });
-  const courseId = await firstCourseId(database, member);
-  const examId = await database(writeExam(courseId, 'acostumbrarse a algo'));
-  await page.goto(`/courses/${courseId}/exams/${examId}`);
-  await page.getByRole('button', { name: 'Runde starten' }).click();
-  const answer = page.getByLabel('Deine Antwort');
-  await expect(answer).toBeFocused();
-  const open = await keyPlace(page, 'Prüfen');
+test(
+  'the key keeps its place while an answer leaves a test card open',
+  {
+    tag: mobileDeviceTag,
+  },
+  async ({ page, signUp, database }) => {
+    const otherWording = {
+      ...judgeVerdict(false, {
+        explanation: "Gesucht ist 'acostumbrarse a algo'.",
+      }),
+      otherWording: true,
+      meaning: { ok: true, note: null },
+    };
+    await modelAnswers(judgedAnswer('adaptarse a algo'), otherWording);
+    await modelAnswers(judgedAnswer('habituarse a algo'), otherWording);
+    const member = await signUp({
+      courses: [
+        dueCourse(
+          [
+            ['acostumbrarse a algo', 'sich an etw. gewöhnen'],
+            ['habituarse (a algo)', 'sich (an etw.) gewöhnen'],
+          ],
+          { name: 'Spanisch', targetLanguage: 'es' },
+        ),
+      ],
+    });
+    const courseId = await firstCourseId(database, member);
+    const examId = await database(writeExam(courseId, 'acostumbrarse a algo'));
+    await page.goto(`/courses/${courseId}/exams/${examId}`);
+    await page.getByRole('button', { name: 'Runde starten' }).click();
+    const answer = page.getByLabel('Deine Antwort');
+    await expect(answer).toBeFocused();
+    const open = await keyPlace(page, 'Prüfen');
 
-  await answerWith(page, 'adaptarse a algo');
-  await expect(page.getByText('Deine Antwort: adaptarse a algo')).toBeVisible();
-  expect(await keyPlace(page, 'Prüfen')).toEqual(open);
-  expect(await scanWcag22AaViolations(page)).toEqual([]);
+    await answerWith(page, 'adaptarse a algo');
+    await expect(
+      page.getByText('Deine Antwort: adaptarse a algo'),
+    ).toBeVisible();
+    expect(await keyPlace(page, 'Prüfen')).toEqual(open);
+    expect(await scanWcag22AaViolations(page)).toEqual([]);
 
-  // A word the course teaches elsewhere adds a line on where.
-  await answerWith(page, 'habituarse a algo');
-  await expect(
-    page.getByText('Deine Antwort: habituarse a algo'),
-  ).toBeVisible();
-  expect(await keyPlace(page, 'Prüfen')).toEqual(open);
+    // A word the course teaches elsewhere adds a line on where.
+    await answerWith(page, 'habituarse a algo');
+    await expect(
+      page.getByText('Deine Antwort: habituarse a algo'),
+    ).toBeVisible();
+    expect(await keyPlace(page, 'Prüfen')).toEqual(open);
 
-  // The card was answered elsewhere meanwhile, so the server refuses it.
-  await database(answerElsewhere(courseId));
-  await answerWith(page, 'acostumbrarse a algo');
-  await expect(page.getByRole('alert')).toContainText(
-    'Diese Karte wurde bereits beantwortet.',
-  );
-  expect(await keyPlace(page, 'Prüfen')).toEqual(open);
-  expect(await scanWcag22AaViolations(page)).toEqual([]);
-});
+    // The card was answered elsewhere meanwhile, so the server refuses it.
+    await database(answerElsewhere(courseId));
+    await answerWith(page, 'acostumbrarse a algo');
+    await expect(page.getByRole('alert')).toContainText(
+      'Diese Karte wurde bereits beantwortet.',
+    );
+    expect(await keyPlace(page, 'Prüfen')).toEqual(open);
+    expect(await scanWcag22AaViolations(page)).toEqual([]);
+  },
+);
 
 // Phones a little narrower than the one the device tests run on, and a
 // phrase that fits their lines at the lines' smallest size, on the

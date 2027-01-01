@@ -158,8 +158,8 @@ const EntryOption = ({
           onChange={onToggle}
         />
         <span className="grid min-w-0 flex-1 gap-x-8 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-          <span className="wrap-break-word font-[650]">{entry.targetText}</span>
-          <span className="wrap-break-word line-clamp-2 text-muted-foreground">
+          <span className="font-[650] wrap-break-word">{entry.targetText}</span>
+          <span className="text-muted-foreground line-clamp-2 wrap-break-word">
             {entry.nativeText}
           </span>
         </span>

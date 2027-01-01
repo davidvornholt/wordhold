@@ -131,7 +131,7 @@ const BookWord = ({
     </span>
   ) : (
     <span
-      className="wrap-break-word min-w-0 hyphens-auto font-word text-2xl"
+      className="font-word min-w-0 text-2xl wrap-break-word hyphens-auto"
       lang={answerLanguage}
     >
       {text}
@@ -166,7 +166,7 @@ export const BookAnswer = ({
     <div className={`grid gap-1 ${afterVerdict}`}>
       <p className="eyebrow">{label}</p>
       <p
-        className="wrap-break-word hyphens-auto whitespace-pre-line text-lg leading-8"
+        className="text-lg leading-8 wrap-break-word hyphens-auto whitespace-pre-line"
         lang={answerLanguage}
       >
         {expected}
@@ -201,7 +201,7 @@ export const StruckAttempt = ({
   return (
     <s
       aria-hidden="true"
-      className={`min-w-0 font-word text-muted-foreground text-xl decoration-2 ${fit}`}
+      className={`font-word text-muted-foreground min-w-0 text-xl decoration-2 ${fit}`}
       lang={answerLanguage}
     >
       {submittedAnswer}
@@ -223,7 +223,8 @@ export const MissedWordSummary = ({
   <span className="sr-only">
     {submittedAnswer.trim() === '' ? null : (
       <>
-        Deine Antwort: <span lang={answerLanguage}>{submittedAnswer}</span>.{' '}
+        Deine Antwort: <span lang={answerLanguage}>{submittedAnswer}</span>
+        .{' '}
       </>
     )}
     Erwartet: <span lang={answerLanguage}>{expected}</span>.{' '}

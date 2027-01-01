@@ -39,7 +39,7 @@ const hasSqliteHeader = (bytes: Uint8Array) =>
   sqliteHeader.every((byte, index) => bytes[index] === byte);
 
 const shortened = (text: string, length: number) =>
-  text.replace(/\s+/gu, ' ').trim().slice(0, length).trim();
+  text.replaceAll(/\s+/gu, ' ').trim().slice(0, length).trim();
 
 // Uploaded schemas must not evaluate expressions or invoke virtual tables
 // while reading content. Validate both tables before even counting rows.

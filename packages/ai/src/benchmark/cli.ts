@@ -279,6 +279,5 @@ if (Exit.isFailure(result) || !result.value) {
     globalThis.Bun.stderr,
     'Benchmark incomplete; inspect the report.\n',
   );
-  // biome-ignore lint/correctness/noProcessGlobal: A CLI must communicate failed verification to its caller.
   globalThis.process.exitCode = 1;
 }

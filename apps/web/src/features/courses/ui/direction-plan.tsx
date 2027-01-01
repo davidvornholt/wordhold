@@ -95,7 +95,7 @@ const DirectionRow = ({
         ? 'im Lernplan'
         : 'kennengelernt'}
     </p>
-    <div className="flex flex-wrap items-center gap-x-6 text-muted-foreground">
+    <div className="text-muted-foreground flex flex-wrap items-center gap-x-6">
       {status === null ? null : <p>{status}</p>}
       {action === null ? null : <div className="text-foreground">{action}</div>}
     </div>

@@ -1,6 +1,5 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
 import { mobileDeviceTag } from '@davidvornholt/browser-testing/playwright-config';
-// biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page through playwright/test, a chain Biome does not follow.
 import { expect, type Page } from '@playwright/test';
 import { word } from '../src/features/sample-data/content/sample-models';
 import { expectControlEdgesAtThreeToOne } from './contrast';
@@ -100,85 +99,89 @@ const firstCardHidesTheWordWhileItIsWritten = async (page: Page) => {
 // scheduler may ask about, so a card counts as met only once it has been
 // written correctly. On a phone the key stands above the sentence, so the
 // sentence's own place shows whether covering it moved anything.
-test('a unit’s new words are learned from memory, one direction after the other', {
-  tag: mobileDeviceTag,
-}, async ({ page, signUp, database }) => {
-  const { userId } = await signUp({
-    courses: [englishCourse({ [unitName]: [memory, holiday] })],
-  });
-  await openUnit(page);
-  await learnDirectionLink(page, toTarget, '2 Vokabeln kennenlernen').click();
+test(
+  'a unit’s new words are learned from memory, one direction after the other',
+  {
+    tag: mobileDeviceTag,
+  },
+  async ({ page, signUp, database }) => {
+    const { userId } = await signUp({
+      courses: [englishCourse({ [unitName]: [memory, holiday] })],
+    });
+    await openUnit(page);
+    await learnDirectionLink(page, toTarget, '2 Vokabeln kennenlernen').click();
 
-  await firstCardHidesTheWordWhileItIsWritten(page);
-  const field = page.getByLabel('Schreib die Antwort');
-  const advance = page.getByRole('button', { name: 'Weiter' });
-  const progress = page.getByText('von 2 Vokabeln kennengelernt');
-  const sentence = page.getByText('This memory still makes me smile.');
-  const cover = page.getByText(
-    'Beispielsatz ausgeblendet, solange du schreibst.',
-  );
+    await firstCardHidesTheWordWhileItIsWritten(page);
+    const field = page.getByLabel('Schreib die Antwort');
+    const advance = page.getByRole('button', { name: 'Weiter' });
+    const progress = page.getByText('von 2 Vokabeln kennengelernt');
+    const sentence = page.getByText('This memory still makes me smile.');
+    const cover = page.getByText(
+      'Beispielsatz ausgeblendet, solange du schreibst.',
+    );
 
-  // A copy that does not match asks again, with everything in sight, and
-  // records nothing.
-  await field.fill('memori');
-  await field.press('Enter');
-  await expect(
-    page.getByText('Noch nicht ganz. Schreib die Vokabel genau so ab.'),
-  ).toBeVisible();
-  await expect(sentence).toBeVisible();
-  await expect(cover).toBeHidden();
-  await expect(field).toHaveValue('');
-  await expect(field).toBeFocused();
-  await expect(advance).toBeDisabled();
-  await expect(progress).toHaveText(
-    `0 von 2 Vokabeln kennengelernt · ${toTarget}`,
-  );
-  expect(await database(introducedCards(userId))).toBe(0);
+    // A copy that does not match asks again, with everything in sight, and
+    // records nothing.
+    await field.fill('memori');
+    await field.press('Enter');
+    await expect(
+      page.getByText('Noch nicht ganz. Schreib die Vokabel genau so ab.'),
+    ).toBeVisible();
+    await expect(sentence).toBeVisible();
+    await expect(cover).toBeHidden();
+    await expect(field).toHaveValue('');
+    await expect(field).toBeFocused();
+    await expect(advance).toBeDisabled();
+    await expect(progress).toHaveText(
+      `0 von 2 Vokabeln kennengelernt · ${toTarget}`,
+    );
+    expect(await database(introducedCards(userId))).toBe(0);
 
-  await field.fill('memory');
-  await field.press('Enter');
-  await expect(progress).toHaveText(
-    `1 von 2 Vokabeln kennengelernt · ${toTarget}`,
-  );
-  await expect(field).toBeFocused();
-  await expect(field).toHaveAccessibleDescription(
-    'die Ferien Vorlage: holiday',
-  );
-  await expect(field).toHaveAttribute('placeholder', 'holiday');
-  expect(await database(introducedCards(userId))).toBe(1);
+    await field.fill('memory');
+    await field.press('Enter');
+    await expect(progress).toHaveText(
+      `1 von 2 Vokabeln kennengelernt · ${toTarget}`,
+    );
+    await expect(field).toBeFocused();
+    await expect(field).toHaveAccessibleDescription(
+      'die Ferien Vorlage: holiday',
+    );
+    await expect(field).toHaveAttribute('placeholder', 'holiday');
+    expect(await database(introducedCards(userId))).toBe(1);
 
-  await field.fill('holiday');
-  await field.press('Enter');
-  await expect(
-    page.getByRole('heading', {
-      level: 2,
-      name: `2 Vokabeln für ${toTarget} kennengelernt`,
-    }),
-  ).toBeFocused();
-  expect(await database(introducedCards(userId))).toBe(2);
-  await expect(page.getByRole('link', { name: 'Jetzt üben' })).toBeVisible();
-  expect(await scanWcag22AaViolations(page)).toEqual([]);
+    await field.fill('holiday');
+    await field.press('Enter');
+    await expect(
+      page.getByRole('heading', {
+        level: 2,
+        name: `2 Vokabeln für ${toTarget} kennengelernt`,
+      }),
+    ).toBeFocused();
+    expect(await database(introducedCards(userId))).toBe(2);
+    await expect(page.getByRole('link', { name: 'Jetzt üben' })).toBeVisible();
+    expect(await scanWcag22AaViolations(page)).toEqual([]);
 
-  // The other direction is learned next, with the English word as prompt.
-  await page
-    .getByRole('link', { name: `2 Vokabeln kennenlernen · ${toNative}` })
-    .click();
-  await expect(
-    page.getByRole('heading', { level: 2, name: 'memory' }),
-  ).toHaveAttribute('lang', 'en');
-  await expect(
-    page.getByText(`0 von 2 Vokabeln kennengelernt · ${toNative}`),
-  ).toBeVisible();
-  await expect(field).toBeFocused();
-  expect(await scanWcag22AaViolations(page)).toEqual([]);
-  await expectControlEdgesAtThreeToOne(page);
-  await field.fill('die Erinnerung');
-  await field.press('Enter');
-  await expect(
-    page.getByText(`1 von 2 Vokabeln kennengelernt · ${toNative}`),
-  ).toBeVisible();
-  expect(await database(introducedCards(userId))).toBe(3);
-});
+    // The other direction is learned next, with the English word as prompt.
+    await page
+      .getByRole('link', { name: `2 Vokabeln kennenlernen · ${toNative}` })
+      .click();
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'memory' }),
+    ).toHaveAttribute('lang', 'en');
+    await expect(
+      page.getByText(`0 von 2 Vokabeln kennengelernt · ${toNative}`),
+    ).toBeVisible();
+    await expect(field).toBeFocused();
+    expect(await scanWcag22AaViolations(page)).toEqual([]);
+    await expectControlEdgesAtThreeToOne(page);
+    await field.fill('die Erinnerung');
+    await field.press('Enter');
+    await expect(
+      page.getByText(`1 von 2 Vokabeln kennengelernt · ${toNative}`),
+    ).toBeVisible();
+    expect(await database(introducedCards(userId))).toBe(3);
+  },
+);
 
 test('a word that could not be saved is announced and saved on the next try', async ({
   page,
