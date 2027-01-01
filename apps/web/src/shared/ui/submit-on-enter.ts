@@ -8,6 +8,7 @@ const inputMethodKeyCode = 229;
 // ended, with isComposing false, so only its keyCode gives it away.
 const confirmsCandidate = (event: KeyboardEvent<HTMLElement>) =>
   event.nativeEvent.isComposing ||
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- Nothing else tells this Enter apart in Safari.
   event.nativeEvent.keyCode === inputMethodKeyCode;
 
 // requestSubmit ignores a disabled submit button, so the button is checked

@@ -74,7 +74,7 @@ export const EntryCard = ({
           {place}
         </div>
         <div
-          className="flex animate-appear flex-col gap-5"
+          className="animate-appear flex flex-col gap-5"
           key={card.filed.length}
         >
           {children}
@@ -135,20 +135,20 @@ const FiledEntries = ({
       <h3 className="eyebrow pb-1" id={headingId}>
         {countNoun(entries.length, nouns.singular, nouns.plural)} eingetragen
       </h3>
-      <ul className="divide-y divide-border">
+      <ul className="divide-border divide-y">
         {entries.map((entry) => (
           <li
             className={`${filedRowClass} grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 py-2.5 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)]`}
             key={entry.key}
           >
             <VerdictMark className="size-4 self-center" kind="check" />
-            <span className="truncate font-word text-xl" lang={entry.frontLang}>
+            <span className="font-word truncate text-xl" lang={entry.frontLang}>
               {entry.front}
             </span>
-            <span className="col-start-2 flex min-w-0 items-baseline gap-3 text-muted-foreground sm:col-start-3">
+            <span className="text-muted-foreground col-start-2 flex min-w-0 items-baseline gap-3 sm:col-start-3">
               <span className="truncate">{entry.back}</span>
               {entry.note === null ? null : (
-                <span className="shrink-0 font-[650] text-foreground text-sm">
+                <span className="text-foreground shrink-0 text-sm font-[650]">
                   {entry.note}
                 </span>
               )}

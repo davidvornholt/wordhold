@@ -37,8 +37,8 @@ import { authClient, rejectAuthError } from '../shared/auth/client';
 import { getSessionUser } from '../shared/auth/session-fn';
 import { earliestDate } from '../shared/dates/learning-date';
 import {
-  type CourseSubject,
   courseNouns,
+  type CourseSubject,
   isListCourse,
 } from '../shared/directions';
 import { countNoun } from '../shared/format/count';

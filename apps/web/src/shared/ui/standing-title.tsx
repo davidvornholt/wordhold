@@ -31,7 +31,7 @@ export const StandingTitle = ({
   if ([...text].length > (narrow ? MOST_NARROW : MOST_WIDE)) {
     return (
       <h1
-        className={`wrap-break-word max-w-[26em] hyphens-auto text-balance font-display ${textSize}`}
+        className={`font-display max-w-[26em] text-balance wrap-break-word hyphens-auto ${textSize}`}
       >
         {text}
       </h1>

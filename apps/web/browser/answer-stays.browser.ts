@@ -1,6 +1,5 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
 import { mobileDeviceTag } from '@davidvornholt/browser-testing/playwright-config';
-// biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page through playwright/test, a chain Biome does not follow.
 import { expect, type Page } from '@playwright/test';
 import {
   drawnNow,
@@ -126,54 +125,58 @@ const checkingLook = 'Wird geprüft …, disabled';
 const moveOn = (page: Page) =>
   page.getByRole('button', { name: 'Weiter' }).press('Enter');
 
-test('an answer keeps its place from the last key until its card has moved on', {
-  tag: mobileDeviceTag,
-}, async ({ page, signUp, database }) => {
-  const member = await signUp({
-    courses: [
-      dueCourse([...standing].map(([prompt, target]) => [target, prompt])),
-    ],
-  });
-  await openPractice(page, await firstCourseId(database, member));
-  await page.evaluate(watchAnswer);
+test(
+  'an answer keeps its place from the last key until its card has moved on',
+  {
+    tag: mobileDeviceTag,
+  },
+  async ({ page, signUp, database }) => {
+    const member = await signUp({
+      courses: [
+        dueCourse([...standing].map(([prompt, target]) => [target, prompt])),
+      ],
+    });
+    await openPractice(page, await firstCourseId(database, member));
+    await page.evaluate(watchAnswer);
 
-  const first = await answerStandsStill(page, () =>
-    page.locator('main form').evaluate(watchKey),
-  );
-  // A quick answer leaves the key as it is until the verdict. The app says
-  // "Wird geprüft …" only once a check has taken longer than it waits for a
-  // server (400 ms), which a busy machine can cause.
-  await expect(page.getByRole('button', { name: 'Weiter' })).toBeFocused();
-  const looks = await page.evaluate(pageGlobal<Array<string>>, '__keyLooks');
-  const checkingAfter = await page.evaluate(
-    pageGlobal<number>,
-    '__keyCheckingAfter',
-  );
-  expect(looks.filter((look) => look !== checkingLook)).toEqual([
-    'Prüfen',
-    'Weiter',
-  ]);
-  expect(checkingAfter).toBeGreaterThanOrEqual(400);
-  // A right answer starts to sink from where it stands.
-  await moveOn(page);
-  await expectNextCard(page, first.prompt);
-  await expectSinksFrom(page, 1, first.typed, first.rule);
+    const first = await answerStandsStill(page, () =>
+      page.locator('main form').evaluate(watchKey),
+    );
+    // A quick answer leaves the key as it is until the verdict. The app says
+    // "Wird geprüft …" only once a check has taken longer than it waits for a
+    // server (400 ms), which a busy machine can cause.
+    await expect(page.getByRole('button', { name: 'Weiter' })).toBeFocused();
+    const looks = await page.evaluate(pageGlobal<Array<string>>, '__keyLooks');
+    const checkingAfter = await page.evaluate(
+      pageGlobal<number>,
+      '__keyCheckingAfter',
+    );
+    expect(looks.filter((look) => look !== checkingLook)).toEqual([
+      'Prüfen',
+      'Weiter',
+    ]);
+    expect(checkingAfter).toBeGreaterThanOrEqual(400);
+    // A right answer starts to sink from where it stands.
+    await moveOn(page);
+    await expectNextCard(page, first.prompt);
+    await expectSinksFrom(page, 1, first.typed, first.rule);
 
-  const second = await answerStandsStill(page);
-  await moveOn(page);
-  await expectNextCard(page, second.prompt);
-  await expectSinksFrom(page, 2, second.typed, second.rule);
+    const second = await answerStandsStill(page);
+    await moveOn(page);
+    await expectNextCard(page, second.prompt);
+    await expectSinksFrom(page, 2, second.typed, second.rule);
 
-  // Nothing sinks where motion is reduced.
-  const third = await answerStandsStill(page);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await moveOn(page);
-  await expectNextCard(page, third.prompt);
-  expect(await sinkCount(page)).toBe(2);
+    // Nothing sinks where motion is reduced.
+    const third = await answerStandsStill(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await moveOn(page);
+    await expectNextCard(page, third.prompt);
+    expect(await sinkCount(page)).toBe(2);
 
-  await answerStandsStill(page);
-  expect(await scanWcag22AaViolations(page)).toEqual([]);
-});
+    await answerStandsStill(page);
+    expect(await scanWcag22AaViolations(page)).toEqual([]);
+  },
+);
 
 // Stops the copies that sink partway down and keeps them fully seen, so
 // that what they show can be looked at.

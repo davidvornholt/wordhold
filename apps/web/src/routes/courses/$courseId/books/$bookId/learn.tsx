@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { LearnScreen, loadLearnScreen } from '../../-learn-screen';
 import { parsePracticeSearch } from '../../../../../features/practice/schemas/session-request';
 import { notFoundOnMissingRecord } from '../../../../../shared/routing/missing-record';
 import { focusShell } from '../../../../../shared/routing/shell';
-import { LearnScreen, loadLearnScreen } from '../../-learn-screen';
 
 const LearnBookScreen = () => <LearnScreen {...Route.useLoaderData()} />;
 

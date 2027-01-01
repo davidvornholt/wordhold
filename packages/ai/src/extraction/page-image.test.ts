@@ -22,7 +22,7 @@ const redThenBluePng = Uint8Array.fromBase64(
 const topLeftColour = (png: Uint8Array): 'red' | 'blue' | 'other' => {
   const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
   const data: Array<Uint8Array> = [];
-  for (let offset = 8; offset < png.length; ) {
+  for (let offset = 8; offset < png.length;) {
     const length = view.getUint32(offset);
     const type = new TextDecoder().decode(png.subarray(offset + 4, offset + 8));
     if (type === 'IDAT') {

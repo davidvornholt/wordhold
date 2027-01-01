@@ -19,9 +19,9 @@ import type {
 import {
   changedRelations,
   type RelationDraft,
+  relationDraft,
   type RelationDrafts,
   type RelationWord,
-  relationDraft,
   settledDrafts,
   tooManyRelatedWords,
   withSuggestions,
@@ -104,7 +104,7 @@ const RelationRow = ({
   <li className="grid gap-x-10 gap-y-3 py-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,5fr)]">
     <p className="flex flex-col">
       <span
-        className="wrap-break-word hyphens-auto font-word text-[1.625rem] leading-tight"
+        className="font-word text-[1.625rem] leading-tight wrap-break-word hyphens-auto"
         lang={targetLanguage}
       >
         {word.targetText}
@@ -170,7 +170,7 @@ const useRelationSuggestions = (
         batch = queue.shift()
       ) {
         try {
-          // biome-ignore lint/performance/noAwaitInLoops: Sequential within a lane on purpose; lanes run in parallel.
+          // eslint-disable-next-line no-await-in-loop -- Sequential within a lane on purpose; lanes run in parallel.
           onSuggested(await suggest(batch));
         } catch {
           failures += batch.length;
@@ -302,7 +302,7 @@ export const WordRelationReview = ({
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="max-w-[44em] text-base text-muted-foreground sm:text-[1.0625rem]">
+      <p className="text-muted-foreground max-w-[44em] text-base sm:text-[1.0625rem]">
         Trage Synonyme und Gegenteile auf {germanLabels[targetLanguage]} ein,
         mit Komma getrennt. Tests fragen nur bei manchen Wörtern danach, also
         bleiben bei vielen Wörtern beide Felder leer. Was auf der fotografierten
@@ -345,7 +345,7 @@ export const WordRelationReview = ({
       <p aria-live="polite" className="sr-only">
         {progressText}
       </p>
-      <ul className="rule-top divide-y divide-border">
+      <ul className="rule-top divide-border divide-y">
         {words.map((word) => (
           <RelationRow
             disabled={saving}

@@ -1,8 +1,8 @@
 import type { AnswerDirection } from '@wordhold/db/schema/directions';
 import { type ReactNode, useState } from 'react';
 import {
-  type CourseSubject,
   courseNouns,
+  type CourseSubject,
   directionLabel,
 } from '../../../shared/directions';
 import { countNoun } from '../../../shared/format/count';
@@ -55,7 +55,6 @@ export const ContinueLearningButton = ({
       className="text-left"
       variant="quiet"
     >
-      {/* biome-ignore lint/suspicious/noLeakedRender: children is the button's own label, shown whenever it is not loading; nothing is rendered by accident. */}
       {loading ? 'Wird vorbereitet …' : children}
     </Button>
   );

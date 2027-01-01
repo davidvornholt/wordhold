@@ -149,7 +149,7 @@ export const TermLedgerRow = ({
           aria-describedby={definitionMissing ? missingId : undefined}
           aria-invalid={definitionMissing}
           aria-label="Erklärung"
-          className={`${ledgerLineClass} field-sizing-content block resize-none leading-6 ${struck}`}
+          className={`${ledgerLineClass} block field-sizing-content resize-none leading-6 ${struck}`}
           disabled={disabled}
           maxLength={maximumEntryTextLength}
           onChange={(event) => onChange({ definition: event.target.value })}

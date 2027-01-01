@@ -27,7 +27,7 @@ export const UnlearnedNotice = ({
 // Free practice does not move the schedule the way a due review does, which
 // is worth knowing before a sitting starts.
 export const StudyScheduleNote = () => (
-  <p className="max-w-[44em] text-muted-foreground">
+  <p className="text-muted-foreground max-w-[44em]">
     Richtige Antworten vor ihrem Termin verschieben den Lernplan nicht. Eine
     falsche Antwort wird dagegen früher erneut eingeplant.
   </p>

@@ -34,11 +34,11 @@ const LabelledSentence = ({
   readonly sentence: string;
   readonly sound: SoundControl | null;
 }) => (
-  <div className="flex animate-appear flex-col gap-1 [animation-delay:var(--motion-base)]">
+  <div className="animate-appear flex flex-col gap-1 [animation-delay:var(--motion-base)]">
     <p className="eyebrow">{label}</p>
     <div className="flex items-start gap-x-4">
       <p
-        className="wrap-break-word min-w-0 max-w-[30em] hyphens-auto font-display text-[1.375rem] leading-snug sm:text-[1.625rem]"
+        className="font-display max-w-[30em] min-w-0 text-[1.375rem] leading-snug wrap-break-word hyphens-auto sm:text-[1.625rem]"
         lang={lang}
       >
         {sentence}
@@ -94,7 +94,7 @@ export const SentenceFeedback = ({
       id={id}
       role="status"
     >
-      <p className="flex min-h-9 animate-appear flex-wrap items-center gap-x-5 text-[1.0625rem] sm:text-lg">
+      <p className="animate-appear flex min-h-9 flex-wrap items-center gap-x-5 text-[1.0625rem] sm:text-lg">
         <span className="font-bold">{sentenceHeading(outcome, repeated)}</span>
         {repeatsReference && sentence !== null ? (
           <SoundButton label="Satz anhören" sound={sentence} />
@@ -109,7 +109,7 @@ export const SentenceFeedback = ({
         />
       )}
       {explanation === null ? null : (
-        <p className="max-w-[44em] text-muted-foreground">{explanation}</p>
+        <p className="text-muted-foreground max-w-[44em]">{explanation}</p>
       )}
       {repeatsReference ? null : (
         <LabelledSentence

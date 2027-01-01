@@ -101,7 +101,7 @@ export const EntryRow = ({
         {relations.shown ? null : (
           <button
             aria-label="+ Synonyme, Gegenteile"
-            className={`${rowActionClass} ${rowRevealClass} size-6 font-[650] text-lg leading-none`}
+            className={`${rowActionClass} ${rowRevealClass} size-6 text-lg leading-none font-[650]`}
             disabled={disabled}
             onClick={relations.open}
             title="Synonyme und Gegenteile eintragen"

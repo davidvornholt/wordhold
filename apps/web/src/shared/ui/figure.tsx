@@ -14,7 +14,7 @@ type FigureProps = {
 // no rule, which is kept for words. Set several in a <dl>.
 export const Figure = ({ label, value, mark }: FigureProps) => (
   <div className="flex flex-col items-start">
-    <dt className="order-2 mt-1.5 flex items-start gap-x-2 font-[650] text-[0.9375rem] leading-tight max-sm:text-sm">
+    <dt className="order-2 mt-1.5 flex items-start gap-x-2 text-[0.9375rem] leading-tight font-[650] max-sm:text-sm">
       {mark === undefined ? null : (
         // Set at the middle of the label's first line.
         <span
@@ -25,7 +25,7 @@ export const Figure = ({ label, value, mark }: FigureProps) => (
       )}
       <span className="max-w-[8.5em]">{label}</span>
     </dt>
-    <dd className="order-1 font-word text-[2.5rem] leading-none sm:text-[3.5rem]">
+    <dd className="font-word order-1 text-[2.5rem] leading-none sm:text-[3.5rem]">
       {value}
     </dd>
   </div>

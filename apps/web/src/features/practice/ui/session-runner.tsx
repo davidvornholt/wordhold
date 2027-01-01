@@ -24,8 +24,8 @@ import {
 } from '../schemas/practice-models';
 import type { SubmitPayloadData } from '../schemas/submission-schema';
 import {
-  type PractisedWord,
   practisedHold,
+  type PractisedWord,
   recordPractised,
   settledWords,
 } from '../services/practised-words';

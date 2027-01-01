@@ -26,7 +26,7 @@ export const CoveredWhileWriting = ({
       {children}
     </div>
     <p
-      className={`col-start-1 row-start-1 flex items-center gap-2 self-center text-muted-foreground text-sm transition-[opacity,visibility] ${covered ? 'delay-(--motion-fast)' : 'invisible opacity-0 duration-(--motion-fast)'}`}
+      className={`text-muted-foreground col-start-1 row-start-1 flex items-center gap-2 self-center text-sm transition-[opacity,visibility] ${covered ? 'delay-(--motion-fast)' : 'invisible opacity-0 duration-(--motion-fast)'}`}
     >
       <EyeOffIcon aria-hidden={true} className="size-4 shrink-0" />
       {note}

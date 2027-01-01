@@ -127,9 +127,9 @@ const useExchange = () => {
     setError(null);
     try {
       await task();
-    } catch (cause) {
+    } catch (error) {
       undo();
-      setError(failureMessage(cause, offline));
+      setError(failureMessage(error, offline));
     } finally {
       lock.release();
       setBusy(false);

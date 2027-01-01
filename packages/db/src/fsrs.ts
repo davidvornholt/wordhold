@@ -1,6 +1,6 @@
 import { DateTime } from 'effect';
 import { DefaultScheduler, type Grade, State } from 'ts-fsrs';
-import type { CardState, cards } from './schema/practice';
+import type { cards, CardState } from './schema/practice';
 
 // The scheduling columns of a card, which is all a rating reads.
 export type CardSchedule = Pick<

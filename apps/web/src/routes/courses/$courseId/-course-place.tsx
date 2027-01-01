@@ -209,7 +209,6 @@ export const PlaceLearnLink = ({
       variant={variant}
       {...target}
     >
-      {/* biome-ignore lint/suspicious/noLeakedRender: children is the link's own label, shown whenever it is not loading; nothing is rendered by accident. */}
       {preparing ? 'Wird vorbereitet …' : children}
     </ActionLink>
   );

@@ -43,7 +43,7 @@ export const ProgressOverview = ({
       />
     </section>
     {courses.length === 0 ? (
-      <p className="mt-8 text-muted-foreground">
+      <p className="text-muted-foreground mt-8">
         {name} hat noch keine Sprachen, Fächer oder Sammlungen. Sie erscheinen
         nach der ersten Anmeldung.
       </p>

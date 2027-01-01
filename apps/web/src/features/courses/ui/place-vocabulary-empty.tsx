@@ -14,7 +14,7 @@ export const PlaceVocabularyEmpty = ({
   addAction,
 }: PlaceVocabularyEmptyProps) => (
   <div className="flex flex-col items-start gap-4">
-    <p className="max-w-[44em] hyphens-auto text-muted-foreground">
+    <p className="text-muted-foreground max-w-[44em] hyphens-auto">
       Fotografiere eine Vokabelseite und ordne die erkannten Vokabeln beim
       Prüfen {place === 'book' ? 'diesem Buch' : 'dieser Einheit'} zu. Einzelne
       Vokabeln trägst du direkt hier ein.

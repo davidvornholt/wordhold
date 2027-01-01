@@ -81,9 +81,9 @@ export const SessionStart = ({
         <div className="rule-top mt-5 flex flex-col sm:mt-7">
           {options.map((candidate) => (
             <label
-              className={`relative -mx-2 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-1 px-2 py-4 after:absolute after:inset-x-2 after:bottom-0 after:border-border after:border-b sm:grid-cols-[auto_minmax(0,1fr)_auto] ${
+              className={`after:border-border relative -mx-2 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-1 px-2 py-4 after:absolute after:inset-x-2 after:bottom-0 after:border-b sm:grid-cols-[auto_minmax(0,1fr)_auto] ${
                 candidate.availability === 'available'
-                  ? 'cursor-pointer hover:bg-muted has-checked:bg-muted'
+                  ? 'hover:bg-muted has-checked:bg-muted cursor-pointer'
                   : 'opacity-50'
               }`}
               htmlFor={`practice-direction-${candidate.value}`}
@@ -97,13 +97,13 @@ export const SessionStart = ({
                 name="practice-direction"
                 onChange={() => setChosen(candidate.value)}
               />
-              <span className="font-[650] text-lg sm:text-xl">
+              <span className="text-lg font-[650] sm:text-xl">
                 {candidate.label}
               </span>
               <span className="col-start-2 tabular-nums sm:col-start-3">
                 {optionStatus(candidate, itemNoun)}
               </span>
-              <span className="col-start-2 text-muted-foreground sm:row-start-2">
+              <span className="text-muted-foreground col-start-2 sm:row-start-2">
                 {candidate.description}
               </span>
             </label>

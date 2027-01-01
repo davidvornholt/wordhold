@@ -104,7 +104,6 @@ export const useTypedCaret = ({
   disabled,
 }: TypedCaret): void => {
   // Before the browser paints what was typed, so the cursor never lags.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: The text and whether the field takes input are not read here, but the cursor has to be placed again when they change.
   useLayoutEffect(() => {
     const field = fieldRef.current;
     const drawn = drawnRef.current;

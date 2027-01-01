@@ -99,10 +99,10 @@ export const PersonRow = ({ person, actions, inspectLink }: PersonRowProps) => {
   return (
     <li className="grid gap-x-8 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline">
       <div className="flex flex-col gap-0.5">
-        <h3 className="font-[650] text-lg">{person.name}</h3>
+        <h3 className="text-lg font-[650]">{person.name}</h3>
         <p className={`${textClass} text-muted-foreground`}>
           <span
-            className={needsNotice(person) ? 'font-[650] text-foreground' : ''}
+            className={needsNotice(person) ? 'text-foreground font-[650]' : ''}
           >
             {personStatus(person)}
           </span>{' '}

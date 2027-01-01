@@ -6,8 +6,8 @@ import {
 } from '@wordhold/db/schema/directions';
 import { type ReactNode, type SubmitEvent, useId, useState } from 'react';
 import {
-  type CourseSubject,
   courseNouns,
+  type CourseSubject,
   directionLabel,
   isListCourse,
 } from '../../../shared/directions';
@@ -105,9 +105,9 @@ export const ExamForm = ({
     try {
       await save(draft, submissionIds.idFor(draft));
       submissionIds.settle();
-    } catch (cause) {
+    } catch (error) {
       setStatus(
-        failureText(cause, 'Der Test konnte nicht gespeichert werden.'),
+        failureText(error, 'Der Test konnte nicht gespeichert werden.'),
       );
       setSaving(false);
     }

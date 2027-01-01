@@ -30,7 +30,6 @@ const onTestDatabase = <A, E>(
         Effect.provide(
           ConfigProvider.layer(
             ConfigProvider.fromUnknown({
-              // biome-ignore lint/style/useNamingConvention: Environment variable name.
               DATABASE_URL: url,
             }),
           ),
@@ -108,10 +107,9 @@ it(
 
         // Forked, so a statement that finds no connection finishes after the
         // gate opens and the test fails instead of hanging.
-        const plain =
-          yield* Effect.forkScoped(
-            sql<{ readonly one: number }>`select 1 as one`,
-          );
+        const plain = yield* Effect.forkScoped(
+          sql<{ readonly one: number }>`select 1 as one`,
+        );
         const answeredBehindGate = yield* Fiber.join(plain).pipe(
           Effect.timeoutOption(patience),
         );

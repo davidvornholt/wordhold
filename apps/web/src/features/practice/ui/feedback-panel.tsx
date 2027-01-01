@@ -111,10 +111,10 @@ export const JudgeNotes = ({
       <KeyPointList items={result.keyPoints} titled={false} />
     )}
     {result.explanation === null ? null : (
-      <p className="max-w-[44em] text-muted-foreground">{result.explanation}</p>
+      <p className="text-muted-foreground max-w-[44em]">{result.explanation}</p>
     )}
     {result.acceptedAsAlternative ? (
-      <p className="max-w-[44em] text-muted-foreground">
+      <p className="text-muted-foreground max-w-[44em]">
         Deine Antwort wurde als gültige Alternative gespeichert.
       </p>
     ) : null}
@@ -146,7 +146,7 @@ const Verdict = ({
 }: VerdictProps) => {
   const timeZone = useOwnerTimeZone();
   return (
-    <div className="flex min-h-9 animate-appear flex-wrap items-center gap-x-5 text-[1.0625rem] sm:text-lg">
+    <div className="animate-appear flex min-h-9 flex-wrap items-center gap-x-5 text-[1.0625rem] sm:text-lg">
       <p>
         <span className="font-bold">{heading}</span>
         {result.graded && result.stored ? (

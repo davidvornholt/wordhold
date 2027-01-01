@@ -1,7 +1,7 @@
 import type {
-  ExamSummary as ApiExamSummary,
   Exam,
   ExamRound,
+  ExamSummary as ApiExamSummary,
 } from '@wordhold/api/exams';
 import type {
   ExamDetail,

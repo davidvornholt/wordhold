@@ -1,6 +1,6 @@
 import type { CourseKind, LanguageCode } from '@wordhold/db/schema/courses';
 import type { AnswerDirection } from '@wordhold/db/schema/directions';
-import { type CourseSubject, courseNouns } from '../../../shared/directions';
+import { courseNouns, type CourseSubject } from '../../../shared/directions';
 import { countNoun } from '../../../shared/format/count';
 
 export type DirectionStats = {

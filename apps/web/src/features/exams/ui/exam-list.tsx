@@ -1,5 +1,5 @@
 import { type ReactNode, useId } from 'react';
-import { type CourseSubject, courseNouns } from '../../../shared/directions';
+import { courseNouns, type CourseSubject } from '../../../shared/directions';
 import { countNoun } from '../../../shared/format/count';
 import {
   bodyTextClass,
@@ -92,7 +92,7 @@ export const ExamSection = ({
       )}
       {folded.length === 0 ? null : (
         <details>
-          <summary className="min-h-11 w-fit cursor-pointer py-2.5 text-muted-foreground focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-offset-3">
+          <summary className="text-muted-foreground focus-visible:outline-ring min-h-11 w-fit cursor-pointer py-2.5 focus-visible:outline-3 focus-visible:outline-offset-3">
             {countNoun(folded.length, 'weiterer Test', 'weitere Tests')}
           </summary>
           <ExamRows

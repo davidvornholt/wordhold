@@ -3,8 +3,8 @@ import { formatLearningDateInline } from '../../../shared/dates/learning-date';
 import { useOwnerTimeZone } from '../../../shared/dates/owner-time-zone';
 import {
   type CourseNouns,
-  type CourseSubject,
   courseNouns,
+  type CourseSubject,
   isListCourse,
   type ListCourseKind,
 } from '../../../shared/directions';
@@ -33,8 +33,7 @@ type CourseFloorProps = {
   // everything but today's practice lives. Null where the floor is only
   // read.
   readonly renderCourseLink:
-    | ((course: Course, name: ReactNode) => ReactNode)
-    | null;
+    ((course: Course, name: ReactNode) => ReactNode) | null;
   readonly renderPracticeAction: (course: Course) => ReactNode;
   readonly renderLearnAction: (course: Course) => ReactNode;
   // What an empty course offers first: photographing a page for a
@@ -116,7 +115,7 @@ const CourseLines = ({
     <>
       {stats.ready > 0 ? (
         <p className={lineClass}>
-          <b className="whitespace-nowrap font-[650] text-foreground">
+          <b className="text-foreground font-[650] whitespace-nowrap">
             {stats.ready} bereit
           </b>
           {readyDetail(stats)}
@@ -237,7 +236,7 @@ const CourseColumn = ({
       {/* The names of a row stand on one line, whatever their size. They
           are drawn over the floors of the row, each of which runs across
           the window, so that the tail of a letter lies over the floor. */}
-      <div className="@container stands-on-rule z-1 flex items-end pe-4 sm:h-(--name-room) sm:pe-6">
+      <div className="stands-on-rule @container z-1 flex items-end pe-4 sm:h-(--name-room) sm:pe-6">
         {name}
       </div>
       <div aria-hidden="true" className={ruleClass} />

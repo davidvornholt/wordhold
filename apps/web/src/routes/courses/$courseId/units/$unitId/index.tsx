@@ -1,4 +1,9 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
+import {
+  PlaceDirectionPlan,
+  PlaceExtraLinks,
+  PlaceWords,
+} from '../../-place-screen';
 import { parseSubjectSearch } from '../../../../../features/courses/schemas/vocabulary-search';
 import {
   getCourseDirections,
@@ -16,11 +21,6 @@ import { PageFloor } from '../../../../../shared/ui/page-floor';
 import { PageLayout } from '../../../../../shared/ui/page-layout';
 import { pageSummaryClass } from '../../../../../shared/ui/page-styles';
 import { wordLocation } from '../../../../../shared/vocabulary/book-name';
-import {
-  PlaceDirectionPlan,
-  PlaceExtraLinks,
-  PlaceWords,
-} from '../../-place-screen';
 
 // One screen per unit: progress, the unit's actions, and its vocabulary as a
 // selectable list — no separate filtered Vokabelliste to jump to.

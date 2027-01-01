@@ -40,10 +40,10 @@ const PreparingSentence = ({
 }: {
   readonly targetLanguage: LanguageCode;
 }) => (
-  <div aria-busy="true" className="flex animate-appear flex-col">
+  <div aria-busy="true" className="animate-appear flex flex-col">
     <p className="eyebrow">Übersetze auf {germanLabels[targetLanguage]}</p>
     <p
-      className="mt-2 font-display text-[1.625rem] text-muted-foreground sm:text-[2.25rem]"
+      className="font-display text-muted-foreground mt-2 text-[1.625rem] sm:text-[2.25rem]"
       role="status"
     >
       Satz wird vorbereitet …

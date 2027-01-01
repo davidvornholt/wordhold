@@ -69,7 +69,7 @@ const FieldShadow = ({
 }) => (
   <div
     aria-hidden="true"
-    className={`${className} wrap-break-word pointer-events-none invisible select-none whitespace-pre-wrap border-transparent`}
+    className={`${className} pointer-events-none invisible border-transparent wrap-break-word whitespace-pre-wrap select-none`}
   >
     {`${value === '' ? (placeholder ?? '') : value} `}
   </div>
@@ -128,7 +128,7 @@ const PageField = ({
           aria-hidden="true"
           className="pointer-events-none col-start-1 row-start-1 h-0.5 self-end overflow-hidden motion-reduce:hidden"
         >
-          <span className="block h-full w-1/3 animate-scan bg-primary" />
+          <span className="animate-scan bg-primary block h-full w-1/3" />
         </span>
       ) : null}
     </div>

@@ -1,5 +1,4 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
-// biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page through playwright/test, a chain Biome does not follow.
 import { expect, type Page } from '@playwright/test';
 import { expectControlEdgesAtThreeToOne } from './contrast';
 import { modelAnswers } from './fake-providers/script';

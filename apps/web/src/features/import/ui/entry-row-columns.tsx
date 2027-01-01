@@ -40,7 +40,7 @@ const RelationFields = ({
   return relationKinds.map((kind) => (
     <div className="flex items-baseline gap-3" key={kind}>
       <label
-        className="w-22 shrink-0 text-muted-foreground text-sm"
+        className="text-muted-foreground w-22 shrink-0 text-sm"
         htmlFor={`${fieldId}-${kind}`}
       >
         {relationLabels[kind]}

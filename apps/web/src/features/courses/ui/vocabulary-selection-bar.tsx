@@ -1,6 +1,6 @@
 import type { AnswerDirection } from '@wordhold/db/schema/directions';
 import { type ReactNode, type RefObject, useRef, useState } from 'react';
-import { type CourseSubject, courseNouns } from '../../../shared/directions';
+import { courseNouns, type CourseSubject } from '../../../shared/directions';
 import { countNoun } from '../../../shared/format/count';
 import {
   ActionMenu,
@@ -110,8 +110,8 @@ export const VocabularySelectionBar = ({
   return (
     <>
       {entries.length === 0 ? null : (
-        <div className="ground-across before:floor sticky bottom-0 flex animate-appear flex-wrap items-center gap-x-4 gap-y-1 pt-3 pb-4 before:absolute before:inset-x-0 before:bottom-full sm:gap-x-7">
-          <p className="font-[650] text-lg">
+        <div className="ground-across before:floor animate-appear sticky bottom-0 flex flex-wrap items-center gap-x-4 gap-y-1 pt-3 pb-4 before:absolute before:inset-x-0 before:bottom-full sm:gap-x-7">
+          <p className="text-lg font-[650]">
             {countNoun(entries.length, nouns.singular, nouns.plural)} ausgewählt
           </p>
           <div className="order-last flex basis-full flex-wrap items-center gap-x-7 gap-y-1 sm:order-none sm:basis-auto">

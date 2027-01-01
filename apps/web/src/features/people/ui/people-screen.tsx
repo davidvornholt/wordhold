@@ -67,7 +67,7 @@ export const PeopleScreen = ({
 
   return (
     <div className="flex flex-col gap-8">
-      <p className="max-w-prose text-base text-muted-foreground sm:text-[1.0625rem]">
+      <p className="text-muted-foreground max-w-prose text-base sm:text-[1.0625rem]">
         Lade Familienmitglieder ein. Jede Person meldet sich mit einem Passkey
         an und hat eigene Sprachen, Fächer und Sammlungen. Du kannst ihren
         Lernstand ansehen, aber nichts darin ändern.

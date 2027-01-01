@@ -65,7 +65,6 @@ export const StudySelectionButton = ({
         onClick={start}
         variant={variant}
       >
-        {/* biome-ignore lint/suspicious/noLeakedRender: children is the button's own label, shown whenever it is not saving; nothing is rendered by accident. */}
         {busy ? 'Wird vorbereitet …' : children}
       </Button>
       {failed ? (

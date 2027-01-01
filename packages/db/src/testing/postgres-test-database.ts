@@ -100,12 +100,12 @@ const buildTemplate = (admin: Admin, rootUrl: string, template: string) => {
     // every template file inside the timeout of whichever test drops next.
     // Without the privilege, that later checkpoint still does the work.
     yield* attempt('Could not flush the migrated test template.', () =>
-      admin`checkpoint`.catch((cause: unknown) => {
+      admin`checkpoint`.catch((error: unknown) => {
         if (
-          !(cause instanceof postgres.PostgresError) ||
-          cause.code !== insufficientPrivilegeCode
+          !(error instanceof postgres.PostgresError) ||
+          error.code !== insufficientPrivilegeCode
         ) {
-          throw cause;
+          throw error;
         }
       }),
     );

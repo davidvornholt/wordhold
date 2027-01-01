@@ -4,17 +4,15 @@ import type { AiUsage } from '@wordhold/ai/usage';
 import { Context, Effect, Layer } from 'effect';
 import { isListCourse } from '../../../shared/directions';
 import { Storage } from '../../../shared/storage/server';
-import type {
-  CourseDatabaseError,
-  CourseExampleGenerationError,
-} from '../errors/courses-errors';
 import {
   CourseBookNotFoundError,
+  type CourseDatabaseError,
+  type CourseExampleGenerationError,
   CourseKindMismatchError,
   CourseSettingsNotFoundError,
   CourseUnitNotFoundError,
-  type StaleEntryEditError,
   staleEntryEdit,
+  type StaleEntryEditError,
   VocabularyEntryConflictError,
   VocabularyEntryNotFoundError,
 } from '../errors/courses-errors';

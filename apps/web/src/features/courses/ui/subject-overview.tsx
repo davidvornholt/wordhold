@@ -2,8 +2,8 @@ import type { AnswerDirection } from '@wordhold/db/schema/directions';
 import { type ReactNode, useId, useRef, useState } from 'react';
 import {
   type CourseNouns,
-  type CourseSubject,
   courseNouns,
+  type CourseSubject,
 } from '../../../shared/directions';
 import { countNoun } from '../../../shared/format/count';
 import { Button } from '../../../shared/ui/button';
@@ -96,7 +96,7 @@ export const SubjectOverview = ({
   return (
     <>
       <p
-        className={`${pageSummaryClass} focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-offset-3`}
+        className={`${pageSummaryClass} focus-visible:outline-ring focus-visible:outline-3 focus-visible:outline-offset-3`}
         ref={summaryRef}
         tabIndex={-1}
       >

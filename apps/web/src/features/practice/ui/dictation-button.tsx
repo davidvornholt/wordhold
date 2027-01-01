@@ -51,7 +51,7 @@ export const DictationButton = ({
         {status === 'recording' ? (
           // A recording is marked by a solid square, as on a recorder; the
           // running clock shows that it is live.
-          <span aria-hidden="true" className="size-2.5 bg-foreground" />
+          <span aria-hidden="true" className="bg-foreground size-2.5" />
         ) : null}
         {labels[status]}
         {status === 'recording' ? (

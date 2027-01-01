@@ -19,10 +19,9 @@ const decode = Schema.decodeUnknownSync(TermPayload);
 export const decodeTermPayload = (input: unknown): TermPayloadData => {
   try {
     return decode(input);
-  } catch (cause) {
-    // biome-ignore lint/style/useErrorCause: Schema.TaggedError carries cause as a typed field
+  } catch (error) {
     throw new ImportPayloadValidationError({
-      cause,
+      cause: error,
       message: 'Die geprüften Begriffe sind ungültig.',
     });
   }

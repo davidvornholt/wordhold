@@ -25,8 +25,8 @@ import type { ExamSummary } from '../../../features/exams/schemas/exam-models';
 import { listExams } from '../../../features/exams/services/server-fns';
 import { getCourse } from '../../../features/import/server-fns';
 import {
-  type CourseSubject,
   courseNouns,
+  type CourseSubject,
   directionLabel,
   hasPhotoImport,
   isListCourse,

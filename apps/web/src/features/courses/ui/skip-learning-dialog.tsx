@@ -2,8 +2,8 @@ import type { AnswerDirection } from '@wordhold/db/schema/directions';
 import { type RefObject, useId, useState } from 'react';
 import {
   type CourseNouns,
-  type CourseSubject,
   courseNouns,
+  type CourseSubject,
   directionLabel,
   isListCourse,
   isRelationDirection,
@@ -116,7 +116,7 @@ const DirectionRow = ({
   return (
     <section
       aria-labelledby={name === null ? undefined : headingId}
-      className="flex flex-col items-start border-border border-t py-3"
+      className="border-border flex flex-col items-start border-t py-3"
     >
       {name === null ? null : (
         <h3 className="eyebrow" id={headingId}>

@@ -60,10 +60,10 @@ export const PasskeysScreen = ({ passkeys, add }: PasskeysScreenProps) => {
               className="flex flex-col gap-x-8 gap-y-0.5 py-3.5 sm:flex-row sm:items-baseline sm:justify-between"
               key={passkey.id}
             >
-              <span className="font-[650] text-lg">
+              <span className="text-lg font-[650]">
                 {passkey.name ?? 'Passkey'}
               </span>
-              <span className="text-base text-muted-foreground sm:text-[1.0625rem]">
+              <span className="text-muted-foreground text-base sm:text-[1.0625rem]">
                 {passkeyStorage(passkey)}
               </span>
             </li>

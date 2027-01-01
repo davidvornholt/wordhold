@@ -47,7 +47,7 @@ const superscription = /^\s*<i>.*?<\/i>(?<rest>.*)$/su;
 
 const wordCharacter = /[\p{L}\p{N}]/u;
 
-const withoutTags = (text: string) => text.replace(/<[^>]*>/gu, '');
+const withoutTags = (text: string) => text.replaceAll(/<[^>]*>/gu, '');
 
 const hasWords = (text: string) => wordCharacter.test(withoutTags(text));
 
@@ -80,7 +80,7 @@ const firstSurrogate = 0xd8_00;
 const lastSurrogate = 0xdf_ff;
 
 const decodeCharacters = (text: string) =>
-  text.replace(
+  text.replaceAll(
     /&(?<name>#x[\da-f]+|#\d+|[a-z]+);/giu,
     (reference, name: string) => {
       if (!name.startsWith('#')) {
@@ -103,14 +103,14 @@ const decodeCharacters = (text: string) =>
 const plainText = (text: string) =>
   decodeCharacters(
     text
-      .replace(/<C[MI]>/gu, ' ')
-      .replace(/<CL>|<br\s*\/?\s*>/giu, '\n')
-      .replace(/<[^>]*>/gu, ''),
+      .replaceAll(/<C[MI]>/gu, ' ')
+      .replaceAll(/<CL>|<br\s*\/?\s*>/giu, '\n')
+      .replaceAll(/<[^>]*>/gu, ''),
   )
-    .replace(/\s*\/(?:\s+|$)/gu, '\n')
-    .replace(/[‹›♪]/gu, '')
+    .replaceAll(/\s*\/(?:\s+|$)/gu, '\n')
+    .replaceAll(/[‹›♪]/gu, '')
     .split('\n')
-    .map((line) => line.replace(/\s+/gu, ' ').trim())
+    .map((line) => line.replaceAll(/\s+/gu, ' ').trim())
     .filter((line) => line !== '')
     .join('\n');
 

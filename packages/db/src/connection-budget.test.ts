@@ -70,7 +70,6 @@ it(
           roleUrl.password = password;
           const asRole = ConfigProvider.layer(
             ConfigProvider.fromUnknown({
-              // biome-ignore lint/style/useNamingConvention: Environment variable name.
               DATABASE_URL: roleUrl.href,
             }),
           );

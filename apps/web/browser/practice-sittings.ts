@@ -1,4 +1,3 @@
-// biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page through playwright/test, a chain Biome does not follow.
 import type { Page } from '@playwright/test';
 import type { JudgeVerdictData } from '@wordhold/ai/judge/schema';
 import type { SentenceVerdictData } from '@wordhold/ai/sentence/judge-schema';

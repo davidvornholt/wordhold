@@ -70,10 +70,7 @@ export type SampleUsage = {
 };
 
 export type SampleStanding =
-  | 'administrator'
-  | 'active'
-  | 'invited'
-  | 'suspended';
+  'administrator' | 'active' | 'invited' | 'suspended';
 
 export type SamplePerson = {
   readonly name: string;

@@ -95,7 +95,7 @@ export const PendingImportSessions = ({
     <section className="flex flex-col gap-4" data-testid="open-imports">
       <div className="flex flex-wrap items-baseline gap-x-1.5">
         <h2
-          className="font-[650] focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-offset-3"
+          className="focus-visible:outline-ring font-[650] focus-visible:outline-3 focus-visible:outline-offset-3"
           ref={headingRef}
           tabIndex={-1}
         >

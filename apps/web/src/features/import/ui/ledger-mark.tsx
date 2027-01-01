@@ -12,7 +12,7 @@ type LedgerMarkProps = {
 export const LedgerMark = ({ sign, className }: LedgerMarkProps) => (
   <span
     aria-hidden="true"
-    className={`inline-grid size-5 shrink-0 place-items-center bg-foreground font-extrabold text-background text-sm leading-none ${className ?? ''}`}
+    className={`bg-foreground text-background inline-grid size-5 shrink-0 place-items-center text-sm leading-none font-extrabold ${className ?? ''}`}
   >
     {sign}
   </span>
@@ -29,9 +29,9 @@ type RowNumberProps = {
 
 export const RowNumber = ({ noun, number, flagged }: RowNumberProps) => (
   <span
-    className={`mt-2 inline-grid h-6 min-w-6 place-items-center px-0.5 text-sm tabular-nums leading-none ${
+    className={`mt-2 inline-grid h-6 min-w-6 place-items-center px-0.5 text-sm leading-none tabular-nums ${
       flagged
-        ? 'bg-foreground font-bold text-background'
+        ? 'bg-foreground text-background font-bold'
         : 'text-muted-foreground'
     }`}
   >

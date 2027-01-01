@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { clearFall, createFall } from '../letters/fall';
 import { whenLettersReady } from '../letters/metrics';
-import { SHELF_FALL, shedWord } from '../letters/shed';
+import { shedWord, SHELF_FALL } from '../letters/shed';
 import { useIsNarrow } from '../letters/use-is-narrow';
 
 // Room kept free at both ends of the floor, in pixels.

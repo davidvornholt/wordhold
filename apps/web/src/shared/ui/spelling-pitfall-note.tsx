@@ -20,8 +20,8 @@ const PitfallEntry = ({
           {pitfall.segments.map((segment, index) =>
             segment.tricky ? (
               <mark
-                className="decoration-(length:--rule-thin) bg-transparent font-extrabold text-foreground underline underline-offset-[0.24em]"
-                // biome-ignore lint/suspicious/noArrayIndexKey: The segments of a stored pitfall never change or reorder.
+                className="text-foreground bg-transparent font-extrabold underline decoration-(length:--rule-thin) underline-offset-[0.24em]"
+                // eslint-disable-next-line react/no-array-index-key -- The segments of a stored pitfall never change or reorder.
                 key={index}
               >
                 {segment.text}
@@ -36,7 +36,7 @@ const PitfallEntry = ({
           <span lang={language}>{tricky.join(' und ')}</span>
         </span>
       </p>
-      <p className="max-w-[44em] text-muted-foreground">{pitfall.note}</p>
+      <p className="text-muted-foreground max-w-[44em]">{pitfall.note}</p>
     </div>
   );
 };
@@ -58,7 +58,7 @@ export const SpellingPitfallNote = ({
   readonly covered?: boolean;
 }) =>
   pitfalls === null || pitfalls.length === 0 ? null : (
-    <div className="grid gap-2 starting:opacity-0 transition-opacity">
+    <div className="grid gap-2 transition-opacity starting:opacity-0">
       <p className="eyebrow">
         {pitfalls.length === 1 ? 'Stolperstelle' : 'Stolperstellen'}
       </p>

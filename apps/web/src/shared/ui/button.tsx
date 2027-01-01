@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { type ActionVariant, actionClass } from './action-styles';
+import { actionClass, type ActionVariant } from './action-styles';
 import { EnterGlyph } from './enter-glyph';
 
 type ButtonProps = ComponentProps<'button'> & {
@@ -21,6 +21,7 @@ export const Button = ({
     {...props}
     className={actionClass(variant, className)}
     data-enter-key={enter ? '' : undefined}
+    // eslint-disable-next-line react/button-has-type -- The type defaults to button.
     type={type}
   >
     {children}

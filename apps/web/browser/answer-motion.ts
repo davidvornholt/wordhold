@@ -1,4 +1,3 @@
-// biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page through playwright/test, a chain Biome does not follow.
 import { expect, type Page } from '@playwright/test';
 
 // Watching an answer on its line frame by frame, for the tests that check

@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { getExamOfCourse } from '../../-exam-of-course';
 import { prepareVocabularyExamples } from '../../../../../../features/courses/services/server-fns';
 import { prepareSpellingPitfalls } from '../../../../../../features/courses/services/spelling-pitfall-server-fns';
 import { getCourse } from '../../../../../../features/import/server-fns';
@@ -13,7 +14,6 @@ import { ActionLink } from '../../../../../../shared/ui/action-link';
 import { BackLink } from '../../../../../../shared/ui/back-link';
 import { FocusLayout } from '../../../../../../shared/ui/focus-layout';
 import { RoundNotice } from '../../../../../../shared/ui/round-notice';
-import { getExamOfCourse } from '../../-exam-of-course';
 
 // A round is asked like a free practice sitting: answers count for the
 // schedule only where free practice would let them. Each answer is linked to

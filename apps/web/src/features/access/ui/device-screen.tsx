@@ -15,11 +15,7 @@ type DeviceScreenProps = {
 };
 
 type View =
-  | 'checking'
-  | 'unknown'
-  | DeviceStatus
-  | 'deciding'
-  | 'decision-failed';
+  'checking' | 'unknown' | DeviceStatus | 'deciding' | 'decision-failed';
 
 const textClass = 'max-w-prose text-base sm:text-[1.0625rem]';
 
@@ -30,7 +26,7 @@ const codeClass =
 
 // The name of a command, set heavy in the page's own typeface.
 const Command = ({ children }: { readonly children: string }) => (
-  <code className="font-[650] font-[family-name:inherit]">{children}</code>
+  <code className="font-[family-name:inherit] font-[650]">{children}</code>
 );
 
 const CodeForm = ({ onCode }: { readonly onCode: (code: string) => void }) => {

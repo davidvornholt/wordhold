@@ -11,9 +11,9 @@ let ownerTimeZone: Promise<string> | undefined;
 // doesn't change while the server runs, so router.invalidate() doesn't
 // request it again.
 export const loadOwnerTimeZone = (): Promise<string> => {
-  ownerTimeZone ??= getOwnerTimeZone().catch((cause: unknown) => {
+  ownerTimeZone ??= getOwnerTimeZone().catch((error: unknown) => {
     ownerTimeZone = undefined;
-    throw cause;
+    throw error;
   });
   return ownerTimeZone;
 };

@@ -78,7 +78,7 @@ const Palette = ({
                 aria-label={name}
                 // A field that is only being checked is back in a moment, so
                 // the characters dim only once that lasts.
-                className="border-(length:--rule-thin) min-h-11 min-w-11 border-input font-[650] text-lg transition-opacity duration-(--motion-fast) hover:bg-foreground hover:text-background focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-offset-3 disabled:opacity-50 disabled:delay-500"
+                className="border-input hover:bg-foreground hover:text-background focus-visible:outline-ring min-h-11 min-w-11 border-(length:--rule-thin) text-lg font-[650] transition-opacity duration-(--motion-fast) focus-visible:outline-3 focus-visible:outline-offset-3 disabled:opacity-50 disabled:delay-500"
                 disabled={disabled}
                 key={character}
                 onClick={() => insert(character)}

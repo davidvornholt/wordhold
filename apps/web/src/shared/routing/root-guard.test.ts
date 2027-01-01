@@ -8,8 +8,8 @@ const captureFailure = async (
   try {
     await effect();
     return null;
-  } catch (cause) {
-    return cause;
+  } catch (error) {
+    return error;
   }
 };
 

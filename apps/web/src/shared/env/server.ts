@@ -1,5 +1,5 @@
 // The designated server environment boundary: the only application file
-// allowed to read process.env (scoped override in the root biome.jsonc).
+// allowed to read process.env (scoped override in the root bunfig.toml).
 // Values are read lazily so importing this module never fails in bundles
 // that do not use them.
 
@@ -24,8 +24,10 @@ const requiredTimeZone = (name: string): string => {
   const value = required(name);
   try {
     new Intl.DateTimeFormat('en', { timeZone: value }).format();
-  } catch (cause) {
-    throw new Error(`Invalid IANA time zone in ${name}: ${value}`, { cause });
+  } catch (error) {
+    throw new Error(`Invalid IANA time zone in ${name}: ${value}`, {
+      cause: error,
+    });
   }
   return value;
 };
@@ -35,8 +37,8 @@ const requiredHttpOrigin = (name: string): string => {
   let url: URL;
   try {
     url = new URL(value);
-  } catch (cause) {
-    throw new Error(`${name} must be an HTTP(S) origin`, { cause });
+  } catch (error) {
+    throw new Error(`${name} must be an HTTP(S) origin`, { cause: error });
   }
   const isHttp = url.protocol === 'http:' || url.protocol === 'https:';
   const isOrigin =

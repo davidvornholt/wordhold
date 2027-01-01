@@ -66,7 +66,7 @@ const VocabularyEntryDetails = ({
           className={
             isListCourse(subject.kind)
               ? 'max-w-[44em] hyphens-auto whitespace-pre-line'
-              : 'hyphens-auto text-lg sm:text-xl'
+              : 'text-lg hyphens-auto sm:text-xl'
           }
         >
           {entry.nativeText}
@@ -262,7 +262,7 @@ const EntryTitle = ({
   }
   const standing = entryStanding(entry, enabledDirections, now);
   return (
-    <span className="shelf inline-flex items-end ps-[0.03em] pe-[0.1em] pt-[0.3em] font-normal text-[2.75rem] tracking-normal sm:text-[3.5rem]">
+    <span className="shelf inline-flex items-end ps-[0.03em] pe-[0.1em] pt-[0.3em] text-[2.75rem] font-normal tracking-normal sm:text-[3.5rem]">
       <StandingWord
         entrance={TITLE_DROP}
         hold={standing.hold}

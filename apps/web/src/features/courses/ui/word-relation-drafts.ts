@@ -3,8 +3,8 @@ import {
   editedRelatedWords,
   parseRelatedWords,
   type RelatedWordListsData,
-  type RelationKind,
   relatedWordsText,
+  type RelationKind,
   relationKinds,
 } from '../../../shared/vocabulary/related-words';
 import type { VocabularyEntry } from '../schemas/course-units';

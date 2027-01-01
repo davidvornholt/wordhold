@@ -5,12 +5,7 @@ import type { KeyboardEvent } from 'react';
 export const ledgerFieldAttribute = 'data-ledger-field';
 
 export type LedgerField =
-  | 'target'
-  | 'native'
-  | 'example'
-  | 'exampleNative'
-  | 'synonyms'
-  | 'antonyms';
+  'target' | 'native' | 'example' | 'exampleNative' | 'synonyms' | 'antonyms';
 
 export const ledgerField = (field: LedgerField) => ({
   [ledgerFieldAttribute]: field,

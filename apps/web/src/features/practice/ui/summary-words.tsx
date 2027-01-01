@@ -1,7 +1,7 @@
 import { formatReturn } from '../../../shared/dates/learning-date';
 import type { Stood } from '../../../shared/letters/rise';
 import { StandingWords } from '../../../shared/ui/standing-words';
-import { type PractisedWord, practisedHold } from '../services/practised-words';
+import { practisedHold, type PractisedWord } from '../services/practised-words';
 
 const outcomeLabel = (word: PractisedWord): string | null => {
   if (!word.correct) {
@@ -22,7 +22,7 @@ const Caption = ({
     <>
       {outcome === null ? null : (
         <>
-          <span className="font-[650] text-foreground">{outcome}</span>
+          <span className="text-foreground font-[650]">{outcome}</span>
           <span> · </span>
         </>
       )}

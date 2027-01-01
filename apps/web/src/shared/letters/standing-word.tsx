@@ -30,9 +30,7 @@ type StandingWordProps = {
   // the rule. Without it they stand at once. Where that depends on where
   // the word is on the page, it is asked for once the word is there.
   readonly entrance?:
-    | DropIn
-    | ((word: HTMLElement) => DropIn | undefined)
-    | undefined;
+    DropIn | ((word: HTMLElement) => DropIn | undefined) | undefined;
   readonly className?: string | undefined;
   // The text is given to assistive technology by something else nearby.
   readonly silent?: boolean;

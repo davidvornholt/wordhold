@@ -43,11 +43,11 @@ const KeyPointForm = ({ initial, save, cancel }: KeyPointFormProps) => {
     }
     setBusy(true);
     setError(null);
-    save(parsed.keyPoints).catch((cause: unknown) => {
+    save(parsed.keyPoints).catch((error: unknown) => {
       setBusy(false);
       setError(
         failureMessage(
-          cause,
+          error,
           'Die Kernpunkte wurden nicht gespeichert. Versuche es noch einmal.',
         ),
       );
@@ -59,7 +59,7 @@ const KeyPointForm = ({ initial, save, cancel }: KeyPointFormProps) => {
       <label className="flex flex-col gap-1">
         <span className="eyebrow">Kernpunkte, einer pro Zeile</span>
         <textarea
-          // biome-ignore lint/a11y/noAutofocus: The field appears on request; the learner asked to edit, so it takes focus.
+          // eslint-disable-next-line jsx-a11y/no-autofocus -- The field appears on request; the learner asked to edit, so it takes focus.
           autoFocus={true}
           className={`${entryTextLineClass} field-sizing-content min-h-24 resize-none`}
           disabled={busy}
@@ -118,10 +118,10 @@ export const TermKeyPoints = ({
       const derived = await derive();
       setChanged(derived.keyPoints);
       focusResultRef.current = true;
-    } catch (cause) {
+    } catch (error) {
       setError(
         failureMessage(
-          cause,
+          error,
           'Die Kernpunkte konnten nicht bestimmt werden. Versuche es noch einmal oder trage sie selbst ein.',
         ),
       );

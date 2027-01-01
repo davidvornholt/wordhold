@@ -54,13 +54,13 @@ export const useTermVerificationFlow = (
     actions.run(async () => {
       const saved = await importTermPage({
         data: { pageId: page.id, terms },
-      }).catch(async (cause: unknown) => {
+      }).catch(async (error: unknown) => {
         // Another tab may have saved some of these terms in the meantime.
         // Loading the subject's terms again marks them in the review and
         // keeps the learner's corrections. The reload finishes before the
         // message appears and saving is possible again.
         await router.invalidate({ sync: true });
-        throw cause;
+        throw error;
       });
       onSaved(saved);
       await navigation.refreshOverview();

@@ -1,6 +1,5 @@
 import { scanWcag22AaViolations } from '@davidvornholt/browser-testing/axe';
 import { mobileDeviceTag } from '@davidvornholt/browser-testing/playwright-config';
-// biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page through playwright/test, a chain Biome does not follow.
 import { expect, type Page, type Route } from '@playwright/test';
 import {
   type SampleCourse,
@@ -154,69 +153,73 @@ const judgedCards = (page: Page, sentenceOf: (word: string) => string) => {
 
 // Whether stopping the sound moves the keys depends on the layout, which
 // differs on a phone.
-test('a judged answer reveals and plays the example sentence and names the spelling pitfall', {
-  tag: mobileDeviceTag,
-}, async ({ page, signUp, database }) => {
-  await page.addInitScript(recordAudio);
-  const member = await signUp({
-    courses: [
-      englishCourse([
-        withExample(
-          'the lighthouse',
-          'der Leuchtturm',
-          'The lighthouse still shines at night.',
-          'Der Leuchtturm leuchtet nachts noch immer.',
-        ),
-        withExample(
-          'the island',
-          'die Insel',
-          'The island has one small harbour.',
-          'Die Insel hat einen kleinen Hafen.',
-        ),
-        withExample(
-          'the cliff',
-          'die Klippe',
-          'The cliff drops into the sea.',
-          'Die Klippe fällt ins Meer ab.',
-        ),
-        word('adolescent', 'der/die Jugendliche', 'due', {
-          pitfall: { tricky: 'sc', note: pitfallNote },
-        }),
-      ]),
-    ],
-  });
-  const entries = new Map<string, string>();
-  for (const target of ['the lighthouse', 'the island']) {
-    entries.set(
-      target,
-      (await database(entryOf(member.userId, target))).entryId,
-    );
-  }
-  await modelFails('islnd');
-  await modelAnswers('clif', misspelled('Am Ende fehlt ein f.'));
-  const cards = judgedCards(page, (target) =>
-    sentenceAudio(entries.get(target) ?? target),
-  );
-  await startTranslatingIntoEnglish(page, 4);
-  for (let card = 1; card <= 4; card += 1) {
-    await expect(
-      page.getByText(`${card - 1} von 4 Karten bearbeitet`),
-    ).toBeVisible();
-    const asked = await askedWord(page);
-    const practise = cards[asked];
-    if (practise === undefined) {
-      throw new Error(`The sitting asked for ${asked}.`);
+test(
+  'a judged answer reveals and plays the example sentence and names the spelling pitfall',
+  {
+    tag: mobileDeviceTag,
+  },
+  async ({ page, signUp, database }) => {
+    await page.addInitScript(recordAudio);
+    const member = await signUp({
+      courses: [
+        englishCourse([
+          withExample(
+            'the lighthouse',
+            'der Leuchtturm',
+            'The lighthouse still shines at night.',
+            'Der Leuchtturm leuchtet nachts noch immer.',
+          ),
+          withExample(
+            'the island',
+            'die Insel',
+            'The island has one small harbour.',
+            'Die Insel hat einen kleinen Hafen.',
+          ),
+          withExample(
+            'the cliff',
+            'die Klippe',
+            'The cliff drops into the sea.',
+            'Die Klippe fällt ins Meer ab.',
+          ),
+          word('adolescent', 'der/die Jugendliche', 'due', {
+            pitfall: { tricky: 'sc', note: pitfallNote },
+          }),
+        ]),
+      ],
+    });
+    const entries = new Map<string, string>();
+    for (const target of ['the lighthouse', 'the island']) {
+      entries.set(
+        target,
+        (await database(entryOf(member.userId, target))).entryId,
+      );
     }
-    await practise();
-  }
-  // The missed word comes back once more.
-  await expect(page.getByText('Nachrunde', { exact: true })).toBeVisible();
-  await answerWith(page, 'the cliff');
-  await next(page).click();
-  await expect(
-    page.getByRole('heading', { level: 2, name: 'Für jetzt geschafft' }),
-  ).toBeFocused();
-});
+    await modelFails('islnd');
+    await modelAnswers('clif', misspelled('Am Ende fehlt ein f.'));
+    const cards = judgedCards(page, (target) =>
+      sentenceAudio(entries.get(target) ?? target),
+    );
+    await startTranslatingIntoEnglish(page, 4);
+    for (let card = 1; card <= 4; card += 1) {
+      await expect(
+        page.getByText(`${card - 1} von 4 Karten bearbeitet`),
+      ).toBeVisible();
+      const asked = await askedWord(page);
+      const practise = cards[asked];
+      if (practise === undefined) {
+        throw new Error(`The sitting asked for ${asked}.`);
+      }
+      await practise();
+    }
+    // The missed word comes back once more.
+    await expect(page.getByText('Nachrunde', { exact: true })).toBeVisible();
+    await answerWith(page, 'the cliff');
+    await next(page).click();
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Für jetzt geschafft' }),
+    ).toBeFocused();
+  },
+);
 
 // Holds the server calls that name any of the entries until the returned
 // function is called; calls after that go through.

@@ -173,7 +173,7 @@ const DirectionSwitch = ({
           {label}
         </label>
         <span
-          className="max-w-[62ch] text-muted-foreground"
+          className="text-muted-foreground max-w-[62ch]"
           id={`${id}-description`}
         >
           {description}

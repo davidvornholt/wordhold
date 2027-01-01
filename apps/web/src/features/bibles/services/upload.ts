@@ -1,7 +1,7 @@
 import type { Effect } from 'effect';
 import {
-  type RequestBodyError,
   readBoundedBody,
+  type RequestBodyError,
 } from '../../../shared/http/bounded-body';
 
 const bytesPerKibibyte = 1024;

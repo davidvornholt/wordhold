@@ -51,10 +51,10 @@ const readFailure = (cause: unknown) =>
 
 export const makeExamReads = (sql: Database) => {
   const decodeExam = (row: StoredExamRow) =>
-    Effect.map(
-      decodeDirections(row.directions),
-      (directions): ExamRow => ({ ...row, directions }),
-    );
+    Effect.map(decodeDirections(row.directions), (directions): ExamRow => ({
+      ...row,
+      directions,
+    }));
 
   const examColumns = sql`
         x.id, x.course_id as "courseId", x.name,

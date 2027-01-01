@@ -1,8 +1,8 @@
 import { applyRating, type CardSchedule, unscheduled } from '@wordhold/db/fsrs';
 import { type DerivedRating, ratings } from '../../../shared/grading/rating';
 import {
-  type HistoryAnswer,
   histories,
+  type HistoryAnswer,
   type Progress,
 } from '../content/sample-histories';
 

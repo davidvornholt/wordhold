@@ -43,7 +43,7 @@ export const readRequestBodyWithinLimit = (
         while (!chunk.done) {
           totalBytes += chunk.value.byteLength;
           if (totalBytes > maximumBytes) {
-            // biome-ignore lint/performance/noAwaitInLoops: cancellation must finish before the oversized stream is rejected
+            // eslint-disable-next-line no-await-in-loop -- cancellation must finish before the oversized stream is rejected
             await reader.cancel();
             throw invalidUpload(
               'Das Bild ist größer als 12 MiB.',
@@ -51,6 +51,7 @@ export const readRequestBodyWithinLimit = (
             );
           }
           chunks.push(chunk.value);
+          // eslint-disable-next-line no-await-in-loop -- cancellation must finish before the oversized stream is rejected
           chunk = await reader.read();
         }
       } finally {

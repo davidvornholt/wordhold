@@ -44,12 +44,11 @@ const RoundColumns = ({
               className="flex h-full w-12 min-w-0 shrink flex-col justify-end gap-1.5"
               key={column.id}
             >
-              <span className="text-center font-[650] text-sm tabular-nums leading-none">
+              <span className="text-center text-sm leading-none font-[650] tabular-nums">
                 {column.percent}
               </span>
               <div
-                className="shrink-0 bg-foreground"
-                // biome-ignore lint/nursery/noInlineStyles: The column's height is data, not a design token.
+                className="bg-foreground shrink-0"
                 style={{ height: `${column.percent}%` }}
               />
             </div>
@@ -57,7 +56,7 @@ const RoundColumns = ({
         </div>
         <div
           aria-hidden={true}
-          className="mt-2 flex justify-between gap-2 text-muted-foreground text-sm tabular-nums"
+          className="text-muted-foreground mt-2 flex justify-between gap-2 text-sm tabular-nums"
         >
           <span>{columns.at(0)?.date}</span>
           <span>{columns.at(-1)?.date}</span>

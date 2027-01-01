@@ -72,8 +72,8 @@ export const useEntryEdit = (control: EntryEditorControl, fallback: string) => {
     control.onBusyChange(true);
     try {
       control.onSaved(await change());
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : fallback);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : fallback);
       refocusRef.current = true;
     } finally {
       setBusy(false);

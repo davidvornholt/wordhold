@@ -1,8 +1,7 @@
 import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { PgClient } from '@effect/sql-pg';
-// biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Page through playwright/test, a chain Biome does not follow.
-import { test as base, expect, type Page } from '@playwright/test';
+import { expect, type Page, test as base } from '@playwright/test';
 import { Database } from '@wordhold/db/client';
 import { Effect, Layer, Redacted } from 'effect';
 import type { SampleCourse } from '../src/features/sample-data/content/sample-models';
@@ -229,7 +228,6 @@ export const test = base.extend<JourneyFixtures, WorkerFixtures>({
     });
   },
   database: [
-    // biome-ignore lint/correctness/noEmptyPattern: Playwright reads a fixture's dependencies from its first parameter, so one without any destructures nothing.
     async ({}, use) => {
       const url = await readFile(browserDatabaseUrlFile, 'utf8');
       const layer = PgClient.layer({

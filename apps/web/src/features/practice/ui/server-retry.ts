@@ -101,14 +101,14 @@ export const retryUnreachable = <A>(
   const attempt = async (retries: number): Promise<A> => {
     try {
       return await call();
-    } catch (cause) {
+    } catch (error) {
       const delay = delayBefore(retries);
       if (
         !isActive() ||
-        classifyServerFailure(cause).kind === 'reported' ||
+        classifyServerFailure(error).kind === 'reported' ||
         timing.now() - startedAt + delay > retryWindowMs
       ) {
-        throw cause;
+        throw error;
       }
       if (retries === quietRetries) {
         onReconnecting();
@@ -117,7 +117,7 @@ export const retryUnreachable = <A>(
       // The caller may have left while waiting. Do not start a new request
       // that could save an answer after its card has left the screen.
       if (!isActive()) {
-        throw cause;
+        throw error;
       }
       return attempt(retries + 1);
     }

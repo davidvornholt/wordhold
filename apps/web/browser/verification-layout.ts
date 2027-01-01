@@ -1,4 +1,3 @@
-// biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Locator and Page through playwright/test, a chain Biome does not follow.
 import { expect, type Locator, type Page } from '@playwright/test';
 
 // The verification workbench at the widths where its layout changes: the

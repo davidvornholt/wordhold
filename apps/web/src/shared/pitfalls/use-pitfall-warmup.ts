@@ -75,6 +75,7 @@ export const usePitfallWarmup = (
         requestChunk(preparePitfalls, unrequested, requests);
       }
       return Promise.all(
+        // eslint-disable-next-line @typescript-eslint/await-thenable -- An entry without a request has nothing to wait for.
         entryIds.map((entryId) =>
           requests.get(entryId)?.then((pitfalls) => {
             if (mounted && pitfalls !== null) {

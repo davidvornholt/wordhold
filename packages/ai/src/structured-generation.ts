@@ -125,7 +125,7 @@ const requestAnswer = async (
       timeout: requestTimeoutMs,
       abortSignal: input.abortSignal,
     });
-    report(languageModelUsage(result.totalUsage));
+    report(languageModelUsage(result.usage));
     if (result.finishReason !== 'stop') {
       throw stoppedEarly(result.finishReason);
     }

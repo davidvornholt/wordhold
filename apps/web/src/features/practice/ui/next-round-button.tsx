@@ -37,7 +37,6 @@ export const NextRoundButton = ({
       enter={true}
       onClick={reload}
     >
-      {/* biome-ignore lint/suspicious/noLeakedRender: children is the button's own label, shown whenever it is not reloading; nothing is rendered by accident. */}
       {reloading ? 'Wird vorbereitet …' : children}
     </Button>
   );

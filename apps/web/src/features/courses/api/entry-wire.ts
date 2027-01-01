@@ -87,7 +87,7 @@ export const toApiOutline = (
 const fold = (text: string) =>
   text
     .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
+    .replaceAll(/\p{Diacritic}/gu, '')
     .toLocaleLowerCase('de');
 
 const searchedTexts = (entry: VocabularyEntry) => [

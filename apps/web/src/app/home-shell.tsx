@@ -26,7 +26,7 @@ export const HomeShell = ({
     <main className="flex flex-col">
       {children}
       <div className="page-column">
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-5 border-border border-t py-2 text-muted-foreground text-sm">
+        <div className="border-border text-muted-foreground mt-8 flex flex-wrap items-center justify-between gap-x-5 border-t py-2 text-sm">
           <p>Angemeldet als {user.name}</p>
           <div className="flex flex-wrap items-center gap-x-5">
             {accountLinks}

@@ -35,20 +35,20 @@ export const VocabularyExample = ({
   if (example !== null) {
     return (
       <div
-        className="flex flex-col focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-offset-3"
+        className="focus-visible:outline-ring flex flex-col focus-visible:outline-3 focus-visible:outline-offset-3"
         ref={generatedResultRef}
         role={generated ? 'status' : undefined}
         tabIndex={generated ? -1 : undefined}
       >
         <p className="eyebrow">Beispielsatz</p>
-        <p className="font-[650] text-lg" lang={targetLanguage}>
+        <p className="text-lg font-[650]" lang={targetLanguage}>
           {example.targetText}
         </p>
         {example.nativeText === null ? null : (
           <p className="text-muted-foreground">{example.nativeText}</p>
         )}
         {example.source === 'generated' ? (
-          <p className="pt-1 text-muted-foreground text-sm">Mit KI erzeugt</p>
+          <p className="text-muted-foreground pt-1 text-sm">Mit KI erzeugt</p>
         ) : null}
       </div>
     );

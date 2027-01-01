@@ -1,6 +1,6 @@
 import {
-  type FileSelection,
   fileDigest,
+  type FileSelection,
   maximumUploadBatchSize,
   nextUploadPosition,
   type QueuedPage,

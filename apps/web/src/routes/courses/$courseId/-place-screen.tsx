@@ -10,8 +10,8 @@ import { PlaceExtras } from '../../../features/courses/ui/place-extras';
 import { PlaceVocabulary } from '../../../features/courses/ui/place-vocabulary';
 import type { WordPlace } from '../../../features/courses/ui/word-places';
 import {
-  type CourseSubject,
   courseNouns,
+  type CourseSubject,
   directionLabel,
 } from '../../../shared/directions';
 import { countNoun } from '../../../shared/format/count';

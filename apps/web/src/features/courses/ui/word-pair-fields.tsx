@@ -151,7 +151,7 @@ export const WordPairFields = ({
           }
           line={
             <input
-              // biome-ignore lint/a11y/noAutofocus: The form appears on request; the learner asked to type, so the first field takes focus.
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- The form appears on request; the learner asked to type, so the first field takes focus.
               autoFocus={side === 'target'}
               className={entryWordLineClass}
               disabled={busy || suggesting}

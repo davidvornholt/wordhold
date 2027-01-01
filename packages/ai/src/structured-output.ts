@@ -17,7 +17,7 @@ export const jsonSchemaOf = (schema: Schema.Top): JsonSchema.JsonSchema => {
 // which leaves out bounds it cannot enforce. Decode each answer with
 // decodeModelOutput before returning it to the application.
 export const providerJsonSchema = (schema: Schema.Top) =>
-  jsonSchema<unknown>(jsonSchemaOf(schema));
+  jsonSchema(jsonSchemaOf(schema));
 
 // Answers follow the canonical JSON form the provider was shown, so they are
 // decoded with its JSON codec. That codec turns a null optional field into an

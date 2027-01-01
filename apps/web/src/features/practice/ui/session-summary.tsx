@@ -109,7 +109,7 @@ const EmptyHeading = ({ empty }: { readonly empty: EmptySitting }) => (
       </ManagedHeading>
     )}
     {empty.text === null ? null : (
-      <p className="max-w-[44em] text-lg text-muted-foreground">{empty.text}</p>
+      <p className="text-muted-foreground max-w-[44em] text-lg">{empty.text}</p>
     )}
   </div>
 );
@@ -201,11 +201,11 @@ export const SectionCheckpoint = ({
   onContinue,
   onFinish,
 }: SectionCheckpointProps) => (
-  <section className="flex animate-appear flex-col gap-5">
+  <section className="animate-appear flex flex-col gap-5">
     <ManagedHeading className={roundHeadingClass}>
       Abschnitt {queue.section} abgeschlossen
     </ManagedHeading>
-    <p className="text-lg text-muted-foreground">
+    <p className="text-muted-foreground text-lg">
       Noch {countNoun(queue.remaining.length, 'Karte', 'Karten')} in dieser
       Auswahl.
     </p>

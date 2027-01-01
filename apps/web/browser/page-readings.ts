@@ -1,4 +1,3 @@
-// biome-ignore lint/correctness/noUnresolvedImports: @playwright/test re-exports Locator and Page through playwright/test, a chain Biome does not follow.
 import type { Locator, Page } from '@playwright/test';
 import type { ExtractedEntryData } from '@wordhold/ai/extraction/schema';
 import { productionModelId } from '@wordhold/ai/providers/anthropic';

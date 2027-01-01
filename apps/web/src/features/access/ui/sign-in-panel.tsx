@@ -52,7 +52,7 @@ export const SignInPanel = ({
       <div className="grid gap-x-12 gap-y-9 pt-6 sm:pt-8 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)_minmax(0,0.8fr)]">
         <div className="flex flex-col items-start">
           <h1
-            className="text-balance font-display text-[1.75rem] sm:text-[2.5rem]"
+            className="font-display text-[1.75rem] text-balance sm:text-[2.5rem]"
             lang="en"
           >
             From page to memory.

@@ -1,5 +1,5 @@
 import { type RefObject, useState } from 'react';
-import { type CourseSubject, courseNouns } from '../../../shared/directions';
+import { courseNouns, type CourseSubject } from '../../../shared/directions';
 import { countNoun } from '../../../shared/format/count';
 import { Dialog } from '../../../shared/ui/dialog';
 import type { VocabularyEntry } from '../schemas/course-units';

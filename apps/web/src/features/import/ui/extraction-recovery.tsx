@@ -18,7 +18,7 @@ export const ExtractionRecovery = ({
   onRetry,
 }: ExtractionRecoveryProps) => (
   <div aria-busy={retrying} className="flex flex-col items-start gap-3">
-    <p className="max-w-[44em] text-muted-foreground">{message}</p>
+    <p className="text-muted-foreground max-w-[44em]">{message}</p>
     <Button
       disabled={disabled}
       enter={!beside}

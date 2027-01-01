@@ -16,8 +16,8 @@ import { Context, Effect, Layer } from 'effect';
 import { serverEnv } from '../env/server';
 import {
   orphanedDataFiles,
-  type StoredDataFile,
   stagedPath,
+  type StoredDataFile,
 } from './consistency';
 import { StorageError } from './storage-error';
 

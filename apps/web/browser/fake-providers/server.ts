@@ -227,7 +227,7 @@ export const startFakeSpeech = () =>
   createServer((request, response) => {
     const chunks: Array<Buffer> = [];
     request.on('data', (chunk: Buffer) => chunks.push(chunk));
-    request.on('end', async () => {
+    const answer = async () => {
       if (request.url.startsWith('/stream-transcription')) {
         answerTranscription(response, Buffer.concat(chunks));
         return;
@@ -246,5 +246,6 @@ export const startFakeSpeech = () =>
         'x-amzn-requestcharacters': '10',
       });
       response.end(speech);
-    });
+    };
+    request.on('end', () => void answer());
   }).listen(fakeSpeechPort, '127.0.0.1');

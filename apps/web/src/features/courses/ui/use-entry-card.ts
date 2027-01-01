@@ -103,9 +103,9 @@ export const useEntryCard = <Draft>(
       setStatus(done);
       focusRef.current = () => focus.current;
       setBusy(false);
-    } catch (cause) {
+    } catch (error) {
       focusRef.current = () => firstFieldRef.current;
-      fail(cause, fallback);
+      fail(error, fallback);
     }
   };
 
@@ -114,8 +114,8 @@ export const useEntryCard = <Draft>(
     let filing: Filing;
     try {
       filing = await create();
-    } catch (cause) {
-      fail(cause, fallback);
+    } catch (error) {
+      fail(error, fallback);
       return;
     }
     fileCard(() => {

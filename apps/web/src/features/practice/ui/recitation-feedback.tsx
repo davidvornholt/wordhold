@@ -96,7 +96,7 @@ const Segment = ({ segment }: { readonly segment: RecitationSegment }) => {
       );
     case 'soundAlike':
       return (
-        <span className="underline decoration-2 decoration-dotted underline-offset-4">
+        <span className="underline decoration-dotted decoration-2 underline-offset-4">
           {segment.text}
           <span className="sr-only"> (gehört als {segment.typed})</span>
         </span>
@@ -112,7 +112,7 @@ export const RecitationCount = ({
 }: {
   readonly recitation: Recitation;
 }) => (
-  <p className="max-w-[44em] text-muted-foreground">
+  <p className="text-muted-foreground max-w-[44em]">
     {recitationSummary(recitation)}
   </p>
 );
@@ -132,10 +132,10 @@ export const RecitationFeedback = ({
   const segments = recitationSegments(original, recitation);
   return (
     <p
-      className={`${answerPageType} wrap-break-word hyphens-auto whitespace-pre-line border-transparent`}
+      className={`${answerPageType} border-transparent wrap-break-word hyphens-auto whitespace-pre-line`}
     >
       {segments.map((segment, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: The segments come from the same two texts on every render and never reorder.
+        // eslint-disable-next-line react/no-array-index-key -- The segments come from the same two texts on every render and never reorder.
         <Segment key={index} segment={segment} />
       ))}
     </p>

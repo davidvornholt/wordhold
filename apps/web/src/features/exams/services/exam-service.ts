@@ -153,17 +153,15 @@ export class ExamService extends Context.Service<
       const list = Effect.fn('ExamService.list')(function* (courseId: string) {
         const exams = yield* store.list(courseId);
         const rounds = yield* store.listRounds(exams.map((exam) => exam.id));
-        return exams.map(
-          (exam): ExamSummary => ({
-            ...exam,
-            lastRound:
-              comparedRounds(
-                rounds
-                  .filter((round) => round.examId === exam.id)
-                  .map(roundScore),
-              )[0] ?? null,
-          }),
-        );
+        return exams.map((exam): ExamSummary => ({
+          ...exam,
+          lastRound:
+            comparedRounds(
+              rounds
+                .filter((round) => round.examId === exam.id)
+                .map(roundScore),
+            )[0] ?? null,
+        }));
       });
 
       const get = Effect.fn('ExamService.get')(function* (examId: string) {

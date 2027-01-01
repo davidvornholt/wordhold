@@ -1,12 +1,12 @@
 import { DefinitionWriter } from '@wordhold/ai/definition/writer';
 import type { AiUsage } from '@wordhold/ai/usage';
 import { Context, Effect, Layer } from 'effect';
-import type { CourseDatabaseError } from '../errors/courses-errors';
 import {
+  type CourseDatabaseError,
   CourseKindMismatchError,
   CourseSettingsNotFoundError,
-  type StaleEntryEditError,
   staleEntryEdit,
+  type StaleEntryEditError,
   TermAssistError,
   VocabularyEntryConflictError,
   VocabularyEntryNotFoundError,

@@ -2,8 +2,8 @@ import type { Database } from '@wordhold/db/client';
 import { Effect } from 'effect';
 import {
   type DuplicateVerdict,
-  type ExistingEntry,
   entryIdentityKey,
+  type ExistingEntry,
   findDuplicate,
 } from '../../../shared/vocabulary/entry-identity';
 import { DuplicateEntryError } from '../errors/duplicate-entry-error';

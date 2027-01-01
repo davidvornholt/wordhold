@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useId, useRef, useState } from 'react';
-import { type CourseSubject, courseNouns } from '../../../shared/directions';
+import { courseNouns, type CourseSubject } from '../../../shared/directions';
 import { countNoun } from '../../../shared/format/count';
 import { Button } from '../../../shared/ui/button';
 import { Dialog } from '../../../shared/ui/dialog';
@@ -47,10 +47,10 @@ const MoveForm = ({
       const notice = await move(option);
       onBusyChange(false);
       onMoved(notice);
-    } catch (cause) {
+    } catch (error) {
       setError(
-        cause instanceof Error
-          ? cause.message
+        error instanceof Error
+          ? error.message
           : 'Das Verschieben hat nicht geklappt. Versuche es noch einmal.',
       );
       setMoving(false);

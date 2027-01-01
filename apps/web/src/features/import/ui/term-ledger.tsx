@@ -36,7 +36,7 @@ export const TermLedger = ({ form, busy }: TermLedgerProps) => {
         right="Erklärung"
       />
       {rows.length === 0 ? (
-        <p className={`${ledgerInset} pb-3 text-muted-foreground`}>
+        <p className={`${ledgerInset} text-muted-foreground pb-3`}>
           Diese Seite hat noch keine Begriffe. Füge sie selbst hinzu.
         </p>
       ) : null}

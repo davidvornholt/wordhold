@@ -64,12 +64,13 @@ export const readBoundedBody = (
           let chunk = await reader.read();
           while (!chunk.done) {
             if (received + chunk.value.byteLength > body.length) {
-              // biome-ignore lint/performance/noAwaitInLoops: cancellation must finish before the oversized body is refused
+              // eslint-disable-next-line no-await-in-loop -- cancellation must finish before the oversized body is refused
               await reader.cancel();
               throw tooLarge();
             }
             body.set(chunk.value, received);
             received += chunk.value.byteLength;
+            // eslint-disable-next-line no-await-in-loop -- cancellation must finish before the oversized body is refused
             chunk = await reader.read();
           }
         } finally {

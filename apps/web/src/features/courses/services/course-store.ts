@@ -33,9 +33,9 @@ import {
   makeCourseUnitMutations,
 } from './course-unit-mutations';
 import {
-  type WordProgressRow,
   wordProgressColumns,
   wordProgressFromRow,
+  type WordProgressRow,
 } from './word-progress-rows';
 
 const databaseError = (operation: string, cause: unknown) =>

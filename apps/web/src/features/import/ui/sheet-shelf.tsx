@@ -24,12 +24,12 @@ type ShelfProps = {
 export const Shelf = ({ reading = false }: ShelfProps) => (
   <span
     aria-hidden="true"
-    className="relative block h-(--rule-shelf) bg-foreground"
+    className="bg-foreground relative block h-(--rule-shelf)"
   >
-    <span className="absolute inset-y-0 left-full w-screen bg-foreground" />
+    <span className="bg-foreground absolute inset-y-0 left-full w-screen" />
     {reading ? (
       <span className="absolute inset-0 overflow-hidden motion-reduce:hidden">
-        <span className="block h-full w-1/4 animate-scan bg-background" />
+        <span className="animate-scan bg-background block h-full w-1/4" />
       </span>
     ) : null}
   </span>
@@ -57,19 +57,19 @@ export const StandingSheet = ({
   return (
     <div className={`${sheetStandClass} capture-sheet-arrive`}>
       <div
-        className={`relative ${sheetSizeClass} ${tilt.origin} transition-transform duration-(--motion-slow) ease-settle ${
+        className={`relative ${sheetSizeClass} ${tilt.origin} ease-settle transition-transform duration-(--motion-slow) ${
           upright ? 'rotate-0' : tilt.tipped
         }`}
       >
         <img
           alt=""
-          className="block aspect-3/4 w-full bg-paper object-cover object-top"
+          className="bg-paper block aspect-3/4 w-full object-cover object-top"
           src={src}
         />
         {marked ? (
           <span
             aria-hidden="true"
-            className="absolute top-0 left-0 grid size-8 place-items-center bg-print font-extrabold text-lg text-paper leading-none"
+            className="bg-print text-paper absolute top-0 left-0 grid size-8 place-items-center text-lg leading-none font-extrabold"
           >
             !
           </span>

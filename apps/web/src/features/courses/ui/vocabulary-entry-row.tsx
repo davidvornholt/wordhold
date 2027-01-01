@@ -88,7 +88,7 @@ const WordRow = ({
 }: VocabularyEntryRowProps) => {
   const timeZone = useOwnerTimeZone();
   return (
-    <li className="items-baseline-last -mx-2 grid grid-cols-[auto_minmax(0,1fr)] px-2 pt-2 hover:bg-muted has-checked:bg-muted lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,20rem)]">
+    <li className="hover:bg-muted has-checked:bg-muted -mx-2 grid grid-cols-[auto_minmax(0,1fr)] items-baseline-last px-2 pt-2 lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,20rem)]">
       <RowSelection
         boxClass="self-end"
         className="col-start-1 row-start-1 flex self-stretch pe-3"
@@ -96,7 +96,7 @@ const WordRow = ({
         onToggle={onToggle}
         selected={selected}
       />
-      <div className="items-baseline-last col-start-2 row-start-1 flex gap-x-4">
+      <div className="col-start-2 row-start-1 flex items-baseline-last gap-x-4">
         <span className="flex min-w-[50%] lg:min-w-[42%]">
           <button
             aria-haspopup="dialog"
@@ -113,17 +113,17 @@ const WordRow = ({
           </button>
         </span>
         <span
-          className={`min-w-0 flex-1 hyphens-auto text-base sm:text-[1.0625rem] ${onLineClass}`}
+          className={`min-w-0 flex-1 text-base hyphens-auto sm:text-[1.0625rem] ${onLineClass}`}
         >
           {entry.nativeText}
         </span>
       </div>
       <span
         aria-hidden="true"
-        className="pointer-events-none col-start-2 -col-end-1 row-start-1 self-end border-border border-b"
+        className="border-border pointer-events-none col-start-2 -col-end-1 row-start-1 self-end border-b"
       />
       <p
-        className={`col-start-2 row-start-2 pt-1.5 text-muted-foreground text-sm lg:col-start-3 lg:row-start-1 lg:ps-6 lg:pt-0 lg:text-right ${onLineWideClass}`}
+        className={`text-muted-foreground col-start-2 row-start-2 pt-1.5 text-sm lg:col-start-3 lg:row-start-1 lg:ps-6 lg:pt-0 lg:text-right ${onLineWideClass}`}
       >
         {scheduleSummary(entry, enabledDirections, now, timeZone)}
         {answerSuffix(answerTally(entry, enabledDirections))}
@@ -155,7 +155,7 @@ const ListEntryRow = ({
 }: VocabularyEntryRowProps) => {
   const timeZone = useOwnerTimeZone();
   return (
-    <li className="relative -mx-2 flex gap-3 px-2 py-4 after:absolute after:inset-x-2 after:bottom-0 after:border-border after:border-b hover:bg-muted has-checked:bg-muted">
+    <li className="after:border-border hover:bg-muted has-checked:bg-muted relative -mx-2 flex gap-3 px-2 py-4 after:absolute after:inset-x-2 after:bottom-0 after:border-b">
       <RowSelection
         className="flex pt-1"
         name={entry.targetText}
